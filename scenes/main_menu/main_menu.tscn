@@ -1,0 +1,112 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/main_menu/main_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg02_marked_door.png" id="2_background"]
+[ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="3_theme"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/source_sans_3_semibold.ttf" id="4_semibold"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Layout" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 56
+theme_override_constants/margin_top = 52
+theme_override_constants/margin_right = 56
+theme_override_constants/margin_bottom = 52
+
+[node name="Columns" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+
+[node name="MenuColumn" type="VBoxContainer" parent="Layout/Columns"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Layout/Columns/MenuColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9372549, 0.8862745, 0.8, 1)
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 64
+text = "Forty Days"
+
+[node name="Subtitle" type="Label" parent="Layout/Columns/MenuColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7882353, 0.7215686, 0.627451, 1)
+theme_override_font_sizes/font_size = 26
+text = "London 1665"
+
+[node name="Rule" type="ColorRect" parent="Layout/Columns/MenuColumn"]
+custom_minimum_size = Vector2(300, 2)
+layout_mode = 2
+size_flags_horizontal = 0
+color = Color(0.6352941, 0.5254902, 0.3960784, 0.7)
+
+[node name="Spacer" type="Control" parent="Layout/Columns/MenuColumn"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StartButton" type="Button" parent="Layout/Columns/MenuColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Start Game"
+alignment = 0
+
+[node name="SettingsButton" type="Button" parent="Layout/Columns/MenuColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Settings"
+alignment = 0
+
+[node name="CreditsButton" type="Button" parent="Layout/Columns/MenuColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Sources and Credits"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="Layout/Columns/MenuColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Quit"
+alignment = 0
+
+[connection signal="pressed" from="Layout/Columns/MenuColumn/StartButton" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="Layout/Columns/MenuColumn/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="Layout/Columns/MenuColumn/CreditsButton" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="Layout/Columns/MenuColumn/QuitButton" to="." method="_on_quit_pressed"]
