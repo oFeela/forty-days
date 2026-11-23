@@ -1,7 +1,7 @@
 # Forty Days
 ## Game Design and Development Specification
 
-**Pre-production revision with optional supply trip · GEC2110**
+**Pre-production revision with gloomy cartoon pixel art and household ledger · GEC2110**
 
 | Build target | Final design |
 |---|---|
@@ -47,9 +47,10 @@ Robot Gentleman’s original *60 Seconds!* describes a survival phase where a fa
 | Decide who receives food and confront shortages | Three named condition cards. Select up to one portion per person each turn. You can preserve portions now and see who bears the cost later. |
 | Make difficult event choices using items already on hand | Oil, vinegar, blanket, coin and the mending kit unlock or alter options. Spending oil now can remove an option two turns later. |
 | Discover consequences as time passes | The turn close shows what happened to each person. A request or gift can lead to an earlier contact returning with words, time or support. |
-| Replay to see how the household fares under different choices | Same eight core encounters and historical evidence. An optional trip can add food, prompt an official return, or lead to a new suspected case. Branch results appear in the room as the run proceeds. |
+| Replay to see how the household fares under different choices | Same eight core encounters and historical evidence. An optional trip can add food, prompt an official return, or lead to a new suspected case. The illustrated room and ledger show the consequences. |
+| A shelter view gives way to a large physical reading surface | The Wards’ room fills the screen between decisions. Their mending ledger is a clickable object and opens into a dated, ruled writing surface. A clear strip of room remains on the right. |
 
-**Starting stock is fixed.** The player begins inside the shut house. The optional Day 21 trip is a decision card. The journey and its outcome are told through dialogue, a change to Thomas’s card, and the ledger. A successful trip adds portions to a familiar inventory entry. The room, event sequence, characters and interface are original to *Forty Days*.
+**Starting stock is fixed.** The player begins inside the shut house. The optional Day 21 trip is a decision card. The journey and its outcome are told through dialogue, a change to Thomas’s card, and the ledger. A successful trip adds portions to a familiar inventory entry. The room, event sequence, cartoon pixel art and interface are original to *Forty Days*. The two supplied *60 Seconds!* screenshots guide the rhythm of looking around and opening a large book. The distinct production brief is in §8.
 
 ### 1.2 Player promise and project boundaries
 
@@ -61,7 +62,7 @@ Robot Gentleman’s original *60 Seconds!* describes a survival phase where a fa
 | Playtime and difficulty | 14–20 minutes on a first run including notes, 9–14 on replay. Moderate pressure, no real-time response timer, visible resource effects and one optional decision with disclosed risks. |
 | Goal and stakes | Keep the household alive and get through confinement. How people recover, whether their watch continues and what they can do afterwards shape the outcome. |
 | Endings | **Enough to Begin**, **At the Threshold**, **We Needed Help**, **Still Under Watch**, and **One Less at the Table**. The first three use the baseline release date. The new illness and fatal branches end the game at Day 40 with the house still shut. |
-| Atmosphere | Thin door, soft street sounds, scarce light, a room seen eight times under changing conditions. Horror comes from hearing what happened elsewhere while watching the household become tired. |
+| Atmosphere | A gloomy plague-shut house with scarce hearth light, shuttered neighbours, the watchman at the door and a quiet street. Hand-placed cartoon pixel art gives the Ward household expressive faces and readable silhouettes. The dated ledger and the changing room keep the ongoing epidemic present. |
 | Learning | Explain the four-week wait after symptoms ease, name how means or support changed a choice, and explain what the weekly death count can establish. Recognise the distinction between documented practice and the invented household. |
 
 Person-by-person rations remain the core of the game. The optional trip makes a shortage decision matter across several turns. The premise is one household already shut in after Thomas falls sick with suspected plague.
@@ -76,7 +77,7 @@ Authority is the attached *GEC2110 Term Project — Public History: Bringing His
 |---|---|---:|---|
 | ☐ | R01 Historical quality | 30% | Primary City orders and mortality bill drive E01, E04, E07 and E08. Research in §3 supplies dates, institutions and limits. The debrief separates evidence, interpretation and reconstruction. Member B verifies all public historical claims. |
 | ☐ | R02 Clarity of purpose | 10% | The intro states the setting and household stakes. The accompanying report states the question, significance and audience in §1, explains their background and gives the learning objectives. |
-| ☐ | R03 Public communication | 20% | Short encounter cards, directly accessible person and supply panels, untimed controls, keyboard and mouse access, captions, readable source notes and exact previews. Non-history playtesters explain the work of the watchman, the medical ambiguity and the role of unequal means. |
+| ☐ | R03 Public communication | 20% | Short ledger entries, accessible room hotspots and readable person and supply views, untimed controls, keyboard and mouse access, captions, readable source notes and exact previews. Non-history playtesters explain the work of the watchman, the medical ambiguity and the role of unequal means. |
 | ☐ | R04 Effective use of format | 10% | Person-by-person rations and finite item choices show how restrictions affect the members of one family differently. Public duties, neighbourly support and work prospects affect the outcome. The debrief connects a decision from that run to evidence. |
 | ☐ | R05 Creativity and feasibility | 10% | One reusable room, eight core events, eight ration decisions, a single offscreen trip and five text-and-light endings, a concrete asset budget, an end-to-end playable build by development Day 3 and a Windows release candidate by Day 6. |
 | ☐ | R06 Critical reflection | 15% | Report discusses source bias, competing explanations, what the model simplifies, why this viewpoint was selected and what changed after testing. In-game debrief asks about public obligations, constrained choices and missing voices. |
@@ -179,7 +180,7 @@ The identifiers below also key the content map and in-game source cards. Follow 
 
 ### 5.1 Turn loop
 
-**Start Game → Intro → Turn 1.** Eight turns cover five days each. A turn begins with any dated follow-up, continues with one core encounter and ends with the ration assignment and a dated summary. In Turn 5 the trip choice appears after E05 and before rations. Inspections and the ledger take zero game time.
+**Start Game → Intro → Turn 1.** Eight turns cover five days each. A turn begins in the illustrated room after any dated effects. Opening the mending ledger presents the dated entry and core encounter. The same book carries ration assignment and the turn’s close. In Turn 5 the trip choice appears after E05 and before rations. Looking around, checking supplies and browsing past entries take zero game time.
 
 ```mermaid
 flowchart TD
@@ -222,7 +223,7 @@ There are six known stock entries from the start. Counts compress several days o
 | M10 | Thomas’s presence and illness | Presence is Home, Away or Deceased. Separate symptom labels follow §5.5 and §7. He starts Home. |
 | M11 | Trip and clearance | Starts Unoffered. After X05 store Stayed or a locked result. Run records expose only observed effects. With renewed suspected illness or death, set Clearance held and suppress the baseline opening. |
 
-**Transaction order.** On turn entry resolve the trip beat due that day (X06, X07 or X08), then an eligible F05/F06, then show the turn card. Use a unique key for each beat. After each eligible event choice show the reaction and actual effects. E04 and the illness/death variants of E08 are reading-only. After E05 closes, X05 is mandatory to answer. For all other turns proceed to the ration card after resolving the encounter. After ration commit show the turn close, then move forward. The Turn 8 close offers **See the morning after**, which evaluates the ending on 29 October.
+**Transaction order.** On turn entry resolve the trip beat due that day (X06, X07 or X08), then an eligible F05/F06, then show the room and make those observed changes available in the dated entry. Use a unique key for each beat. After each eligible event choice show the reaction and actual effects. E04 and the illness/death variants of E08 are reading-only. After E05 closes, X05 is mandatory to answer. For all other turns proceed to the ration card after resolving the encounter. After ration commit show the turn close, then move forward. The Turn 8 close offers **See the morning after**, which evaluates the ending on 29 October.
 
 ### 5.4 Assigning rations
 
@@ -269,23 +270,25 @@ Earlier exhaustion remains in the record and can coexist with a better ending af
 
 ## 6. Level-by-Level Design
 
-### 6.1 One room and five inspection stations
+### 6.1 Full-screen room and five inspection stations
 
-The room is a static front-facing stage. Margaret stands beside the table, Thomas is on the bed and Nell sits near the cupboard. The player has no moving avatar. The visible room occupies x = 0–863, y = 64–567 in the 1280 × 720 layout. Station coordinates are (x, y, width, height) local to the 864 × 504 room. There is a right action and stock rail and a bottom row of three person cards. Actions are available from the rail on both input methods. Clickable room labels also open inspections or the currently assigned encounter. All are real buttons with focus indicators.
+The modest house fills the 1280 × 720 layout with a 320 × 180 pixel-art layer. Margaret is by the worktable, Nell is near the cupboard, and Thomas is in the bed space near the door unless he is Away or Deceased. The room is a fixed frontal stage with shallow perspective. Look at the family and supplies before opening the book. Use the closed ledger on the worktable or the persistent **Open today’s ledger** button to enter the same current page. Date, available action, notes and pause sit at the edges. Item labels and status details appear on deliberate interaction; the lasting visual weight is the room itself.
 
-| Station | Rectangle | Inventory connection and behaviour |
+The screen rectangles below use logical pixels, x / y / width / height. Set visual hit regions and markers using native controls. Inactive stations open details. An active station opens the appropriate dated ledger page. If the cupboard is the active relevant station during rations, it opens the ration page.
+
+| Station | Screen rectangle | In-room cues and behaviour |
 |---|---|---|
-| ST01 Door | (75, 101, 119, 270) | Timber door, iron latch, narrow guarded side shutter. Opens active E01, E03, E07 or E08. At other times an inspection gives the locked-door line. |
-| ST02 Cupboard | (226, 132, 104, 178) | Sack, loaf, oil lamp and vessel suggest the household’s known stock. Inspection opens the stock details. If the ration phase is ready, it opens allocation instead. |
-| ST03 Bed | (620, 195, 208, 199) | Lower bed frame and folded wool. Opens E02, E04 or E06. Otherwise opens Thomas’s status alongside the existing calendar note. |
-| ST04 Window | (442, 65, 111, 118) | Small leaded window looking across part of a roof. Opens E05 or the window inspection. |
-| ST05 Worktable | (352, 271, 156, 119) | Existing ledger and kit. Opens the in-game ledger outside mandatory cards. |
+| ST01 Door | (1102, 183, 147, 400) | Iron latch, rough plank face, faint light seam. A small **Read at the door** label appears when it is the current encounter. Otherwise inspect closure text. |
+| ST02 Cupboard | (83, 221, 194, 273) | Open when viewed. Bare shelf, bottle, lamp and the food sack/cloth. Pin **Check supplies** near its lower edge. Inspect all six actual entries. |
+| ST03 Bed | (863, 326, 210, 224) | Thomas’s cutout, bed frame, bowl and blanket. Inspect the sickbed or an active bedside event. |
+| ST04 Window | (699, 92, 147, 138) | Small leaded casement, opposite shutter or roof edge. Inspect the quiet lane or open E05. |
+| ST05 Worktable | (599, 442, 214, 151) | Dark mending table with a clearly readable closed ledger silhouette. Keep the **Open ledger** label on or just below the book. Opens the current stage, including after the player returns from a pause or inspection. |
 
-Artifacts are visible from the start. Inspecting them does not search a container, unlock stock or affect the calendar. Any available story event opens through its associated station or the rail. The ledger is also always available from its HUD button when the room is ready for input.
+The person detail controls sit by the three figures. Give Thomas’s empty bed a visible **Away** or **Deceased** label when applicable. Stage labels, person controls and active keyboard focus are screen-space overlays with high contrast. Generated backgrounds carry no labels. The clickable rectangles do not shift between turns. The ledger overlays the room from the left while the door and bed remain visible on the right. See §12 for the ledger’s exact placement and focus rules.
 
 ### 6.2 Eight-turn sequence
 
-The initial focus after each turn card is the right rail’s **Open encounter** button. From there the person cards, right rail and five stations can be reached by keyboard. Each row specifies turn location within the room, objective, obstacle and historical beat. All eight turns end with the same ration workflow. Day ranges are inclusive.
+Each turn first reveals the room. Focus starts on **Open today’s ledger**. The room’s stations, the people and the ledger can be reached by keyboard. Each row specifies turn location within the room, objective, obstacle and historical beat. All eight turns end with the same ration workflow. Day ranges are inclusive.
 
 | Turn | Dates and opening line | Encounter, station and characters | Player problem and historical beat |
 |---:|---|---|---|
@@ -299,7 +302,7 @@ The initial focus after each turn card is the right rail’s **Open encounter** 
 | 8 · The Last Watch | Days 36–40 · 24–28 Oct. “The street is still there. You try to remember what you did first on a working morning.” | E08, ST01. Pike and Margaret. X08 first reveals a death on the fatal route. | On baseline clearance prepare the kit or rest. If clearance is held, hear Pike’s account instead. Plan the last five days of food for those present and alive. |
 | Outcome and debrief | Morning of 29 Oct. Same room. | Baseline routes show the bolt and doorway light. On illness or death branches the door remains shut. | Read who survived, whether the family is released, and what condition they are in. |
 
-**Title and intro.** The menu has a quiet shot of a marked exterior door. The intro shows the house and its six entries before the first turn. Press **Begin the watch** after reading. **Back** returns to title. Each turn card can be dismissed through **Continue**. After Turn 1’s first encounter, the ration board supplies its one-time tutorial. The player can consult the same rules from help at any later allocation.
+**Title and intro.** The menu has a quiet shot of a marked exterior door. The intro shows the house and its six entries before the first turn. Press **Begin the watch** after reading. **Back** returns to title. The opening line and any observed turn effects appear at the top of the first ledger page. After Turn 1’s first encounter, the ration page supplies its one-time tutorial. The player can consult the same rules from help at any later allocation.
 
 ## 7. Characters, Narrative, Dialogue, and Events
 
@@ -337,12 +340,12 @@ Show inventory quantities under the intro and use **Begin the watch** and **Back
 | Bed from Turn 4 on the baseline timeline | “His visible signs passed on 30 September. The examiner counts 1–28 October as the rest of the watch.” Thomas’s symptom label reads **Visible signs passed**. |
 | Bed during trip and illness | While Thomas is Away, “His bed is empty. You keep looking at the door.” From X07, “Thomas has a new fever. Pike has told the examiner.” After death, “The bed is empty again.” These lines replace the baseline bed inspection. |
 | Window | “One roof, a strip of sky, and whatever noise reaches the glass.” |
-| Table | “Customers’ names used to fill this book.” Open ledger. Empty ledger text “You have not entered an encounter or a ration yet.” |
+| Table | “Customers’ names used to fill this book.” Opens the current ledger page. In Past entries, use “You have not entered an encounter or a ration yet.” when the record is empty. |
 | Person detail | Show name, current Weariness, condition band, Needed help marker if relevant and last ration served or unserved once a turn has closed. Thomas also shows his symptom note. While Away, show “Away” and current Weariness. On death, show “Deceased” in place of the meter, symptom note and ration history for the current turn. |
 
 ### 7.2 Encounters and follow-ups
 
-Times are turn-opening dates. Eight E events and the single X05 decision card form the core run. F05/F06 and the dated X follow-up beats are shown on opening cards with actual effects and ledger entries. Only an accepted trip draws a random result. The listed choice text, reactions, costs and eligibility are implementation copy. Weariness changes target the named person.
+Times are turn-opening dates. Eight E events and the single X05 decision card form the core run. F05/F06 and the dated X follow-up beats appear above the core encounter on the first dated page, with actual effects and a corresponding entry in Past entries. Only an accepted trip draws a random result. The listed choice text, reactions, costs and eligibility are implementation copy. Weariness changes target the named person.
 
 #### E01 · Turn of the Key · 19 September · ST01
 
@@ -441,7 +444,7 @@ Eligibility message “Thomas needs Weariness 5 or below to go.” If the other 
 
 #### X06 · The Return · 14 October · Turn 6 entry
 
-Execute only if Thomas left. Restore Home before preparing the entry card. Use one of the two visible lines below and show its actual effect.
+Execute only if Thomas left. Restore Home before preparing the room and dated ledger entry. Use one of the two visible lines below and show its actual effect.
 
 - **Returns with food, including both future illness routes.** Thomas says, “I managed to get a bundle of provisions. Put them away before you serve anything.” Log “Thomas returned with food.” +3 Food. He is home. His initial symptom label still reads “First fever passed.”
 - **Caught.** Pike says, “The parish officers found him. They brought him back before dawn. There’s no parcel. I’ll have to report where he was.” Log “Thomas was caught and brought home.” +2 Thomas Weariness. No Food. His initial symptom label still reads “First fever passed.”
@@ -553,59 +556,78 @@ Show remaining stock, each person’s current state (including Deceased if relev
 
 ## 8. Visual and Art Direction
 
-A fixed, front-facing illustrated stage shows the rear wall and a shallow floor. Use hand-inked outlines, restrained hatch marks and soft matte wash. Natural fabrics and broad readable prop silhouettes carry the setting. Use approximately seven head lengths for adults and 5½ for Nell. Sound and light build pressure gradually. The house, interface, people and icons share the same amber, indigo, parchment and grey palette. The interaction surface is a modern readable control rail next to the painting.
+### 8.1 Inspiration and identity
 
-| Use | Colour | Rule |
+The two attached *60 Seconds!* references establish the scale and flow of the room and book: a shelter scene fills the screen, then a large, physical-feeling record comes forward without losing the sense that the player is in that room. Let the player notice faces, a nearly empty shelf and a shut door before meeting the written choice. Reinterpret the book as Margaret’s reused **mending ledger**. It once held customers’ accounts. Now its ruling holds dates, names, rations and entries about the watch.
+
+Design an original flattened two-leaf spread offset to the left. The left leaf is an account column, and the wider usable right leaf is where Margaret writes the encounter. The book uses straight fore-edges, restrained stitch marks, a slight spine and thin ruled lines. Its page sequence uses written buttons in a footer. The closed ledger is a small brown cloth-and-leather object on a worktable. Room geometry, figures and item placements are specified in §6. Choose original furniture, page ornaments and letter forms. Omit the reference game’s curled vertical page, ribbon, projecting icon tabs, brush arrows, props and characters. Use the screenshots only in internal reference discussions.
+
+### 8.2 Cartoon pixel-art rules
+
+Use **low-resolution cartoon pixel art** for the room, figures, portraits, supplies, title artwork and ledger backing. The mood is sombre. Slightly larger heads, expressive eyebrows and carefully posed hands give the family personality. Adults are about 5½ heads tall standing, and Nell about 4½. Give Margaret a committed working posture, Thomas a slumped or reclined silhouette, and Nell a watchful face. Exaggerate shape and expression gently. Keep the period clothing and domestic props recognisable.
+
+- Work on a **320 × 180 art grid**. An art pixel maps to a 4 × 4 block at 1280 × 720 and a 3 × 3 block at 960 × 540. Keep contours crisp and use nearby blocks of colour for light and shadow.
+- Share roughly **18–24 colours** across the room, figures and book, with 2–3 tones per material. Use near-black coloured outlines on key silhouettes, heavier contour under feet and ledges, and occasional restrained dither in broad shadow. Keep faces and paper text zones clean.
+- Use a few strong pixel clusters for wood, plaster, cloth and stone. Form blocks should be readable from the back of the room. Preserve the storyboard’s gloomy contrast with isolated ember pixels and large cool shadow shapes. Do not use painterly brush strokes, texture noise, vector smoothing, film grain or soft gradients in the finished art.
+- Build all captions, numbers, button labels and ledger paragraphs as native Godot text. Give the book and icons pixel edges. Keep typography full resolution.
+
+### 8.3 A gloomy house during the plague
+
+Use a fixed frontal stage with bold pixel silhouettes and large blocks of shadow. Suggest depth through the beams, worn floorboards, damp lime plaster and a window with an opposite closed shutter. Bodies remain readable against the wall. Frame the door and bed on the right so that Thomas’s absence, the door seam and sounds outside remain present while reading the ledger. A weak hearth against cold window light gives a place for the eye to rest. Warmth is local, around the paper, faces, and embers. The rest of the room falls into cool, dry shadow.
+
+| Use | Colour | Direction |
 |---|---|---|
-| Outline and deep framing | #1D1C20 | Main ink, trim and darkest doorway. |
-| Timber and shadow | #43332E | Broad grain and flat planes. |
-| Plaster and wool canvas | #A99A82 | Mid-value field around the figures. |
-| Main text and light paper | #EFE2CC | Text on dark panels and paper backings with dark ink. |
-| Secondary text | #CDBEA6 | Captions, condition detail and dates. |
-| Faded indigo and olive | #536377 and #676C58 | Window, clothing and soft accents. |
-| Marked door red | #AA5048 | Exterior cross and a few period accents. |
-| Focus and selection | #F0BC75 | Outline plus visible text or shape change. |
-| Interface surface | #27232A | Simple ruled dark panels. |
+| Main ink and deep framing | #1D1C20 | Beams, dark silhouettes, ink on paper. |
+| Timber and shadow | #43332E | Worn browns within the house. |
+| Window, wall and late air | #536377 and #777B82 | Muted blue-grey, especially in the upper room. |
+| Main ledger paper | #E8D5B0 | Warm matte rag paper at a steady readable value. |
+| Ledger ruling | #A28665 | Fine low-contrast lines outside paragraph blocks. |
+| Room controls and captions | #EFE2CC on #27232A | Brighter text with opaque backing when placed over art. |
+| Exterior mark and rare warning accent | #AA5048 | Retain text or an icon shape alongside any warning. The cross is painted on the outside. |
+| Interactive focus | #F0BC75 on dark surfaces, #563825 on paper | Visible outlines over both palettes. Give focus a shape as well as a colour. |
 
-Use H15 for furniture and wear and H16 for visual reference to printed accounts of the plague. The Wards’ interior is a modest reconstruction. Use plaster, timber, a low bed, linen, a leaded casement, a mender’s table and simple vessels. Keep clothing and objects consistent across room figures and portraits. Exclude beaked plague masks, Victorian fixtures, gore and exterior street levels. Render interface text separately. [H15, H16]
+**Cues across the watch.** T1 weak hearth with pale light under the door; T2 narrowed warm pool; T3 cool daylight on the sill; T4 grey early light at the bed; T5 flat overcast glass and an empty lane; T6 colder shadows and the return knock if due; T7 the coolest room palette while the household reads the bill; T8 low, steady light with the door line still narrow. END01–03 add a pale strip of dawn. END04–05 keep the seam closed and the room cool. These are quiet shifts of the existing art. At Food 1–5 the shelf may show a few portions. At zero the food overlay disappears. When Thomas is Away or Deceased the bed and bowl remain visible. His location and status use text on the related surfaces.
 
-**Lighting modes.** T1 neutral hearth, T2 quiet amber, T3 muted daylight, T4 cool morning, T5 pale grey, T6 blue-grey, T7 cool with small amber edge, T8 a slightly lighter door seam, release a wider pale seam for END01–03. END04–05 reuse the final indoor tint with the seam shut. Tint only the illustration. No camera movement or flashing. Transition cards or a tint in 180 ms, or immediately with **Reduce motion**. No extra animation is required for weariness. Condition is always expressed as text and a number.
+**Ambient direction.** Use quieter space between key, cloth, cart and knock cues. The closed opposite shutters, sparse traffic, recorded deaths and the watchman’s return make the ongoing epidemic felt. Optional quiet room tone already fits. If the team adds a distant bell, use one soft, offscreen accent on Turn 7 entry, captioned “[A bell sounds somewhere beyond the lane.]” It carries atmosphere and does not announce an outcome. No new gameplay information should depend on sound.
 
-**Typography.** Use Source Sans 3 Regular and Semibold. At 1280 × 720 use 52 px title, 32–38 px section headings, 22 px body/buttons and at least 18 px secondary labels. Large text uses 27 px body/buttons and 22 px caption text. Keep the focus outline visible and essential text at target contrast 4.5:1. The history screen can scroll. Show both text and a numerical value on household cards.
+**Legibility and motion.** Assign Source Sans 3 Regular/Semibold to game text and controls. Use 32–40 px headings, 22 px body and buttons, and at least 18 px secondary labels at 1280 × 720. An optional restrained serif can be used for date headings only. Large text raises body/buttons to 27 px and captions to 22 px. Essential content aims for 4.5:1 contrast. Keep paper and native controls at steady exposure when tinting the room. Bring the ledger forward with an approximately 180 ms opacity transition and a small vertical settle of at most 12 logical px. Snap art motion to 4-logical-pixel steps. Use an immediate transition with Reduce motion. [H15, H16]
 
 ## 9. Complete 2D Asset Inventory
 
-Dimensions are export pixels unless identified as logical UI pixels. **E** essential, **I** important, **O** optional. One layout and one room support every turn. Every essential purpose has a simple fallback in §10.
+Raster dimensions are native art export pixels. “Display” refers to the 1280 × 720 logical layout. Export art at the listed native dimensions, then enlarge it with nearest-neighbour filtering. **E** essential, **I** important, **O** optional. One layout and one room support every turn. Every essential purpose has a simple fallback in §10.
 
 ### 9.1 Room art, figures and structures
 
 | ID | Name and purpose | Location | Qty | Dimensions | Format / transparency | Animation | Style | Priority |
 |---|---|---|---:|---|---|---|---|---|
-| BG01 | Cutaway with door, cupboard, window, table, bed, hearth, roof sliver and props | All turns, intro, ending | 1 | 1728 × 1008, display 864 × 504 | PNG, opaque | Static | Warm hand-inked wash | E |
-| BG02 | Marked exterior door and title backdrop | Main menu | 1 | 1920 × 1080 | PNG, opaque | Static | Matching ink, dark left half | E |
-| BG03 | Eight turn treatments and release light | Room | 9 modes | 864 × 504 logical | Godot gradients and tint shapes with alpha | 180 ms between states or instant | Gentle tint, no dynamic shaders | E |
-| SPR01 | Margaret standing | Right of worktable | 1 | 220 × 400, display 110 × 200 | PNG, transparent | One pose | Head turned toward door | E |
-| SPR02 | Thomas reclining | Bed | 1 | 306 × 204, display 153 × 102 | PNG, transparent | One pose | Head and blanket, no drawn bed frame | E |
-| SPR03 | Nell seated on a plain stool | Near cupboard | 1 | 186 × 280, display 93 × 140 | PNG, transparent | One pose | Child with faded olive clothes | E |
-| SPR04 | Thomas propped after recovery | Bed from Turn 4 | 1 | Same as SPR02 | PNG, transparent | One pose swap | Same anchors and clothes | O |
-| POR01 | Margaret portrait | Person card, dialogue | 1 | 384 × 384 | PNG, opaque | Static | Head and shoulders, plain dark plaster | I |
-| POR02 | Thomas portrait | Person card, dialogue | 1 | 384 × 384 | PNG, opaque | Static | Same crop and light | I |
-| POR03 | Nell portrait | Person card, dialogue | 1 | 384 × 384 | PNG, opaque | Static | Same crop and light | I |
-| POR04 | Pike portrait | Door encounters | 1 | 384 × 384 | PNG, opaque | Static | Grey-brown felt and wool | I |
-| POR05 | Joan portrait | E03 and F06 | 1 | 384 × 384 | PNG, opaque | Static | Linen cap, faded ochre | I |
-| AN01 | Low hearth flame | Hearth if enabled | 1 sheet | 256 × 64, 4 × 64 × 64 | PNG, transparent | Four frames, 6 fps, loop left to right | Muted amber and rust | O |
+| BG01 | Cutaway with door, cupboard, window, table, bed, hearth, roof sliver and props | All turns, intro, ending | 1 | 320 × 180, display 1280 × 720 | PNG, opaque | Static | Gloomy cartoon pixels, cold shadows and scarce hearth light | E |
+| BG02 | Marked exterior door and title backdrop | Main menu | 1 | 320 × 180 | PNG, opaque | Static | Matching cartoon pixels, dark left half | E |
+| BG03 | Eight turn treatments and release light | Room | 9 modes | 1280 × 720 logical | Flat Godot scene tints and grid-aligned light shapes | 180 ms between states or instant | Stepped light blocks, no dynamic shaders | E |
+| SPR01 | Margaret standing | Right of worktable | 1 | 30 × 55, display 120 × 220 | PNG, transparent | One pose | Head turned toward door | E |
+| SPR02 | Thomas reclining | Bed | 1 | 44 × 28, display 176 × 112 | PNG, transparent | One pose | Head and blanket, no drawn bed frame | E |
+| SPR03 | Nell seated on a plain stool | Near cupboard | 1 | 26 × 38, display 104 × 152 | PNG, transparent | One pose | Child with faded olive clothes | E |
+| SPR04 | Thomas propped after recovery | Bed from Turn 4 | 1 | Same as SPR02 | PNG, transparent | One pose swap | Use for recovered state. Reuse SPR02 if fever returns. | O |
+| POR01 | Margaret portrait | Person card, dialogue | 1 | 32 × 32, display 128 × 128 | PNG, opaque | Static | Head and shoulders, plain dark plaster | I |
+| POR02 | Thomas portrait | Person card, dialogue | 1 | 32 × 32, display 128 × 128 | PNG, opaque | Static | Same crop and light | I |
+| POR03 | Nell portrait | Person card, dialogue | 1 | 32 × 32, display 128 × 128 | PNG, opaque | Static | Same crop and light | I |
+| POR04 | Pike portrait | Door encounters | 1 | 32 × 32, display 128 × 128 | PNG, opaque | Static | Grey-brown felt and wool | I |
+| POR05 | Joan portrait | E03 and F06 | 1 | 32 × 32, display 128 × 128 | PNG, opaque | Static | Linen cap, faded ochre | I |
+| AN01 | Low hearth flame | Hearth if enabled | 1 sheet | 64 × 16, 4 cells of 16 × 16 | PNG, transparent | Four frames, 6 fps, loop left to right | Muted amber and rust | O |
 
-**Baked structure and props** (one depiction per object, static, opaque in BG01, essential). ST01 door, latch, adjacent shutter. ST02 shelf, sack, plain lamp and vinegar bottle. ST03 bed frame, folded blanket and bowl. ST04 small casement and roof fragment. ST05 mending kit, shears, cloth and record book. The room visually contains the six known supplies. Props can be present as empty vessels after expenditure. HUD counts carry the exact stock. No separate texture for a container, exterior building, terrain, tileset or playable map. Room sprites have top-left anchors (505, 191), (650, 250) and (284, 252) for Margaret, Thomas and Nell. Tune within ±20 logical px for floor and bed alignment while preserving hit regions. Hide Thomas’s cutout while Away or Deceased. His existing bed and empty space carry the visual change. The trip card and reactions need no new art or sound.
+**Baked structure and props.** BG01 includes the door and latch, near-empty cupboard, bed frame and bowl, high casement, shutters opposite the lane and worktable with shears and cloth. Leave a clean space for the closed ledger sprite and an optional pantry overlay. Place the closed ledger at logical (640, 456) and the optional food overlay at (120, 336). The stock view carries the exact amounts. Use top-left room anchors for Margaret (452, 305), Thomas (880, 384) and Nell (292, 432). Allow small adjustments of up to 16 logical px in 4 px increments after seeing the art. Keep station bounds stable. While Thomas is Away or Deceased, hide his cutout. Use SPR02 if illness returns. The empty bed carries the branch at room scale.
 
 ### 9.2 Inventory, interface and evidence assets
 
 | ID | Name and purpose | Location | Qty | Dimensions | Format / transparency | Animation | Style | Priority |
 |---|---|---|---:|---|---|---|---|---|
 | UI01 | Panel, button and indicator theme | All screens | 1 theme | Responsive, buttons ≥44 × 44 logical | Godot Theme, styled alpha | Native focus and selection | Quiet ledger rules and high contrast | E |
-| UI02 | Six stock icons | Inventory rail and stock in intro | 6 | 64 × 64 each, display 26 × 26 | PNG, transparent | Static | Single-colour silhouettes with text labels | I |
+| UI02 | Six stock icons | Cupboard inspection and starting supplies in intro | 6 | 8 × 8 each, display 32 × 32 | PNG, transparent | Static | Crisp single-colour pixel silhouettes with text labels | I |
 | UI03 | Station label, Next tag, ration checkmark and Needed help marker | House, allocation and ending | 4 styles | 16–24 px markers, labels resize | Godot controls and simple shapes | Static | Bold edge and real text | E |
 | UI04 | Source Sans 3 Regular and Semibold | All screens | 2 files | Scalable | TTF | None | Clear modern face | E |
-| UI05 | Door icon | Window and executable | 1 | 256 × 256 master and multi-size ICO | PNG, ICO, optional alpha | None | Legible at 16 px | O |
+| UI05 | Door icon | Window and executable | 1 | 64 × 64 master and multi-size ICO | PNG, ICO, optional alpha | None | Legible at 16 px | O |
+| UI06 | Closed mending ledger | Worktable | 1 | 32 × 20, display ≤128 × 80 | PNG, transparent | Static | Worn brown cover, visible stitching, original silhouette | E |
+| UI07 | Open ledger backing | Decision, ration, result and notes pages | 1 | 211 × 152 master, logical 844 × 608 | PNG with transparent outside, or Godot style boxes | One fade/settle | Warm pixel-edged leaves, narrow rule column, stitched gutter and clean text zones | E |
+| UI08 | Food shelf states | Cupboard | 2 overlays, plus bare shelf | 30 × 18 each, display ≤120 × 72 | PNG, transparent | Swap on turn/current stock change | Bread and wrapped portions, Full and Low | I |
 | DOC01 | Selected September bill figures | E07, ledger, notes | 1 reusable panel | Up to 760 px logical width, scrollable | Godot controls and text | None | Typed excerpt with record credit | E |
 | DOC02 | Exterior notice text | Title over a paper backdrop | 1 | 230 × 45 logical or sized to text | Godot label and panel | None | Clear even at reduced size | O |
 
@@ -618,40 +640,44 @@ All assets here are original, recorded or suitably licensed. No voice playback. 
 | ID | Sound and use | Qty | Format and duration | Priority |
 |---|---|---:|---|---|
 | SFX01 | Warded key turn or scrape. E01 and E08. | 1 | Mono 48 kHz 16-bit WAV, 0.8–1.2 s | E |
-| SFX02 | Two soft knuckle taps. E03. | 1 | Mono 48 kHz 16-bit WAV, 0.8–1.4 s | E |
+| SFX02 | Two soft knuckle taps. E03 and X06. | 1 | Mono 48 kHz 16-bit WAV, 0.8–1.4 s | E |
 | SFX03 | Dry blanket shift. E02 and E06. | 1 | Mono 48 kHz 16-bit WAV, 0.7–1.2 s | I |
 | SFX04 | Passing wooden cart. E05. | 1 | Mono 48 kHz 16-bit WAV, 2–3 s | I |
 | SFX05 | Quiet paper shift for the evidence panel. E07. Caption separately as “[Margaret turns a page.]” if included. | 1 | Mono 48 kHz 16-bit WAV, 0.5–1 s | O |
 | SFX06 | Door bolt slides away. Release. | 1 | Mono 48 kHz 16-bit WAV, 1–1.5 s | E |
+| SFX07 | Optional distant, low single bell. Turn 7 entry only. | 1 | Mono 48 kHz 16-bit WAV, 2–4 s | O |
 | AMB01 | Quiet timber-room and wind loop. | 1 | Stereo 48 kHz OGG, 25–40 s | I |
 | MUS01 | Low original sparse drone on the house screen. | 1 | Stereo 48 kHz OGG, 30–45 s | O |
 
 ## 10. AI Asset-Generation Prompts
 
-Use a common style prompt followed by one asset prompt. Feed the approved background or portrait as a visual reference where possible. Preserve the approved palette and location grid. The export sizes are final targets for cropping or compositing. Generate backgrounds and named people individually. Use a single exact aligned strip only for simple icons or the optional flame. Design buttons and the evidence panel with real UI text. These prompts are for the future production stage.
+Use the shared style block plus one asset prompt. Feed the approved room or character sample as a visual reference where useful. An image generator may produce a larger draft. Rebuild or clean it on the native grid, with nearest-neighbour scaling for existing pixel drafts and a manual redraw where needed. Remove halos around transparent sprites, align frames and check the final PNG at 1× and at gameplay size. Generate backgrounds and named people individually. Use an exact aligned strip for icons or flame. Keep all functional UI text native.
 
 ### 10.1 Style block
 
-> Original two-dimensional historical game illustration of a modest City of London room or resident in autumn 1665, before the Great Fire. Strong hand-inked silhouettes, variable line weight, thin seventeenth-century print-inspired hatching, matte gouache wash. Modest wool and undyed linen, worn timber, plaster and rough practical objects. Amber parchment, umber, smoke-grey, faded indigo and olive. Pale upper-left window light with restrained low hearth warmth, calm faces and readable forms. Match crop, tone and stroke to the approved reference. Exclude gore, modern lamps, modern plumbing, beaked masks, Victorian clothes, fantasy embellishment, sign lettering, watermarks and motion blur.
+> Original low-resolution 2D cartoon pixel art for a modest mender’s household, City of London, autumn 1665. Deliberate square-pixel clusters, one-pixel edge accents and a shared limited palette in slate, soot, muted umber, olive and old linen. Slightly enlarged heads and deliberately posed shoulders, hands and eyebrows. Serious, tired expressions. Cold overcast window light, one weak amber hearth, clear silhouettes in large deep shadows. Show ordinary period clothing and practical objects. Preserve exactly one apparent art pixel size. Use broad stepped bands. Omit painterly wash, vector curves, antialiasing, smooth gradients, blurred lighting, writing, gore, modern fixtures and references to an existing game’s character or prop designs.
 
 ### 10.2 Visual prompts
 
 | Asset | Individual prompt |
 |---|---|
-| BG01 | “Single static front-facing cutaway, still like a stage set, eye level even across image, target 1728 × 1008 opaque 12:7. Shallow wide-plank floor, warm hearth at extreme left. Closed inside face of a large plank door and adjacent little shutter at x 9–23%. Cupboard at x 26–38% with rough food sack, small plain lamp and bottle. A high leaded window at x 51–64% showing only dim tiles. Small worktable at x 41–59% with shears, mending kit and book, top about y 56%. Low bed frame at x 72–96% with room for a separate reclined figure, plain bowl beside it. Leave clear silhouettes for the five stations, a standing woman at x 59–71% and a seated child near x 33–44%. A worn plaster wall, dark frame, overhead beam and subdued upper-left light. No people or writing.” |
-| BG02 | “1920 × 1080, 16:9 opaque exterior close-up. Closed plank door on right, iron latch and a simple red painted cross. Blank space above cross for a small notice added later. Plaster and damp timber in a narrow pre-Fire lane. Dark readable negative space across left half for menu. Grey dusk and subdued edge light. No figures, no lettering.” |
-| SPR01 | “220 × 400 final trim, transparent full-body sprite of Margaret Ward, 34. Working mender in undyed linen coif, russet wool bodice, faded indigo skirt and simple apron. Face turned slightly towards the left. Hands meet at waist, flat feet, front three-quarter near stage view. Upper-left dim window light. No background, floor or drawn shadow.” |
-| SPR02 | “306 × 204 transparent horizontal cutout of Thomas Ward, 36, plain linen shirt, short dark hair and stubble. Reclines gently with head at right and brown wool blanket over legs to the left, tired alert eyes. Proportions fit a low bed viewed front-side-on. Pillow and folds included. Exclude mattress, bed frame and ground shadow.” |
-| SPR03 | “186 × 280 transparent sprite of Nell Ward, 11. Seated on plain oak stool, faded olive wool, plain linen cap and patched apron, folded scrap at lap, feet visible. A natural child’s posture and attentive eyes, near frontal view. Include stool, omit wall and contact shadow.” |
-| SPR04 | “Match the approved Thomas sprite exactly at 306 × 204, identical head position and blanket, same view and crop. Raise his shoulders slightly with the same pillow. No new bed or extra items. Transparent edges.” |
-| POR01 | “Head and shoulders of Margaret as approved, square 384 × 384, opaque smoked-plaster background, 12% safe margin. Quiet direct gaze angled left, linen coif and russet bodice. Upper-left cool light, no labels or frames.” |
-| POR02 | “Head and shoulders of approved Thomas in a quiet linen shirt, pillow at edge, slight stubble, dark cropped hair. Match Margaret’s line weight, background and 12% margin. 384 × 384 opaque. Understated tiredness without disease marks.” |
-| POR03 | “Head and shoulders of Nell, 11, linen cap and faded olive wool, eyes looking up at a speaker, small folded scrap at lower edge. Square 384 × 384 opaque smoky plaster ground, 12% margin, approved portrait crop and line weight.” |
-| POR04 | “Head and shoulders of Elias Pike, 45, short beard, undecorated felt hat and a worn slate-brown wool coat. Mild fatigue, watching the doorway, no insignia. Same square 384 × 384 portrait, opaque smoked background, 12% margin and soft light.” |
-| POR05 | “Head and shoulders of Joan Bell, 38, a working laundress with a faded ochre shawl and plain linen cap. Direct hesitant expression, cool daylight, dark neutral plaster background. 384 × 384 opaque, 12% margin, matching crop and scale.” |
-| UI02 | “Six centred monochrome warm cream silhouettes, in this exact order left to right: bread portion, coin, oil lamp, stoppered vinegar bottle, folded wool blanket, sewing box with needle and thread. One aligned transparent 384 × 64 strip, six 64 × 64 cells, no gaps or overlays. Forms legible at 26 pixels, no lettering.” |
-| UI05 | “256 × 256 app icon, plain plank door with muted red cross, ivory outline and dark filling, clean silhouette, alpha outside shape, no labels, clear at 16 pixels.” |
-| AN01 | “One 256 × 64 transparent row of four 64 × 64 cells. A small amber flame fixed to the same base at x32 y54 within every cell. Frame 1 short upright, 2 taller leaning five pixels left, 3 tallest upright, 4 short leaning five pixels right. Play left to right at 6 fps. No travel, shadows, sparks or labels.” |
+| BG01 | “Original full-screen, fixed front-facing illustration of a modest mender’s house shut during the London plague, autumn 1665. 320 × 180 opaque 16:9. Using positions in the 1280 × 720 logical canvas, place a worn cupboard around (83, 221), high leaded window around (699, 92), table around (599, 442), bed around (863, 326), and shut inside face of the plank street door around (1102, 183). Hearth at far left. Leave standing space at x450, seated space at x290, and space on the mattress to add figures as separate sprites. Leave a bare patch of the left shelf for provision overlays and space at the near table edge for a closed book. Across the window show just hard grey sky and a closed opposite shutter. Faded slate and damp plaster in broad pixel clusters, a few ember pixels, light that falls off in steps. Omit people and words. Keep door, bed and silhouettes distinguishable at dusk. No top or bottom interface or collage borders.” |
+| BG02 | “320 × 180, 16:9 opaque exterior close-up. Closed plank door on right, iron latch and a simple red painted cross. Blank space above cross for a small notice added later. Plaster and damp timber built from large, clean pixel shapes in a narrow pre-Fire lane. Dark readable negative space across left half for menu. Grey dusk and subdued edge light. No figures, no lettering.” |
+| SPR01 | “30 × 55 final trim, transparent full-body sprite of Margaret Ward, 34. Working mender in undyed linen coif, russet wool bodice, faded indigo skirt and simple apron. Face turned slightly towards the left. Hands meet at waist, flat feet and a clear front three-quarter silhouette. Slightly oversized head and small expressive eyebrows. Upper-left dim window light. No background, floor or drawn shadow.” |
+| SPR02 | “44 × 28 transparent horizontal cutout of Thomas Ward, 36, plain linen shirt, short dark hair and stubble. Reclines gently with head at right and brown wool blanket over legs to the left, tired alert eyes picked out in two or three pixel clusters. Proportions fit a low bed viewed front-side-on. Pillow and folds included. Exclude mattress, bed frame and ground shadow.” |
+| SPR03 | “26 × 38 transparent sprite of Nell Ward, 11. Seated on plain oak stool, faded olive wool, plain linen cap and patched apron, folded scrap at lap, feet visible. A compact cartoon child silhouette and attentive eyes, near frontal view. Include stool, omit wall and contact shadow.” |
+| SPR04 | “Match the approved Thomas sprite exactly at 44 × 28, identical head position and blanket, same view and crop. Raise his shoulders slightly with the same pillow. No new bed or extra items. Transparent edges.” |
+| POR01 | “Head and shoulders of Margaret as approved, square 32 × 32, opaque smoked-plaster background, 12% safe margin. Quiet direct gaze angled left, linen coif and russet bodice. Upper-left cool light, no labels or frames.” |
+| POR02 | “Head and shoulders of approved Thomas in a quiet linen shirt, pillow at edge, slight stubble, dark cropped hair. Match Margaret’s pixel scale, background and 12% margin. 32 × 32 opaque. Understated tiredness without disease marks.” |
+| POR03 | “Head and shoulders of Nell, 11, linen cap and faded olive wool, eyes looking up at a speaker, small folded scrap at lower edge. Square 32 × 32 opaque smoky plaster ground, 12% margin, approved portrait crop and pixel scale.” |
+| POR04 | “Head and shoulders of Elias Pike, 45, short beard, undecorated felt hat and a worn slate-brown wool coat. Mild fatigue, watching the doorway, no insignia. Same square 32 × 32 portrait, opaque smoked background, 12% margin and stepped window light.” |
+| POR05 | “Head and shoulders of Joan Bell, 38, a working laundress with a faded ochre shawl and plain linen cap. Direct hesitant expression, cool daylight, dark neutral plaster background. 32 × 32 opaque, 12% margin, matching crop and scale.” |
+| UI02 | “Six centred monochrome warm cream silhouettes, in this exact order left to right: bread portion, coin, oil lamp, stoppered vinegar bottle, folded wool blanket, sewing box with needle and thread. One aligned transparent 48 × 8 strip, six 8 × 8 cells, no gaps or overlays. Forms legible at 32 display pixels, no lettering.” |
+| UI05 | “64 × 64 pixel-art app icon, plain plank door with muted red cross, ivory outline and dark filling, clean silhouette, alpha outside shape, no labels, clear at 16 pixels.” |
+| UI06 | “One isolated closed brown household account book from 1665, 32 × 20 transparent, seen from shallow above to sit on the front half of a real worktable, heavy cloth-bound boards, worn brown leather spine, two plain bands of stitching, small corner of warm blank paper showing. Straight, compact rectangle, no labels, tags, stamps, brass ornament or ties. Match the room’s cool overhead light and clean pixel edges.” |
+| UI07 | “Flat, shallow frontal view of a compact seventeenth-century mending account ledger opened as a wide two-leaf spread, 211 × 152 transparent outside, matte beige rag paper, nearly straight edges with restrained wear. Vertical stitched gutter at about 29% of width within the composition. Narrow left leaf is calm ruled margin space. Broad right leaf has a clean pale central rectangle for readable typeset sections. Minimal fine rule marks only along outer margins, no textured areas behind text. Original period ledger, no lettering, figures, parchment rolls, ribbons, tabs, arrows, wax seals or pointers.” |
+| UI08 | “Two matching cutouts for a dim, left-facing wooden shelf in 1665. Each 30 × 18 transparent with identical contact edge. Full has a few coarse wrapped bread portions beside a plain sack. Low has a single small wrap with the sack folded back. Keep them muted, modest and readable at 120 × 72. No shelf, shadows beyond the foot of the sack, jars, lettering or labels.” |
+| AN01 | “One 64 × 16 transparent row of four 16 × 16 cells. A small amber pixel flame fixed to the same base at x8 y13 within every cell. Frame 1 short upright, 2 taller leaning one pixel left, 3 tallest upright, 4 short leaning one pixel right. Play left to right at 6 fps. No travel, shadows, sparks or labels.” |
 
 ### 10.3 Audio prompts and production
 
@@ -665,14 +691,15 @@ Use “Original, natural isolated Foley for a quiet 1665 timber house. Gentle le
 | SFX04 | “Distant wooden cart with two small wheel bumps and axle creak on a muted rough lane, pass and fade within three seconds.” |
 | SFX05 | “Turn a single rough paper page in a small book, no unfolding flourish, under one second.” |
 | SFX06 | “A long iron bolt draws back and stops against warm dry wood, restrained, 1.2 seconds, no slam.” |
+| SFX07 | “A quiet, distant single bell in a largely empty lane. 2–4 seconds, soft edges, no rhythmic repeat, voice or swell.” |
 | AMB01 | “Quiet sealed timber room, faint autumn wind and occasional wood settling. Seamless 30-second stereo loop, no voices or notes.” |
 | MUS01 | “Sparse original bowed note and soft low drone, at most three tones across a 40-second seamless loop, no percussion, swelling or quotation.” |
 
 ### 10.4 Delivery, review and fallback
 
-- C locks the room illustration and one approved portrait before producing more. B reviews clothing, furniture, marked exterior placement and visible equipment. D verifies the crop and opacity in the real UI.
-- Export snake_case files prefixed by asset ID. Record tool or maker, date, prompt or URL, licence, human reviewer, runtime filename and source credit. Import final files only.
-- For room and title fallback, use an original shape-based scene and crop the door with a separate hand-drawn exterior cross. For people, use simple consistent silhouettes. For portraits and icons, use labelled text. For required cue audio, record key, knock and bolt Foley. Keep the historical figures as typed content.
+- C and D lock the full-screen room and ledger placement from §12 first. C approves the closed ledger and one portrait before producing more figures. B reviews clothing, furniture, marked exterior placement and visible equipment. D verifies the crop and opacity in the real UI.
+- Export PNGs at native sizes with snake_case filenames prefixed by asset ID. Test a shared palette sample showing the room, Thomas and the closed ledger before producing the remaining art. Record tool or maker, date, prompt or URL, licence, human reviewer, runtime filename and source credit. Import final files only.
+- For the ledger backing, use two native paper-coloured stepped panels and a stitched gutter. For room and title fallback, block in simple pixel silhouettes at 320 × 180, including a separate exterior cross on the title door. For people, use simple small sprites on the same grid. For portraits and icons, use labelled text. For required cue audio, record key, knock and bolt Foley. Keep the historical figures as typed content.
 
 ## 11. Godot 4.x Technical Design Specification
 
@@ -682,11 +709,11 @@ Use “Original, natural isolated Foley for a quiet 1665 timber house. Gentle le
 |---|---|
 | Engine | Godot 4.7.2 Standard, matching export templates, GDScript during implementation. |
 | Target | Offline Windows x86-64. Export release EXE and PCK into the same folder inside a ZIP. One Windows device is assumed available for testing. |
-| Rendering | Compatibility, flat 2D, linear filtering, no dynamic lighting requirement, no physics, no continuous update for turn calculations. |
-| Logical canvas | 1280 × 720, 16:9. Status bar (0, 0, 1280, 64), room (0, 64, 864, 504), right rail (864, 64, 416, 504), person strip (0, 568, 1280, 152). |
-| Resizing | canvas_items stretch with Keep aspect, centred letterbox. Start at 1280 × 720 if available, otherwise 960 × 540. Minimum 960 × 540 where OS allows. Optional desktop fullscreen. |
+| Rendering | Compatibility, flat 2D. Use nearest-neighbour filtering for room, sprites, pixel icons and ledger textures. Disable mipmaps for these art textures and use lossless imports. Use native full-resolution text and controls. No dynamic lighting requirement, physics or continuous turn calculation. |
+| Logical canvas | 1280 × 720, 16:9. Full-screen illustrated room. Room-edge controls and the left-offset ledger are placed using the bounds in §§6 and 12. |
+| Resizing | Fit the game inside the largest centred 16:9 rectangle whose dimensions are integer multiples of 320 × 180. At 960 × 540 use ×3 art and at 1280 × 720 use ×4 art. At in-between window sizes, letterbox to the largest fitting art scale. Map the 1280 × 720 logical controls into the same rectangle. Render fonts natively and snap artwork origins to the art grid. |
 | Input | Native GUI mouse and focus actions, custom ledger and pause/back actions. Reject held activation across steps. |
-| Audio | Master, Effects and Ambience buses. One event sound at a time. Reuse SFX02 for the Day 26 return. Opening bolt sound is reserved for END01–03. Persistent ambience only if asset exists and only while in the house. Captions independent. |
+| Audio | Master, Effects and Ambience buses. One event sound at a time. Reuse SFX02 for the Day 26 return. Reserve the opening bolt for END01–03. If supplied, play SFX07 once on Turn 7 entry with the §8 caption. Persistent ambience only if asset exists and only while in the house. Captions independent. |
 | Persistence | Settings only. Full session state remains in memory. No online service, runtime AI, game saves or account. |
 
 Official references. [4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) · [Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html) · [Focus](https://docs.godotengine.org/en/stable/tutorials/ui/gui_navigation.html) · [Windows export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)
@@ -697,15 +724,15 @@ Official references. [4.7.2 Standard](https://godotengine.org/download/archive/4
 |---|---|---|
 | SC01 AppRoot | Control → ScreenHost, OverlayHost, settings/audio service | Swap screens, hold session and user settings, own global back routing and apply approved sound cues. |
 | SC02 MainMenu and Intro | Control → Background, card containers and buttons | Title and intro as two screen states under one scene. Read fixed stock at intro. Create a new run only on accepted Begin. |
-| SC03 House | Control → status bar, Room, right rail, person strip | Layout, active station focus, optional inspection and HUD views. Submits intents to RunState and redraws from snapshots. |
-| SC04 Room | Control → background image, tint, three cutouts and five native buttons | Visual children only. Room-local bounds in §6. Receives turn, station, indoor tint and Thomas’s presence. No resource handling. |
-| SC05 EncounterCard | Control → modal frame, scroll body, speaker lines, evidence and buttons | Turn openings, story choices and reactions reuse this scene. X05 uses the same button and scroll layout with a readable odds list. Accepts one action then rerenders. |
-| SC06 RationCard | Control → three toggle rows, preview summaries, actions | Maintains pending selection through the controller. Displays actual projected condition and stock. On submission opens close summary with state frozen. |
-| SC07 LedgerAndDetails | Control → title, scroll list and Close | Reuse the container for full ledger, stock item descriptions and person details. Reads immutable snapshots. |
+| SC03 House | Control → full-screen Room, edge controls, notes host | Date, room button focus, inspections and current ledger launcher. Always redraws from RunState snapshots. Room remains visible when ledger is open. |
+| SC04 Room | Control → background, set and figure layers, tint and native buttons | Draw the full room, hover/focus labels, person hotspots and closed ledger. Hide Thomas’s cutout when away or deceased. Optional food art reads current Food. Tint clips to art. |
+| SC05 LedgerShell | Control → scrim, two-leaf backing, account margin, scroll body and footer | Encounter, trip, reactions, ration, close, history and ending use one visual shell. Native text and controls sit above UI07. The presented page follows RunState or read-only navigation. X05 keeps its readable odds list. |
+| SC06 RationPage | Control → ration rows, preview summaries and actions within LedgerShell | Reads pending selection from the controller, shows projected condition and stock, and opens the close page once the commit succeeds. |
+| SC07 PastEntriesAndDetails | Control → title, scroll region and Back or Close | Render Past entries in LedgerShell. Render supply and person detail in a short inspection sheet. Preserve caller, focus and scroll. Reads snapshots only. |
 | SC08 PauseAndSettings | Control → modal panels, native sliders and toggles | Pause, confirmation, accessibility settings. Restore previous phase and focus on return. |
-| SC09 EndingAndHistory | Control → shared backdrop, scrollable content and action footer | Open or closed doorway treatment, one of five ending texts, both notes pages and source list. Back or replay routes through AppRoot. |
+| SC09 EndingAndHistory | Control → room with ending tint, LedgerShell, notes pages | Uses the final open or closed doorway treatment, one of five scripts, notes and source list. Back or replay routes through AppRoot. |
 
-**RunState.** Single authority for invariants and rules. Expose snapshots, action eligibility, previews and transition results. Keep pure calculations independent from Control, playback and rendering. Initial stock is set once. A view can request inspection, event or trip commit, ration preview/toggle, ration commit and phase continuation. A view cannot mutate resources or draw randomness. RunState consumes one run-local roll after validating X05.B and before presenting its result. Allow passing a forced roll in development tests. Expose only observations due on the current turn to UI snapshots.
+**RunState.** Single authority for invariants and rules. Expose snapshots, action eligibility, previews and transition results. Keep pure calculations independent from Control, playback and rendering. Initial stock is set once. A view can request inspection, event or trip commit, ration preview/toggle, ration commit and phase continuation. A view cannot mutate resources or draw randomness. RunState consumes one run-local roll after validating X05.B and before presenting its result. Allow passing a forced roll in development tests. Expose only observations due on the current turn to UI snapshots. Ledger open/close, inspection, focus and Past entries belong to presentation state, with no resource writes, scene event effects or random draws.
 
 **Content.** One small ordered human-readable content file for turn and event data, one for reflection and citations. Store dialogue and display outcomes as supplied in §7. Derive resource previews and ration results from RunState. Use JSON or typed Resources, with JSON as the team handoff default. Systems use identifiers IT01–IT06, ST01–ST05, E01–E08, F05/F06, X05–X08 and END01–END05. Distinguish date display from computation. Use scripted day ranges. Asset filenames include ID and use snake_case.
 
@@ -720,59 +747,70 @@ Official references. [4.7.2 Standard](https://godotengine.org/download/archive/4
 | Ledger entry | Unique source ID, date, event/turn label, committed response and actual deltas, reaction or short evidence excerpt. Ration rows include all three people. |
 | Ending snapshot | Totals, final status for all three people, Weariness for living people, Needed help histories, ration counts, observed trip journal, clearance and ending ID. |
 
-### 11.3 Legal phase transitions and error handling
+### 11.3 Phase transitions and presentation
+
+The book can close to the current room at any gameplay stage using **Look around**. It can reopen to the exact current page without choosing, spending, advancing or reordering the run. One visual shell hosts the current step, with separate read-only routes for history and inspection. State is unchanged by navigating back from those routes.
 
 | Phase | Permitted progression |
 |---|---|
-| Turn opening card | Resolve applicable X06, X07 or X08 first, then F05/F06, before binding the card. Continue closes it into Encounter ready. |
-| Encounter ready | Space can open inspections, or active station and main rail action opens Encounter active. Current date is the turn start. |
-| Encounter active | E04 and the held-clearance versions of E08 log and go to Rations ready on Continue. Eligible response elsewhere commits to Encounter result. |
-| Encounter result | Continue opens the Trip choice card after E05. During other turns it goes to Rations ready. |
-| Trip choice and result | Validate then commit Stay or Send once. Show the immediate result and Continue to Rations ready. Send commits the hidden draw atomically with its travel effect. |
-| Rations ready | Main action or ST02 opens Ration selection. |
-| Ration selection | Toggle or quick-select previews only. Confirm commits once, logs exhaustion marks and moves to Turn close. Date changes to turn end. |
-| Turn close | Continue using Next turn or See the morning after. First creates the next entry card. The last creates a frozen ending snapshot. |
-| Ending | Historical notes enters the pages. Replay returns to intro, and Main menu leaves the run. |
+| Turn entry | Apply any X06/X07/X08 effect first, then F05/F06. Set Encounter ready and show the updated room. Store the dated lines for Today’s entry. |
+| Encounter ready | The book object, primary room button or matching station opens Today’s entry. Show the date, opening line, applicable follow-ups and core encounter together. Opening a view does not commit an action. |
+| Encounter active | E04 and the held-clearance E08 log and open Rations on Continue. Other encounters commit one eligible choice and open its result page. |
+| Encounter result | Continue opens the Trip decision after E05. Otherwise show the Rations page. |
+| Trip choice and result | Commit a validated Stay or Send. Send commits one hidden draw with the travel effect. Show immediate result, then Rations on Continue. |
+| Rations | Toggle or quick-select previews. Confirm commits once, records exhaustion, moves to the Turn close page and shows the final date of the interval. |
+| Turn close | **Next turn** closes the ledger to the next room then opens the next dated phase internally. **See the morning after** creates the frozen ending snapshot. |
+| Ending | Use the room’s appropriate door state behind the final ledger. Historical notes opens the debrief and sources. Replay opens Intro. |
 
-“Space can open inspections” refers to the keyboard’s native activation of a focused inspection control. No global station actions run while an overlay is visible. Block key echoes, reject stale IDs and disable the initiating button during the transaction. A result or summary requires its own activation, with the key released between steps. Pause preserves the card, pending selections and focus. Opening the ledger from a summary preserves that summary’s focus and scroll position. Neither a redraw nor a resume may replay effects or reroll the trip. Duplicate callbacks for dated beats must leave state unchanged. Consume and show sound on first active screen entry only.
+Use a modal input layer while the ledger or an inspection is open. Forward no pointer input to the underlying room. Suppress key repeats, reject stale action IDs and disable activation while committing. Changing a page requires a fresh press. Focus and scroll restore when closing Past entries or returning from settings/pause. **Look around** preserves ration selections and the exact page or result. Reopening resumes that content. Use stable event keys to prevent repeated resource effects, knocks or bell. Reopening the ledger does not reveal a future trip result.
 
-Validate in development that fixed supplies and required IDs load, encounter order is exactly eight, dates advance by five days, requirements identify stock or a known flag, each encounter has a valid fallback, and the four trip bands cover the integers 1–100 exactly once. A missing optional portrait maps to its name label. Missing effects that are nonessential simply produce a caption. No generated content at runtime.
+Validate fixed supplies, content IDs, eight encounter order, five-day cadence, trip roll intervals, event eligibility and mandatory-fallback routes. If optional imagery is unavailable, the ledger paper and any markers use native rectangles, strokes and text. If optional audio is unavailable, keep its text cues only where they describe useful information. The experience works offline.
 
 ## 12. UI, Controls, and Player Interactions
 
-### 12.1 Screen contract
+### 12.1 Room and open ledger layout
 
-| Screen | Display and input |
+The living room and physical ledger are the two main modes. The player should be able to name something in the house that changed before opening the next entry. A new turn lands in the room with the current date and one obvious button. Opening the ledger brings paper forward. Keep both modes in the same camera frame.
+
+| Area | 1280 × 720 logical layout and interaction |
 |---|---|
-| Main menu | **Start Game**, **Settings**, **Sources and Credits**, **Quit**. First focus Start. Return from an overlay to its opener. |
-| Intro | Exact §7 copy, text-based stock list with six quantities, **Begin the watch** and **Back**. Initial focus rests on the reading body or heading. |
-| Turn opening | Title, turn/date range, opening line, dated trip beats and optional F05 or F06 with actual changes, **Continue**. No auto-play or timer. |
-| House and status | Top bar shows “Turn n / 8”, date, **Ledger**, **Pause**. Room contains five labelled station buttons. Right rail has the six labelled stock rows, their counts and a primary action. Mark the active station **Next**. A stock row opens an overlay with the name, current count and item uses from §5. Bottom cards list Margaret, Thomas and Nell. Show Weariness for living people, Needed help where earned, and Thomas’s additional Away, new fever or Deceased labels as applicable. Activate a card for detail. |
-| Encounter card | Title, date, captions, named lines, optional portrait of first speaker, optional note/evidence and visible choices. Each choice lists costs and actual numeric changes before confirmation. Disabled choices remain readable with a reason. After commit show reaction and a single **Continue**. |
-| Trip decision | Following E05, show §7 dialogue, Weariness cost, return day, visible odds and **Keep Thomas inside** / **Send Thomas to look for food**. Result panel shows only immediate effects and waiting text. Default first action after the reading body is Stay. |
-| Ration allocation | Three rows in Margaret, Thomas, Nell order. Away and Deceased rows are disabled and labelled. Display Food remaining and selected, and living present condition previews. Buttons **Serve everyone here**, **Clear selection** and appropriate §5 confirmation. |
-| Turn close | Date range, ending date, Food spent/remaining, rows with Served, Unserved, Away or Deceased and actual Weariness changes when applicable. Repeat current 8-Weariness assistance prompt if relevant. Buttons **Next turn** or **See the morning after** and a read-only **Ledger**. From Ledger, return to the same summary. |
-| Ledger | Ordered entries with newest initially at top. Turn entries can be read without committing anything. Display actual effects and documentary excerpt in E04/E07. **Close** restores focus. |
-| Pause | **Resume**, **Settings**, **Restart run**, **Main menu**. Restart and Main menu require confirmation “Leave this run? Its progress will be lost.” Use **Keep playing** and **Restart** / **Main menu**. |
-| Settings | Effects 70%, Ambience 45%, **Large text** off, **Reduce motion** off, **Fullscreen** off, **Reset to defaults**, **Back**. Apply immediately and persist. Zero volume mutes independently. |
-| Ending | Common date and clearance-dependent sound, selected ending paragraph, stock, family rows, trip and support details and **Historical notes**, **Play again**, **Main menu**. |
-| Historical notes and sources | Page one **Next**, **Back**. Page two **Sources and Credits**, **Back**, **Play again**, **Main menu**. Credits accessed from menu or H-code and returns to opener. Keep links readable and copyable offline. |
+| Room | Full art at (0, 0), with the five assigned hotspots in §6. Put the date chip at (24, 20), **Past entries** at (1008, 20), **Pause** at (1160, 20), and **Open today’s ledger** at (24, 642). Reserve 44 px height for buttons. When re-opening mid-turn, label the CTA **Return to ledger**. An active room station displays a small written **Next** label. |
+| World view details | Cupboard opens a short supply sheet with six entries and exact counts. Select a visible person or their name label to open a similar sheet with Weariness, symptoms and last ration. The bed keeps Thomas’s label visible when he is Away or Deceased. Portraits are optional. Present members at 8 show a small “Needs help” label with readable backing. |
+| Captions over room | Anchor to lower right above y640, independent of the art. Two lines maximum for short sound cues. When a ledger page is open, repeat relevant information on the page without adding a second overlapping caption. |
+| Open ledger | Outer backing at (48, 80), width 844, height 608. The rightmost 388 px of the room remains beyond it. Use dimming behind the paper, keeping the door and bed identifiable. Draw the paper as a static backing, with native controls for text and actions. |
+| Left account leaf | x72–274, y112–650. Shows date range, Food count, three named statuses and **Past entries** and **Look around** when available. The narrower leaf evokes a ruled customer account. Keep numeric values and status words readable. |
+| Right narrative leaf | x304–864, y112–602. Page heading, dialogue, results, ration list or evidence. Add margin rules sparingly and keep paragraph areas plain. Content scrolls inside the leaf at both text sizes. |
+| Footer | x304–864, y610–666. Pin the primary written page action if it fits. Where multiple long actions are needed, put them in the reading column and scroll focused controls into view. Use labels such as **Continue**, **Serve selected portions** and **Next turn** with a simple underline or outline. |
 
-Primary rail action is **Open encounter** then **Allocate rations**. The rail includes a one-line label “Next · {station name}” during Encounter ready and “Next · Cupboard” during Rations ready. Overlays show the underlying room without passing through clicks. Use up to 940 × 620 logical pixels for modals, with padding, readable opaque backing and scroll for longer evidence or large text. Allow pinned action rows when possible. If long text needs space, scroll the full group and bring focused controls into view.
+At 960 × 540 preserve the same composition with ×3 pixel art and scaled native text. At 1280 × 720 use ×4 pixel art. Large Text keeps the frame and scrolls leaf content. If the account leaf is crowded, allow its contents to scroll or wrap without overlapping the controls. Use minimal badges. Every visible change has a legible label and focus ring. Darken the room selectively. Paper, hit states and dates stay readable.
 
-### 12.2 Controls and accessible feedback
+### 12.2 Screen and page contract
+
+| Page or view | Display and behaviour |
+|---|---|
+| Main menu | Use the original marked exterior door artwork and title. **Start Game**, **Settings**, **Sources and Credits**, **Quit**. Focus Start. |
+| Intro | Use the room and a short first ledger page with §7 text, six starting quantities, **Begin the watch** and **Back**. |
+| Room at turn opening | Show art, date, subtle room changes and the closed ledger. The primary button, the book or active station opens the dated page. |
+| Today’s entry | Show the turn title, date interval and opening line. Present any observed follow-up dialogue and actual changes, followed by the current event. Include captions, attributed lines, evidence and labelled choices. Explain any disabled option. On a successful action show its reaction and actual effects on the same paper. |
+| Trip decision | Use the same leaves. Give costs, expected return date and the four risk lines their own ruled block. **Keep Thomas inside** and **Send Thomas to look for food** appear as full written options. The first actionable choice is Stay. Show only the immediate result after committing. |
+| Ration page | Use three ruled rows in family order with names, current and projected Weariness, a **Serve 1 portion** selection and any reason the row is unavailable. Show remaining Food and selected Food. Provide **Serve everyone here**, **Clear selection** and the confirmation from §5. Keep the account summary visible. |
+| Turn close | On the ledger page, show the closed-through date, actual Food spend and each person’s result. Show any current need for help. **Next turn** returns to the room; at Turn 8 use **See the morning after**. **Past entries** opens the read-only history. |
+| Past entries | Read-only dated ledger entries extend the same book’s visual language. Newest first. Show actual effects, household record and documentary excerpts. Back returns to the caller and restores focus/scroll. Empty-state copy is in §7. |
+| Pause and settings | A simple inset dark panel over the room or book. **Resume**, **Settings**, **Restart run**, **Main menu**. Restart and main menu require “Leave this run? Its progress will be lost.” Settings expose Effects 70%, Ambience 45%, **Large text**, **Reduce motion**, **Fullscreen**, **Reset to defaults** and **Back**. Toggles start off, volumes work independently and settings persist. |
+| Ending and historical notes | Keep the final room and corresponding door light behind the ledger. Show ending text, household and stock results, then **Historical notes**, **Play again** or **Main menu**. Notes use two dated pages with **Next** and **Back**, followed by **Sources and Credits**. Credit URLs remain readable and copyable offline. |
+
+### 12.3 Interaction and accessibility
 
 | Control | Function |
 |---|---|
-| Left click | Activate station, stock row, person card, button or ration toggle. Hover highlights. |
-| Tab / Shift+Tab | Traverse enabled controls. In the room, order is primary rail action, person cards, stock rows, five stations, Ledger, Pause, then loop. Modal confines focus to itself. |
-| Enter / Space | Activate focused control or toggle. Options dispatch on one new activation. |
-| Arrow keys | Move between focus neighbours or operate focused sliders. Scroll inside an active reading body. |
-| Wheel and Page Up/Down | Scroll only the topmost visible scroll panel. |
-| L | Open or close Ledger when house is ready or during Turn close. Other modals ignore it. |
-| Esc | Close an optional inspection, ledger or subpanel back to caller. In gameplay mandatory encounter, trip, ration or close phases, open Pause. Esc in Pause resumes. In a confirmation Esc cancels. In Intro, Sources or Historical notes Esc acts as Back. In Ending it returns to main menu. In main menu no effect. |
+| Mouse | Activate room spots, named people, buttons and ration rows. Hover shows outline and written label. Each actionable hit area is at least 44 × 44 logical px. |
+| Tab / Shift+Tab | On room entry, start at the primary ledger button. Continue through Past entries, Pause, Door, Cupboard, Bed, Window, Worktable, Margaret, Thomas and Nell, then loop. Inside the ledger trap focus within the active page. |
+| Enter / Space | Activate the focused control. One fresh activation per commit. |
+| Arrow keys, wheel, Page Up / Down | Native navigation, sliders and scrolling. Only the active reading panel scrolls. |
+| L | Open or return from Past entries on gameplay screens and ledger pages. Ignore in unrelated dialogs. |
+| Esc | Close a read-only item or history view to its caller. During gameplay, Esc opens Pause. In Pause it resumes. Use the dedicated **Look around** action to close the active decision view without changing it. In intro, notes and credits, Esc acts as Back. |
 
-Essential information uses text and focus, including item status and repeated consequences. Buttons are at least 44 × 44 logical px, stock and list buttons may scroll at large text, and hover is never needed to read a cost. Reserve focus first for the most relevant action on entering the room. On mandatory cards focus the reading body when it can scroll, or the first enabled button otherwise. Cues are static captions with a text equivalent for informational sound. Make the game completable with mouse only, keyboard only and muted. Reduce motion applies on the current screen as well as subsequent moves.
+At entry, focus the page heading or scrollable reading region. Make group focus discoverable by text and outline. Keep large-text choices, disabled reasons and the trip odds readable without hovering. Captions and native text support muted and keyboard-only play. In the open/close transition use a subtle lifting motion and simple fade from §8. Audible page motion is optional. Match the paper through the whole flow and keep the figures and door in the same position behind it.
 
 ## 13. Four-Person Team Responsibilities
 
@@ -782,10 +820,10 @@ Budget about **23–25 hours per person** across the seven working days. Replace
 |---|---|---|
 | A · Mechanics and integration | RunState, eight-turn progression, all effects, single trip draw, ration eligibility and endings | Own SC01 routes and SC03 controller. Agree content contract with B and modal/preview calls with D. Integrate scripted paths into a playable run on Day 3 and verify branches for release. |
 | B · History, writing and evaluation | H01–H16, exact dialogue, event values in data, debrief and course report | Enter all eight turns, two social follow-ups and the trip beats, review terminology and actual 1665/1666 distinction, provide credits evidence and lead playtest questions. Needs A’s record format, C’s reference images and D’s build. |
-| C · Art and composition | Fixed room, title, figures, tint modes, stock visuals, art provenance | Deliver SC04 art layers and anchors, core room plus silhouettes first, then matching portraits/icons if feasible. Review period plausibility with B and screen crop with D. |
-| D · Interface, audio and release | Menu and supporting cards, keyboard focus, ration UI, audio, export and package | Own SC02 and SC05–SC09 interfaces, labels, styles, navigation and settings. Use A’s previews and state. Use B’s exact text and C’s visuals. Record/supply key, knock and bolt. Coordinate one group submission. |
+| C · Art and composition | Fixed room, title, figures, tint modes, stock visuals, art provenance | Deliver SC04 room art and anchors, the closed ledger and the paper treatment first, then matching portraits/icons if feasible. Review period plausibility with B and screen crop with D. |
+| D · Interface, audio and release | Menu and supporting cards, keyboard focus, ration UI, audio, export and package | Own SC02 and SC05–SC09 interfaces, LedgerShell, scene-anchor interaction, styles, navigation and settings. Use A’s previews and state. Use B’s exact text and C’s visuals. Record/supply key, knock and bolt. Coordinate one group submission. |
 
-**Day 1 agreements.** Confirm instructor scope request, approved engine and templates, layout grid, supply and weariness rules, scenario dates and spoken text, scene ownership, naming and attribution. Record substantive decisions and each person’s work in one place. A and D review integration daily. B and C check source-to-art and source-to-dialogue at asset review. Keep one primary editor per scene and review only the interface seams jointly.
+**Day 1 agreements.** Confirm instructor scope request, approved engine and templates, full-screen room and ledger grid, supply and weariness rules, scenario dates and spoken text, scene ownership, naming and attribution. Record substantive decisions and each person’s work in one place. A and D review integration daily. B and C check source-to-art and source-to-dialogue at asset review. Keep one primary editor per scene and review only the interface seams jointly.
 
 ## 14. Seven-Day Development Roadmap
 
@@ -793,25 +831,25 @@ Development days below are distinct from the eight story turns.
 
 | Day | Target | A | B | C | D | Deliverable and acceptance |
 |---:|---|---|---|---|---|---|
-| 1 | Set boundaries and prove toolchain | Project/engine, version control, fixed state and phase contract. Coordinate scope request. | Recheck clause and bill, initialise structured text and report skeleton. | Draw anchor greybox and approve palette and room prompt. | Trial same-version Windows release export, build 1280 × 720 shell and keyboard focus. | Agreement on state, geometry and content fields. Windows smoke export and focus check. |
-| 2 | Play the first turn | Resolve E01, ration toggles and commit, store distinct person results. | Enter all initial story records, check every resource command and date. | Deliver room draft and Margaret reference, start two other silhouettes. | Implement encounter and ration card UI, record key/knock/bolt. | From title to Turn 1 close with correct preset counts, all three condition results and no repeat spend. |
+| 1 | Set boundaries and prove toolchain | Project/engine, version control, fixed state and phase contract. Coordinate scope request. | Recheck clause and bill, initialise structured text and report skeleton. | Greybox the full room, door and bed reveal area, ledger silhouette and gloomy pixel palette. | Trial same-version Windows release export, build 1280 × 720 shell and keyboard focus. | Agreement on state, geometry and content fields. Windows smoke export and focus check. |
+| 2 | Play the first turn | Resolve E01, ration toggles and commit, store distinct person results. | Enter all initial story records, check every resource command and date. | Deliver room draft and Margaret reference, start two other silhouettes. | Build the book-open flow, reusable ledger backing and encounter/ration pages. Record key/knock/bolt. | From title to Turn 1 close with correct preset counts, all three condition results and no repeat spend. |
 | 3 | Full greybox | Load eight events, the single trip, its dated outcomes, exhaustion records and endings. | Verify chronology, all source labels, outcome lines and report structure. | Place room art and three figures, title crop. | Wire pause, notes, ledger and settings into export. | Complete title-to-ending Windows greybox. Verify all five ending IDs and one muted keyboard run. |
-| 4 | Replace placeholders and audit | Fix edge cases, verify single food addition and trip replay safety, freeze gameplay values. | Check public text against sources and all script variants. Verify object-count assumptions in debrief. | Final room, key tints, silhouettes and original title. Review art with B. | Accessibility, real evidence text, core Foley, all modal and focus paths. | Feature-complete build and provenance log. Check two window sizes, exhausted recipient and full ledgers. |
+| 4 | Replace placeholders and audit | Fix edge cases, verify single food addition and trip replay safety, freeze gameplay values. | Check public text against sources and all script variants. Verify object-count assumptions in debrief. | Final full-screen pixel room, cold turn tints, empty-bed read and original pixel-art title. Review art with B. | Accessibility, real evidence text, core Foley, all modal and focus paths. | Feature-complete build and provenance log. Check two window sizes, exhausted recipient and full ledgers. |
 | 5 | Audience test | Diagnose and fix gating, confusing preview or progression problems. | Obtain two or three playtests, collect anonymous answers and edit report. | Fix misread stations or art inconsistencies. Add portraits or icons only if core is stable. | Observe keyboard and muted runs, fix scroll and focus problems. | Document one observed issue, its change and any repeat check. Run all scripted traces after adjustments. |
 | 6 | Candidate and rehearsal | Verify every trip result and ending threshold again, tag candidate. | Finish report, sources, media credits and four contribution statements. | Audit filenames, original assets and credits. | Clean ZIP, offline smoke test on another Windows device if available, run rehearsal. | Release candidate, report and run guide. |
 | 7 | Final checks and submission | Retest blocker fixes with the exact package. | Verify report against assessment table and agreed scope. | Check exact release asset list and credits. | Check BB requirements and deadline, coordinate single group submission. | Complete playable game, report, bibliography/credits and contribution statement. |
 
-**Presentation rehearsal.** Show the starting stock, a person-by-person ration choice, a spent-item option on a later turn and a run’s historical note. Two minutes are sufficient. The course brief governs whether any live presentation takes place.
+**Presentation rehearsal.** Show the quiet house, open the ledger from the table, make a ration choice, then show how the room or roster reflects a later turn. Two minutes are sufficient. The course brief governs whether any live presentation takes place.
 
 ## 15. Minimum Viable Game and Scope Priorities
 
 | Priority | Features |
 |---|---|
-| Must-have | Fixed household and exact six-entry stock. Eight turns, eight core events, one offscreen trip decision with four outcomes, named individual allocation and Weariness, reusable blanket and kit, five endings and two debrief pages. One original coherent room, five stations and direct primary actions. Original dialogue, source/fiction labels, full keyboard and mouse flow, captions, pause, ledger and readable text. Key, knock and bolt Foley. Offline Windows package and course deliverables. |
-| Should-have | Matching character portraits, small stock icons, cloth and cart effects, soft room ambience. |
-| Nice-to-have | Quick pose change for Thomas, title notice and export icon, paper sound, hearth flame and sparse music. |
+| Must-have | Fixed household and exact six-entry stock. Eight turns, eight core events, one offscreen trip decision with four outcomes, named individual allocation and Weariness, reusable blanket and kit, five endings and two debrief pages. One original gloomy house rendered in cartoon pixel art, five stations, a visible closed book and one reusable working ledger with readable paper. Direct mouse and keyboard actions. Original dialogue, source/fiction labels, full keyboard and mouse flow, captions, pause, ledger and readable text. Key, knock and bolt Foley. Offline Windows package and course deliverables. |
+| Should-have | Matching portraits, stock icons, two food-shelf overlays, cloth/cart effects and quiet room tone. |
+| Nice-to-have | Quick pose change, title notice, export icon, optional bell and paper sound, and subtle hearth animation. |
 
-**Recovery priorities.** Drop music, flame and optional poses first. Then drop portraits and icons in favour of named text, collapse visual overlays into one reusable card, and replace weak generated art with consistent shapes. Preserve the ration choices, historical evidence and one bounded supply opportunity. If the complete game becomes infeasible, consult the instructor about an agreed prototype and disclose the delivered scope in the report. Baseline scope uses the one optional trip card with no travel scene, combat, movement, store, further resupply, random event bag or infection simulation.
+**Recovery priorities.** Drop music, flame and optional poses first. Then drop portraits and icons in favour of named text, use native paper-coloured panels for the ledger, and replace weak generated art with consistent shapes. Keep the full-room to open-book rhythm, crisp pixels and muted palette. Preserve the ration choices, historical evidence and one bounded supply opportunity. If the complete game becomes infeasible, consult the instructor about an agreed prototype and disclose the delivered scope in the report. Baseline scope uses the one optional trip card with no travel scene, combat, movement, store, further resupply, random event bag or infection simulation.
 
 ## 16. Testing and Acceptance Criteria
 
@@ -831,6 +869,8 @@ Development days below are distinct from the eight story turns.
 | QA12 · Build | Clean Windows export boots offline with both EXE and PCK. Target title ≤5 seconds on a Windows integrated-graphics laptop and at least 30 fps while interacting. Readable UI and responsive cards in a full run. Settings persist and reset after app restart. |
 | QA13 · Sources and report | Credit named authors, material used, all four contributions and the design reference. Report covers the brief’s eight areas. Ensure the submitted package matches the scope agreed in advance. |
 | QA14 · Trip boundaries | Force rolls 1, 55, 56, 80, 81, 95, 96 and 100. Confirm filled bands, identical Day 26 appearances for the two future illness paths and no release sound in either held route. |
+| QA15 · Room-to-ledger | At 1280 × 720 and 960 × 540, open the book from the table, fallback button and an active station. Keep the door and bed visible, with no input leaking through the book. Next turn lands in the room. Look around and Past entries return to the exact pending page, including ration picks and uncommitted trip choice. |
+| QA16 · Gloom and visibility | Check T1, T7 and both door states after T8. Cold light, quiet lane and a narrow door seam are readable. Paper text and controls remain legible under every tint. At 960 × 540 and 1280 × 720, check crisp sprite outlines, aligned art layers and no fractional texture scaling. Thomas’s absence clears only his sprite and displays the correct status. Muted mode and reduced motion retain all information. |
 
 ### 16.1 Reproducible examples
 
@@ -863,7 +903,7 @@ Ask two or three non-history students to reach the debrief without intervention.
 2. Why did you choose one person over another or save an item? Which alternative was limited by income, work or neighbourly help?
 3. What do the bill’s two categories tell us, and what remains uncertain?
 
-Aim for independent completion and two accurate answers out of three per participant. Record actual results, a change and any limits. Verify all five endings, a keyboard run and a muted run on the exact delivery package. Confirm the playable ZIP, run guide, report, bibliography, actual media credits and four contribution entries.
+Ask whether they found the book and noticed the empty room, or Thomas’s absence when applicable. Aim for independent completion and two accurate answers out of three per participant. Record actual results, a change and any limits. Verify all five endings, a keyboard run and a muted run on the exact delivery package. Confirm the playable ZIP, run guide, report, bibliography, actual media credits and four contribution entries.
 
 ## 17. Development Agent Handoff Specification
 
@@ -874,16 +914,16 @@ Aim for independent completion and two accurate answers out of three per partici
 | Fixed contents and calendar | §5 initial state, §6 exact eight turns, §7 authorised script. |
 | Existing items and costs | §5 stock limits, trip odds and dated effects, and §7 exact conditions and copy. Food is allocated individually to living people present. |
 | Historical accuracy and fiction | §3 research and §4 mapping. Thomas’s initial symptom timing is fixed. New suspected illness or death holds clearance. Label probabilities, transactions and case outcomes as reconstruction. |
-| Interface and assets | §§8–12. Use status bar, room, right rail and three person cards. Complete all actions with mouse or keyboard. Use the approved fallbacks before spending time on optional art. |
+| Interface and assets | §§8–12. Use the full-screen cartoon pixel-art room, pixel-aligned object anchors, small edge controls and the left-offset LedgerShell. Keep the door and bed visible beside it. Complete all actions with mouse or keyboard. Use the approved fallbacks before spending time on optional art. |
 | Team, schedule and acceptance | §§13–16. Image prompts are provided for production, with inventory and fixed crop references. Check the stay and departure traces, exclusive food addition, and all five endings. |
 
 **Implementation order**
 
-1. Pin engine/templates, lay out the single room, person strip, right rail and menu with placeholder art.
+1. Pin engine/templates, lay out the full-screen room, hotspots, closed book, ledger leaves and menu with placeholder art.
 2. Implement the rule resolver, content schema and a complete Turn 1. Test rations at stock values 0, 1 and 3. Verify the transaction executes once.
 3. Connect the remaining turns, trip choice, one draw, dated consequences, conditional clearance and all five endings.
-4. Add reusable dialogue, item and person views, ledger, pause, settings and historical pages. Prove keyboard, mouse and mute routes.
-5. Replace placeholders with approved asset files. Check anchor readability, focus, captions, render at minimum size and credits. Add optional art only after a reliable export.
+4. Add LedgerShell, dated pages, read-only detail, Past entries, pause, settings and historical pages. Prove keyboard, mouse and mute routes.
+5. Replace placeholders with approved asset files. Check title and room-to-ledger silhouette, gloom, legibility, focus, captions, minimum size and credits. Add optional art only after a reliable export.
 6. Run acceptance traces, historical checks and audience test. Package the particular candidate that passed. Update the report with actual observations.
 
-**Settled choices.** The starting stock, only possible three-portion addition, individual Weariness, one trip, scripted dates and consequences, five ending rules and source distinctions are fixed. Minor choices include internal script names, modal container layout, exact tint strength, appropriate Foley recording and small sprite placement adjustments. Scope agreement with the instructor and access to a Windows test device are production dependencies.
+**Settled choices.** The room-first presentation, on-table ledger, left-offset open spread and gloomy cartoon pixel-art direction are part of the target. Starting stock, Weariness, the single supply trip, authored dates, branch outcomes and all five ending rules use the existing game balance. Minor choices include internal script names, modal container layout, exact tint strength inside the approved gloomy palette, appropriate Foley and small sprite placement adjustments. Scope agreement with the instructor and access to a Windows test device are production dependencies.
