@@ -1,0 +1,105 @@
+extends Node
+
+const SAVE_PATH := "user://settings.cfg"
+const DEFAULT_EFFECTS := 70
+const DEFAULT_AMBIENCE := 45
+const GAME_THEME := preload("res://assets/ui/ui01_forty_days_theme.tres")
+
+var effects_volume := DEFAULT_EFFECTS
+var ambience_volume := DEFAULT_AMBIENCE
+var large_text := false
+var reduce_motion := false
+var fullscreen := false
+
+
+func _ready() -> void:
+	var config := ConfigFile.new()
+	var result := config.load(SAVE_PATH)
+	if result == OK:
+		effects_volume = _read_volume(config, "effects", DEFAULT_EFFECTS)
+		ambience_volume = _read_volume(config, "ambience", DEFAULT_AMBIENCE)
+		large_text = _read_toggle(config, "accessibility", "large_text")
+		reduce_motion = _read_toggle(config, "accessibility", "reduce_motion")
+		fullscreen = _read_toggle(config, "display", "fullscreen")
+	elif result != ERR_FILE_NOT_FOUND:
+		push_warning("Could not load settings: %s" % error_string(result))
+	_apply_audio()
+	_apply_text_size()
+	_apply_fullscreen()
+
+
+func update(effects: int, ambience: int, use_large_text: bool, use_reduce_motion: bool,
+		use_fullscreen: bool) -> Error:
+	var text_changed := large_text != use_large_text
+	var fullscreen_changed := fullscreen != use_fullscreen
+	effects_volume = clampi(effects, 0, 100)
+	ambience_volume = clampi(ambience, 0, 100)
+	large_text = use_large_text
+	reduce_motion = use_reduce_motion
+	fullscreen = use_fullscreen
+	_apply_audio()
+	if text_changed:
+		_apply_text_size()
+	if fullscreen_changed:
+		_apply_fullscreen()
+	return _save()
+
+
+func reset_to_defaults() -> Error:
+	return update(DEFAULT_EFFECTS, DEFAULT_AMBIENCE, false, false, false)
+
+
+func _save() -> Error:
+	var config := ConfigFile.new()
+	config.set_value("audio", "effects", effects_volume)
+	config.set_value("audio", "ambience", ambience_volume)
+	config.set_value("accessibility", "large_text", large_text)
+	config.set_value("accessibility", "reduce_motion", reduce_motion)
+	config.set_value("display", "fullscreen", fullscreen)
+	var result := config.save(SAVE_PATH + ".tmp")
+	if result != OK:
+		return result
+	return DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH)
+
+
+func _read_volume(config: ConfigFile, key: String, fallback: int) -> int:
+	var value: Variant = config.get_value("audio", key, fallback)
+	if value is int:
+		return clampi(value, 0, 100)
+	return fallback
+
+
+func _read_toggle(config: ConfigFile, section: String, key: String) -> bool:
+	var value: Variant = config.get_value(section, key, false)
+	return value is bool and value
+
+
+func _apply_audio() -> void:
+	_apply_volume(&"Effects", effects_volume)
+	_apply_volume(&"Ambience", ambience_volume)
+
+
+func _apply_volume(bus: StringName, percent: int) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index == -1:
+		return
+	var muted := percent == 0
+	AudioServer.set_bus_mute(index, muted)
+	if not muted:
+		AudioServer.set_bus_volume_linear(index, percent / 100.0)
+
+
+func _apply_text_size() -> void:
+	var size := 27 if large_text else 22
+	GAME_THEME.set_default_font_size(size)
+	for type in [&"Label", &"Button", &"PaperButton", &"RationCheck"]:
+		GAME_THEME.set_font_size(&"font_size", type, size)
+	GAME_THEME.set_type_variation(&"Caption", &"Label")
+	GAME_THEME.set_font_size(&"font_size", &"Caption", 22 if large_text else 18)
+
+
+func _apply_fullscreen() -> void:
+	var mode := Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
+	var window := get_window()
+	if window.mode != mode:
+		window.mode = mode
