@@ -1,8 +1,9 @@
 extends Control
 
-const INTRO_SCENE := "res://scenes/intro/intro_placeholder.tscn"
-const SETTINGS_SCENE := preload("res://scenes/settings/settings.tscn")
-const CREDITS_SCENE := "res://scenes/credits/credits_placeholder.tscn"
+signal start_requested
+signal settings_requested
+signal credits_requested
+signal quit_requested
 
 @onready var start_button: Button = %StartButton
 @onready var settings_button: Button = %SettingsButton
@@ -14,26 +15,22 @@ func _ready() -> void:
 
 
 func _on_start_pressed() -> void:
-	get_tree().change_scene_to_file(INTRO_SCENE)
+	start_requested.emit()
 
 
 func _on_settings_pressed() -> void:
-	menu_layout.hide()
-	var settings := SETTINGS_SCENE.instantiate()
-	settings.back_requested.connect(_on_settings_closed.bind(settings))
-	add_child(settings)
+	settings_requested.emit()
 
 
-func _on_settings_closed(settings: Control) -> void:
-	settings.hide()
-	settings.queue_free()
-	menu_layout.show()
-	settings_button.grab_focus()
+func set_settings_open(is_open: bool) -> void:
+	menu_layout.visible = not is_open
+	if not is_open:
+		settings_button.grab_focus()
 
 
 func _on_credits_pressed() -> void:
-	get_tree().change_scene_to_file(CREDITS_SCENE)
+	credits_requested.emit()
 
 
 func _on_quit_pressed() -> void:
-	get_tree().quit()
+	quit_requested.emit()
