@@ -1,0 +1,153 @@
+class_name RunContent
+extends RefCounted
+
+const DEFAULT_PATH := "res://data/watch.json"
+const ITEM_IDS := ["IT01", "IT02", "IT03", "IT04", "IT05", "IT06"]
+const HOUSEHOLD_IDS := ["CH01", "CH02", "CH03"]
+const STATION_IDS := ["ST01", "ST02", "ST03", "ST04", "ST05"]
+const SPEAKER_IDS := ["CH01", "CH02", "CH03", "CH04", "CH05"]
+const FLAG_IDS := ["parish_follow_up_requested", "word_sent_to_baker", "joan_helped", "work_booked"]
+const ENTRY_SCHEDULE := {5: ["F05"], 6: ["X06", "F06"], 7: ["X07"], 8: ["X08"]}
+const TURN_COUNT := 8
+const DAYS_PER_TURN := 5
+const FIRST_DATE := "1665-09-19"
+const SECONDS_PER_DAY := 86400
+
+var _turns: Array
+var _encounters: Dictionary
+
+
+static func load_file(path: String = DEFAULT_PATH) -> RunContent:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("Cannot open watch content '%s': %s" % [path, error_string(FileAccess.get_open_error())])
+		return null
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK:
+		push_error("%s:%d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		return null
+	var error := validate(json.data)
+	if not error.is_empty():
+		push_error("%s: %s" % [path, error])
+		return null
+
+	var content := RunContent.new()
+	content._turns = json.data.turns
+	for encounter: Dictionary in json.data.encounters:
+		content._encounters[encounter.id] = encounter
+	return content
+
+
+func turn(number: int) -> Dictionary:
+	if number < 1 or number > _turns.size():
+		return {}
+	return _turns[number - 1].duplicate(true)
+
+
+func encounter(id: String) -> Dictionary:
+	var record: Dictionary = _encounters.get(id, {})
+	return record.duplicate(true)
+
+
+## The calendar can reference encounters that will be authored in a later task.
+## Every encounter supplied in the file is validated before a run can be created.
+static func validate(data: Variant) -> String:
+	if not data is Dictionary or data.get("schema_version") != 1:
+		return "Expected watch content schema version 1."
+	var turns: Variant = data.get("turns")
+	var encounters: Variant = data.get("encounters")
+	if not turns is Array or turns.size() != TURN_COUNT or not encounters is Array:
+		return "Expected eight calendar turns and an encounters array."
+	var first_timestamp := Time.get_unix_time_from_datetime_string(FIRST_DATE)
+	var stations: Dictionary = {}
+	for i in range(TURN_COUNT):
+		var turn_data: Variant = turns[i]
+		var turn_number := i + 1
+		var encounter_id := "E%02d" % turn_number
+		var day_offset := i * DAYS_PER_TURN
+		var start_date := Time.get_date_string_from_unix_time(first_timestamp + day_offset * SECONDS_PER_DAY)
+		var end_date := Time.get_date_string_from_unix_time(first_timestamp + (day_offset + DAYS_PER_TURN - 1) * SECONDS_PER_DAY)
+		if not turn_data is Dictionary or turn_data.get("id") != "T%02d" % turn_number \
+				or turn_data.get("encounter_id") != encounter_id:
+			return "Turn %d must use T%02d and %s." % [turn_number, turn_number, encounter_id]
+		if turn_data.get("start_day") != day_offset + 1 or turn_data.get("end_day") != day_offset + DAYS_PER_TURN \
+				or turn_data.get("start_date") != start_date or turn_data.get("end_date") != end_date:
+			return "Turn %d has an invalid five-day interval." % turn_number
+		if turn_data.get("station_id") not in STATION_IDS or turn_data.get("entry_ids") != ENTRY_SCHEDULE.get(turn_number, []):
+			return "Turn %d has an invalid station or entry schedule." % turn_number
+		if not _text(turn_data.get("title")) or not _text(turn_data.get("opening_line")) \
+				or not _text(turn_data.get("date_label")) or not _text(turn_data.get("tint")):
+			return "Turn %d is missing presentation fields." % turn_number
+		stations[encounter_id] = turn_data.station_id
+
+	var seen: Dictionary = {}
+	for record: Variant in encounters:
+		if not record is Dictionary or not stations.has(record.get("id")) or seen.has(record.get("id")):
+			return "Unknown or duplicate encounter ID."
+		var id: String = record.id
+		if record.get("station_id") != stations[id] or not _valid_dialogue(record.get("dialogue")):
+			return "%s has an invalid station or dialogue." % id
+		var issue := _validate_actions(id, record.get("actions"))
+		if not issue.is_empty():
+			return issue
+		seen[id] = true
+	if not seen.has("E01"):
+		return "E01 is required to start the watch."
+	return ""
+
+
+static func _validate_actions(encounter_id: String, actions: Variant) -> String:
+	if not actions is Array or (encounter_id == "E01" and actions.size() != 2):
+		return "%s has an invalid actions array." % encounter_id
+	for i in range(actions.size()):
+		var action: Variant = actions[i]
+		var id := "%s.%s" % [encounter_id, String.chr(65 + i)]
+		if not action is Dictionary or action.get("id") != id or not _text(action.get("label")) \
+				or not action.get("preview") is String or not _valid_line(action.get("reaction")):
+			return "Expected a complete action record for %s." % id
+		if not _refs(action.get("requires_flags"), FLAG_IDS) or not _refs(action.get("set_flags"), FLAG_IDS):
+			return "%s references an unknown or duplicate flag." % id
+		if not _counts(action.get("requires_stock"), ITEM_IDS, 1, 21) \
+				or not _counts(action.get("stock_costs"), ITEM_IDS, 1, 21) \
+				or not _counts(action.get("weariness_deltas"), HOUSEHOLD_IDS, -8, 8):
+			return "%s has invalid stock or Weariness effects." % id
+	return ""
+
+
+static func _valid_dialogue(lines: Variant) -> bool:
+	if not lines is Array or lines.is_empty():
+		return false
+	for line: Variant in lines:
+		if not _valid_line(line):
+			return false
+	return true
+
+
+static func _valid_line(line: Variant) -> bool:
+	return line is Dictionary and line.get("speaker_id") in SPEAKER_IDS and _text(line.get("text"))
+
+
+static func _refs(values: Variant, allowed: Array) -> bool:
+	if not values is Array:
+		return false
+	var seen: Dictionary = {}
+	for value: Variant in values:
+		if value not in allowed or seen.has(value):
+			return false
+		seen[value] = true
+	return true
+
+
+static func _counts(values: Variant, allowed: Array, minimum: int, maximum: int) -> bool:
+	if not values is Dictionary:
+		return false
+	for key: Variant in values:
+		var value: Variant = values[key]
+		if key not in allowed or not (value is int or value is float) \
+				or value < minimum or value > maximum or value != int(value):
+			return false
+	return true
+
+
+static func _text(value: Variant) -> bool:
+	return value is String and not value.strip_edges().is_empty()
