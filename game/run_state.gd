@@ -9,6 +9,10 @@ const CONTINUE := "continue"
 const COMMIT_RATIONS := "commit_rations"
 const FOOD := "IT01"
 const START_STOCK := {"IT01": 18, "IT02": 2, "IT03": 1, "IT04": 1, "IT05": 1, "IT06": 1}
+const ITEM_NAMES := {
+	"IT01": "Food", "IT02": "Coin", "IT03": "Lamp oil", "IT04": "Vinegar",
+	"IT05": "Wool blanket", "IT06": "Mending kit",
+}
 const HOUSEHOLD := {"CH01": "Margaret", "CH02": "Thomas", "CH03": "Nell"}
 const START_WEARINESS := {"CH01": 1, "CH02": 3, "CH03": 1}
 const MAX_WEARINESS := 8

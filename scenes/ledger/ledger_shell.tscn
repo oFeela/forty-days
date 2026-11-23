@@ -58,13 +58,14 @@ expand_mode = 1
 layout_mode = 0
 offset_left = 24.0
 offset_top = 32.0
-offset_right = 226.0
+offset_right = 404.0
 offset_bottom = 570.0
 theme_override_constants/separation = 12
 
 [node name="Scroll" type="ScrollContainer" parent="Book/Account"]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
 horizontal_scroll_mode = 0
 
 [node name="Entries" type="VBoxContainer" parent="Book/Account/Scroll"]
@@ -92,6 +93,10 @@ autowrap_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="Context" type="VBoxContainer" parent="Book/Account/Scroll/Entries"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
 [node name="LookAround" type="Button" parent="Book/Account"]
 custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
@@ -100,7 +105,7 @@ text = "Look around"
 
 [node name="Reading" type="ScrollContainer" parent="Book"]
 layout_mode = 0
-offset_left = 256.0
+offset_left = 442.0
 offset_top = 32.0
 offset_right = 816.0
 offset_bottom = 522.0
@@ -124,7 +129,7 @@ theme_override_constants/separation = 12
 [node name="ReadingFocus" type="Panel" parent="Book"]
 visible = false
 layout_mode = 0
-offset_left = 256.0
+offset_left = 442.0
 offset_top = 32.0
 offset_right = 816.0
 offset_bottom = 522.0
@@ -133,7 +138,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_reading_focus")
 
 [node name="Footer" type="HBoxContainer" parent="Book"]
 layout_mode = 0
-offset_left = 256.0
+offset_left = 442.0
 offset_top = 530.0
 offset_right = 816.0
 offset_bottom = 586.0

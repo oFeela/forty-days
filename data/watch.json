@@ -189,6 +189,82 @@
       "evidence_ids": [
         "H01"
       ]
+    },
+    {
+      "id": "E02",
+      "station_id": "ST03",
+      "cue": {
+        "audio_id": "SFX03",
+        "caption": "[Cloth shifts on the bed.]"
+      },
+      "dialogue": [
+        {
+          "speaker_id": "CH03",
+          "text": "Joan says sharp smells drive bad air away. Shall I fetch our vinegar?"
+        },
+        {
+          "speaker_id": "CH02",
+          "text": "Come here a little first. The room sounds bigger when you’re at the other end."
+        }
+      ],
+      "actions": [
+        {
+          "id": "E02.A",
+          "label": "Use the vinegar to reassure Nell",
+          "requires_flags": [],
+          "requires_stock": {
+            "IT04": 1
+          },
+          "stock_costs": {
+            "IT04": 1
+          },
+          "weariness_deltas": {
+            "CH03": -2
+          },
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "The sharp smell gives her something she can recognise."
+          }
+        },
+        {
+          "id": "E02.B",
+          "label": "Sit with Nell",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {
+            "CH01": 1,
+            "CH03": -1
+          },
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "I count the folds of the sheet with her until she grows quiet."
+          }
+        },
+        {
+          "id": "E02.C",
+          "label": "Keep the vinegar and rest",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {},
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "I tell her we have enough to do today without opening the bottle."
+          }
+        }
+      ],
+      "note": "Comfort affects Weariness. Thomas’s first fever follows its own course.",
+      "evidence_ids": [
+        "H03",
+        "H09"
+      ]
     }
   ]
 }

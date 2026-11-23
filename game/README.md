@@ -9,7 +9,7 @@
 3. Pass the snapshot’s `token` to `preview_action(action_id, token, recipient_ids)` or `commit_action(action_id, token, recipient_ids)`. Use the encounter’s authored choice IDs, `RunState.CONTINUE`, or `RunState.COMMIT_RATIONS`. Pass the chosen person IDs only for rations. Ration previews report projected rows and Food totals. The caller can keep those choices while moving between views.
 4. After a successful commit, refresh the snapshot. Failure returns `ok = false`, a stable `code`, and a readable `reason`. Preview and rejected commits preserve the run. Tokens expire with each successful commit and belong to the run that issued them.
 
-The seeded flow is encounter, reaction, rations, then turn close. The calendar already contains T01–T08. Turn 1 close returns `content_unavailable` on Continue until E02 is authored.
+The seeded flow is encounter, reaction, rations, then turn close. The calendar contains T01–T08 and E01–E02 are authored. Turn 1 close advances to the Turn 2 room. Turn 2 close returns `content_unavailable` on Continue until E03 is authored.
 
 ## JSON version 1
 

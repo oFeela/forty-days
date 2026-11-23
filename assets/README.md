@@ -48,7 +48,7 @@ For END01–03, show [the open doorway patch](lighting/bg03_release_door.png) ov
 | UI02 | [Stock icons](ui/icons/), six separate 8 × 8 alpha PNGs. The 48 × 8 strip has 8 × 8 cells in this order: food, coin, lamp oil, vinegar, wool blanket, mending kit. Use a darker modulate for cream icons on paper. |
 | UI04 | Adobe Source Sans 3 [Regular and Semibold](ui/fonts/), plus the [SIL Open Font License](ui/fonts/OFL.md). Use 22 px body, 34 px headings, and 18 px station labels at 1280 × 720. The Large Text option can override body/buttons to 27 px and captions to 22 px. |
 | UI05 | [Door icon PNG](ui/ui05_door.png), 64 × 64. The [ICO](ui/ui05_door.ico) includes 16, 24, 32, 48, and 64 px versions for Windows export. |
-| UI07 | [Blank open ledger](ui/ui07_ledger_open.png), 211 × 152 transparent. Draw at logical `(48, 80, 844, 608)`. The stitch seam is about 29% from the left. Put the account leaf at x72–274 and the narrative leaf at x304–864. Keep buttons and scroll regions native. |
+| UI07 | [Blank open ledger](ui/ui07_ledger_open.png), 211 × 152 transparent. Draw at logical `(48, 80, 844, 608)` with the stitch seam centered. Put the account leaf at x72–452 and the narrative leaf at x490–864. Keep buttons and scroll regions native. |
 | DOC01, DOC02 | Apply the `DocumentPanel` or `NoticePanel` theme variation to a `PanelContainer`. Add typed figures, attribution, and notice text with `PaperLabel`. |
 
 ## Audio

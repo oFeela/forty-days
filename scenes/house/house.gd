@@ -66,6 +66,7 @@ func present(snapshot: Dictionary, reduce_motion := false) -> void:
 	_reduce_motion = reduce_motion
 	if enter_turn:
 		_ledger_seen = false
+		_ledger_caller = null
 	if is_node_ready():
 		_render()
 		if enter_turn:

@@ -2,11 +2,12 @@ extends Control
 
 const MAIN_MENU := preload("res://scenes/main_menu/main_menu.tscn")
 const SETTINGS := preload("res://scenes/settings/settings.tscn")
-const INTRO := preload("res://scenes/intro/intro_placeholder.tscn")
+const INTRO := preload("res://scenes/intro/intro.tscn")
 const CREDITS := preload("res://scenes/credits/credits_placeholder.tscn")
 const HOUSE := preload("res://scenes/house/house.tscn")
 const LEDGER := preload("res://scenes/ledger/ledger_shell.tscn")
 const WATCH_ENTRY := preload("res://scenes/ledger/watch_entry.gd")
+const RATION_PAGE := preload("res://scenes/ledger/ration_page.gd")
 
 var _screen: Control
 var _overlay: Control
@@ -65,11 +66,50 @@ func _open_ledger(_phase: RunState.Phase) -> void:
 		overlay_host.add_child(_ledger)
 	var snapshot := _run.snapshot()
 	if _ledger_token != snapshot.token:
-		_ledger.present_account(snapshot)
-		_ledger.set_page(WATCH_ENTRY.build(snapshot))
-		_ledger_token = snapshot.token
+		_present_ledger(snapshot)
 	_screen.set_ledger_open(true)
 	_ledger.open(UserSettings.reduce_motion)
+
+
+func _present_ledger(snapshot: Dictionary) -> void:
+	_ledger_token = snapshot.token
+	_ledger.present_account(snapshot)
+	var advance := _submit_ledger.bind(RunState.CONTINUE, snapshot.token)
+	match snapshot.phase:
+		RunState.Phase.ENCOUNTER:
+			var entry := WATCH_ENTRY.build(snapshot, _run, _submit_ledger)
+			var footer: Button
+			if entry.first_choice != null:
+				footer = WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(entry.first_choice))
+			_ledger.set_page(entry.body, footer)
+		RunState.Phase.ENCOUNTER_RESULT:
+			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action("Continue", advance))
+		RunState.Phase.RATIONS:
+			var rations := RATION_PAGE.new()
+			var page := rations.build(_run, snapshot, _submit_ledger)
+			_ledger.set_page(rations, page.confirmation, page.account_context)
+		RunState.Phase.TURN_CLOSE:
+			var page: Control = WATCH_ENTRY.turn_close(snapshot)
+			var next := WATCH_ENTRY.action("Next turn", advance)
+			var preview := _run.preview_action(RunState.CONTINUE, snapshot.token)
+			next.disabled = not preview.ok
+			if next.disabled:
+				page.add_child(WATCH_ENTRY.label(preview.reason, &"PaperCaption"))
+			_ledger.set_page(page, next)
+
+
+func _submit_ledger(action_id: String, token: String, recipient_ids: Array = []) -> void:
+	if _ledger == null or not _ledger.can_submit() or token != _ledger_token:
+		return
+	var result := _run.commit_action(action_id, token, recipient_ids)
+	if not result.ok:
+		return
+	var snapshot := _run.snapshot()
+	_screen.present(snapshot, UserSettings.reduce_motion)
+	if snapshot.phase == RunState.Phase.ENCOUNTER:
+		_close_ledger()
+	else:
+		_present_ledger(snapshot)
 
 
 func _close_ledger() -> void:

@@ -4,18 +4,18 @@ const PIKE_PORTRAIT := preload("res://assets/portraits/por04_pike.png")
 const SPEAKERS := {"CH01": "Margaret", "CH02": "Thomas", "CH03": "Nell", "CH04": "Pike", "CH05": "Joan"}
 
 
-static func build(snapshot: Dictionary) -> Control:
+static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dictionary:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", 12)
 	var encounter: Dictionary = snapshot.encounter
-	page.add_child(_label(snapshot.turn.title, &"LedgerHeading"))
-	page.add_child(_label(snapshot.turn.opening_line))
+	page.add_child(label(snapshot.turn.title, &"LedgerHeading"))
+	page.add_child(label(snapshot.turn.opening_line))
 	var cue: Dictionary = encounter.get("cue", {})
 	if not cue.get("caption", "").is_empty():
-		page.add_child(_label(cue.caption, &"PaperCaption"))
+		page.add_child(label(cue.caption, &"PaperCaption"))
 	for i in range(encounter.dialogue.size()):
 		var line: Dictionary = encounter.dialogue[i]
-		var dialogue := _label("%s: %s" % [SPEAKERS[line.speaker_id], line.text])
+		var dialogue := label(_speech(line))
 		if i == 0 and encounter.get("portrait_id") == "POR04":
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override(&"separation", 16)
@@ -34,14 +34,79 @@ static func build(snapshot: Dictionary) -> Control:
 		else:
 			page.add_child(dialogue)
 	for term: Dictionary in encounter.get("glossary", []):
-		page.add_child(_label("%s · %s" % [term.term, term.definition]))
+		page.add_child(label("%s · %s" % [term.term, term.definition]))
+	var first_choice: Button
+	for choice: Dictionary in encounter.actions:
+		var preview := run.preview_action(choice.id, snapshot.token)
+		var button := action(choice.label, submit.bind(choice.id, snapshot.token))
+		button.disabled = not preview.ok
+		if first_choice == null and not button.disabled:
+			first_choice = button
+		page.add_child(button)
+		for item_id: String in preview.get("stock_deltas", {}):
+			page.add_child(label("%s  %d" % [RunState.ITEM_NAMES[item_id], preview.stock_deltas[item_id]], &"PaperCaption"))
+		for person_id: String in preview.get("weariness_deltas", {}):
+			page.add_child(label("%s  %+d Weariness" % [
+				RunState.HOUSEHOLD[person_id], preview.weariness_deltas[person_id],
+			], &"PaperCaption"))
+		var hint: String = preview.preview_text if preview.ok else preview.reason
+		if not hint.is_empty():
+			page.add_child(label(hint, &"PaperCaption"))
+	if encounter.has("note"):
+		page.add_child(label(encounter.note, &"PaperCaption"))
+	return {"body": page, "first_choice": first_choice}
+
+
+static func reaction(snapshot: Dictionary) -> Control:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override(&"separation", 12)
+	page.add_child(label(snapshot.turn.title, &"LedgerHeading"))
+	page.add_child(label(snapshot.result.response))
+	page.add_child(label(_speech(snapshot.result.reaction)))
+	for item_id: String in snapshot.result.stock_deltas:
+		page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], snapshot.result.stock_deltas[item_id]]))
+	for id: String in snapshot.result.weariness_deltas:
+		page.add_child(label("%s  %+d Weariness" % [RunState.HOUSEHOLD[id], snapshot.result.weariness_deltas[id]]))
 	return page
 
 
-static func _label(text: String, variation := &"PaperLabel") -> Label:
+static func turn_close(snapshot: Dictionary) -> Control:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override(&"separation", 12)
+	var result: Dictionary = snapshot.result
+	var month := "September" if result.date.substr(5, 2) == "09" else "October"
+	page.add_child(label("Turn complete", &"LedgerHeading"))
+	page.add_child(label("Closed through %d %s 1665" % [int(result.date.right(2)), month]))
+	page.add_child(label("Food spent %d  ·  Food left %d" % [result.food_spent, result.food_left]))
+	for row: Dictionary in result.rows:
+		page.add_child(label("%s  ·  %s" % [row.name, row.status]))
+		if row.has("weariness_after"):
+			page.add_child(label("Weariness  %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
+		if row.get("needs_help", false):
+			var message := "%s needs help getting up." if row.first_help else "%s still needs help getting up."
+			page.add_child(label(message % row.name))
+	return page
+
+
+static func action(text: String, pressed: Callable) -> Button:
+	var button := Button.new()
+	button.theme_type_variation = &"PaperButton"
+	button.custom_minimum_size.y = 44
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.text = text
+	button.pressed.connect(pressed)
+	return button
+
+
+static func label(text: String, variation := &"PaperLabel") -> Label:
 	var label := Label.new()
 	label.theme_type_variation = variation
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = text
 	return label
+
+
+static func _speech(line: Dictionary) -> String:
+	return "%s: %s" % [SPEAKERS[line.speaker_id], line.text]

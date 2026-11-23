@@ -16,9 +16,11 @@ var _previous_focus: Control
 @onready var _date: Label = $Book/Account/Scroll/Entries/Date
 @onready var _food: Label = $Book/Account/Scroll/Entries/Food
 @onready var _people: VBoxContainer = $Book/Account/Scroll/Entries/People
+@onready var _account_context: VBoxContainer = $Book/Account/Scroll/Entries/Context
 @onready var _reading: ScrollContainer = $Book/Reading
 @onready var _page: VBoxContainer = $Book/Reading/PageMargin/Page
 @onready var _footer: HBoxContainer = $Book/Footer
+@onready var _return_button: Button = $Book/Account/LookAround
 
 
 func present_account(snapshot: Dictionary) -> void:
@@ -32,21 +34,46 @@ func present_account(snapshot: Dictionary) -> void:
 		var label := Label.new()
 		label.theme_type_variation = &"PaperLabel"
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.text = "%s\n%s" % [person.name, status]
+		label.text = "%s  ·  %s" % [person.name, status]
 		_people.add_child(label)
 
 
+func present_intro(stock: Dictionary) -> void:
+	_date.text = "19 September 1665"
+	_food.text = "Starting supplies"
+	var amounts := {
+		"IT01": "%d portions", "IT02": "%d units", "IT03": "%d use",
+		"IT04": "%d use", "IT05": "%d", "IT06": "%d",
+	}
+	_clear(_people)
+	for id: String in RunContent.ITEM_IDS:
+		var label := Label.new()
+		label.theme_type_variation = &"PaperLabel"
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.text = "%s  ·  %s" % [RunState.ITEM_NAMES[id], amounts[id] % stock[id]]
+		_people.add_child(label)
+	_return_button.text = "Back"
+
+
 ## Replace the contents for a new page. Hide and reopen the shell to retain them.
-func set_page(body: Control, footer: Control = null) -> void:
+func set_page(body: Control, footer: Control = null, account_context: Control = null) -> void:
 	_previous_focus = null
 	_clear(_page)
 	_clear(_footer)
+	_clear(_account_context)
 	_page.add_child(body)
 	if footer != null:
 		_footer.add_child(footer)
+	if account_context != null:
+		_account_context.add_child(account_context)
 	_reading.scroll_vertical = 0
 	if visible:
 		_reading.grab_focus()
+
+
+func focus_reading_control(control: Control) -> void:
+	control.grab_focus()
+	_reading.ensure_control_visible(control)
 
 
 func open(reduce_motion: bool) -> void:
@@ -84,6 +111,10 @@ func close(reduce_motion: bool) -> void:
 		_transition = create_tween()
 		_transition.tween_method(_set_progress, modulate.a, 0.0, MOTION_SECONDS)
 		_transition.finished.connect(_finish_close)
+
+
+func can_submit() -> bool:
+	return visible and not _closing
 
 
 func _finish_close() -> void:
