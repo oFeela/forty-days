@@ -1,0 +1,62 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/house/ward_room.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/lighting/bg03_t01_key_turn.png" id="2_tint"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg01_ward_household.png" id="Background"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui08_pantry_full.png" id="Pantry"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui06_ledger_closed.png" id="ClosedLedger"]
+[ext_resource type="Texture2D" path="res://assets/characters/spr02_thomas_reclining.png" id="Thomas"]
+[ext_resource type="Texture2D" path="res://assets/characters/spr03_nell_seated.png" id="Nell"]
+[ext_resource type="Texture2D" path="res://assets/characters/spr01_margaret_standing.png" id="Margaret"]
+
+[node name="WardRoom" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Art" type="Node2D" parent="."]
+texture_filter = 1
+scale = Vector2(4, 4)
+
+[node name="Background" type="Sprite2D" parent="Art"]
+position = Vector2(0, 0)
+texture = ExtResource("Background")
+centered = false
+
+[node name="Pantry" type="Sprite2D" parent="Art"]
+position = Vector2(41, 82)
+texture = ExtResource("Pantry")
+centered = false
+
+[node name="ClosedLedger" type="Sprite2D" parent="Art"]
+position = Vector2(145, 115)
+texture = ExtResource("ClosedLedger")
+centered = false
+
+[node name="Thomas" type="Sprite2D" parent="Art"]
+position = Vector2(213, 94)
+texture = ExtResource("Thomas")
+centered = false
+
+[node name="Nell" type="Sprite2D" parent="Art"]
+position = Vector2(74, 114)
+texture = ExtResource("Nell")
+centered = false
+
+[node name="Margaret" type="Sprite2D" parent="Art"]
+position = Vector2(106, 99)
+texture = ExtResource("Margaret")
+centered = false
+
+[node name="Tint" type="Sprite2D" parent="Art"]
+texture = ExtResource("2_tint")
+centered = false
+
+[node name="PreviousTint" type="Sprite2D" parent="Art"]
+visible = false
+centered = false

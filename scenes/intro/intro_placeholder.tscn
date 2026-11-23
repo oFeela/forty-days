@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scenes/shared/placeholder_screen.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/intro/intro_placeholder.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg01_ward_household.png" id="2_background"]
 [ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="3_theme"]
 
@@ -69,8 +69,16 @@ text = "Intro"
 [node name="Body" type="Label" parent="Center/Document/Margin/Content"]
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
-text = "The house is shut.\n\nThis is a temporary intro scene. The intro ledger page, the six starting quantities and the Begin the watch action will be built here."
+text = "The house is shut."
 autowrap_mode = 3
+
+[node name="BeginButton" type="Button" parent="Center/Document/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"PaperButton"
+text = "Begin the watch"
 
 [node name="BackButton" type="Button" parent="Center/Document/Margin/Content"]
 unique_name_in_owner = true
@@ -80,4 +88,5 @@ size_flags_horizontal = 0
 theme_type_variation = &"PaperButton"
 text = "Back"
 
+[connection signal="pressed" from="Center/Document/Margin/Content/BeginButton" to="." method="_on_begin_pressed"]
 [connection signal="pressed" from="Center/Document/Margin/Content/BackButton" to="." method="_on_back_pressed"]

@@ -1,0 +1,133 @@
+class_name HouseView
+extends Control
+
+signal ledger_requested(phase: RunState.Phase)
+signal inspection_requested(target_id: String)
+signal history_requested
+signal pause_requested
+
+const RESTING_TAGS := ["ST02", "ST05"]
+const ENCOUNTER_LABELS := {
+	"ST01": "Read at the door",
+	"ST03": "Read by the bed",
+	"ST04": "Read at the window",
+}
+
+var _snapshot: Dictionary = {}
+var _reduce_motion := false
+var _active_station := ""
+var _spots: Dictionary = {}
+var _labels: Dictionary = {}
+
+@onready var _room: WardRoom = $Room
+@onready var _hotspots: Control = $Hotspots
+@onready var _date: Label = $Date
+@onready var _ledger_button: Button = $OpenLedger
+@onready var _history_button: Button = $TopActions/PastEntries
+@onready var _pause_button: Button = $TopActions/Pause
+
+
+func _ready() -> void:
+	var empty := StyleBoxEmpty.new()
+	var outline := StyleBoxFlat.new()
+	outline.draw_center = false
+	outline.border_color = Color("#f0bc75")
+	outline.set_border_width_all(2)
+	var focus_order: Array[Button] = [_ledger_button, _history_button, _pause_button]
+	for button: Button in _hotspots.get_children():
+		var id: String = button.get_meta("target_id")
+		_spots[id] = button
+		_labels[id] = button.accessibility_name
+		for style: String in ["normal", "disabled"]:
+			button.add_theme_stylebox_override(style, empty)
+		for style: String in ["hover", "pressed", "focus", "hover_pressed"]:
+			button.add_theme_stylebox_override(style, outline)
+		button.pressed.connect(_on_hotspot_pressed.bind(id))
+		button.mouse_entered.connect(_refresh_tag_visibility.bind(id))
+		button.mouse_exited.connect(_refresh_tag_visibility.bind(id))
+		button.focus_entered.connect(_refresh_tag_visibility.bind(id))
+		button.focus_exited.connect(_refresh_tag_visibility.bind(id))
+		focus_order.append(button)
+	for i in range(focus_order.size()):
+		var button := focus_order[i]
+		button.focus_next = button.get_path_to(focus_order[(i + 1) % focus_order.size()])
+		button.focus_previous = button.get_path_to(focus_order[i - 1])
+	if not _snapshot.is_empty():
+		_render()
+	_ledger_button.grab_focus()
+
+
+## Binds visuals and navigation to a RunState snapshot. Call again after a commit.
+func present(snapshot: Dictionary, reduce_motion := false) -> void:
+	var enter_turn: bool = _snapshot.is_empty() or snapshot.turn.id != _snapshot.turn.id
+	_snapshot = snapshot
+	_reduce_motion = reduce_motion
+	if is_node_ready():
+		_render()
+		if enter_turn:
+			_ledger_button.grab_focus()
+
+
+func _render() -> void:
+	_room.present(_snapshot, _reduce_motion)
+	_date.text = "Days %d–%d  ·  %s" % [
+		_snapshot.turn.start_day, _snapshot.turn.end_day, _snapshot.turn.date_label,
+	]
+	_ledger_button.text = "Open today’s ledger" if _snapshot.phase == RunState.Phase.ENCOUNTER else "Return to ledger"
+	_active_station = ""
+	if _snapshot.phase == RunState.Phase.ENCOUNTER:
+		_active_station = _snapshot.turn.station_id
+	elif _snapshot.phase == RunState.Phase.RATIONS:
+		_active_station = "ST02"
+
+	for id: String in RunContent.STATION_IDS:
+		var is_active := id == _active_station
+		var label: String = ENCOUNTER_LABELS.get(id, _labels[id]) if is_active else _labels[id]
+		_set_tag(id, label, "Next" if is_active else "", &"NextBadge")
+	for person: Dictionary in _snapshot.people:
+		var status := ""
+		var style := &"StationLabel"
+		if person.presence != "Home":
+			status = person.presence
+		elif person.weariness == RunState.MAX_WEARINESS:
+			status = "Needs help"
+			style = &"NeedsHelpBadge"
+		_set_tag(person.id, person.name, status, style)
+
+
+func _set_tag(id: String, label: String, status: String, style: StringName) -> void:
+	var button: Button = _spots[id]
+	var status_label: Label = button.get_node("Tags/Status")
+	button.get_node("Tags/Name").text = label
+	status_label.text = status
+	status_label.theme_type_variation = style
+	status_label.visible = not status.is_empty()
+	button.accessibility_name = label if status.is_empty() else "%s, %s" % [label, status]
+	_refresh_tag_visibility(id)
+
+
+func _refresh_tag_visibility(id: String) -> void:
+	var button: Button = _spots[id]
+	var tags: HBoxContainer = button.get_node("Tags")
+	tags.visible = id in RESTING_TAGS or not tags.get_node("Status").text.is_empty() \
+		or button.has_focus() or button.is_hovered()
+
+
+func _on_hotspot_pressed(id: String) -> void:
+	if id == "ST05" or id == _active_station:
+		_request_ledger()
+	else:
+		inspection_requested.emit(id)
+
+
+func _request_ledger() -> void:
+	if not _snapshot.is_empty():
+		ledger_requested.emit(_snapshot.phase)
+
+
+func _request_history() -> void:
+	history_requested.emit()
+
+
+func request_pause() -> void:
+	pause_requested.emit()

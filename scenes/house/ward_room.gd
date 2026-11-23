@@ -1,0 +1,49 @@
+class_name WardRoom
+extends Control
+
+const PANTRY_FULL := preload("res://assets/ui/ui08_pantry_full.png")
+const PANTRY_LOW := preload("res://assets/ui/ui08_pantry_low.png")
+const THOMAS_FEVER := preload("res://assets/characters/spr02_thomas_reclining.png")
+const THOMAS_PROPPED := preload("res://assets/characters/spr04_thomas_propped.png")
+const TINT_SECONDS := 0.18
+
+var _tint_transition: Tween
+
+@onready var _pantry: Sprite2D = $Art/Pantry
+@onready var _thomas: Sprite2D = $Art/Thomas
+@onready var _tint: Sprite2D = $Art/Tint
+@onready var _previous_tint: Sprite2D = $Art/PreviousTint
+
+
+func present(snapshot: Dictionary, reduce_motion := false) -> void:
+	var food: int = snapshot.stock[RunState.FOOD]
+	_pantry.visible = food > 0
+	_pantry.texture = PANTRY_FULL if food >= 6 else PANTRY_LOW
+	for person: Dictionary in snapshot.people:
+		if person.id == "CH02":
+			_thomas.visible = person.presence == "Home"
+			_thomas.texture = THOMAS_PROPPED if person.symptom == "Visible signs passed" else THOMAS_FEVER
+			break
+	_set_tint(snapshot.turn.tint, reduce_motion)
+
+
+func _set_tint(path: String, reduce_motion: bool) -> void:
+	if _tint.texture.resource_path == path:
+		return
+	var next := load(path) as Texture2D
+	if next == null:
+		return
+	if _tint_transition != null and _tint_transition.is_running():
+		_tint_transition.kill()
+	_previous_tint.texture = _tint.texture
+	_tint.texture = next
+	_previous_tint.visible = not reduce_motion
+	if not _previous_tint.visible:
+		_tint.modulate.a = 1.0
+		return
+	_previous_tint.modulate.a = 1.0
+	_tint.modulate.a = 0.0
+	_tint_transition = create_tween().set_parallel()
+	_tint_transition.tween_property(_tint, "modulate:a", 1.0, TINT_SECONDS)
+	_tint_transition.tween_property(_previous_tint, "modulate:a", 0.0, TINT_SECONDS)
+	_tint_transition.finished.connect(_previous_tint.hide)
