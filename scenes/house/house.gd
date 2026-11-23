@@ -18,6 +18,8 @@ var _reduce_motion := false
 var _active_station := ""
 var _spots: Dictionary = {}
 var _labels: Dictionary = {}
+var _ledger_caller: Control
+var _ledger_seen := false
 
 @onready var _room: WardRoom = $Room
 @onready var _hotspots: Control = $Hotspots
@@ -62,6 +64,8 @@ func present(snapshot: Dictionary, reduce_motion := false) -> void:
 	var enter_turn: bool = _snapshot.is_empty() or snapshot.turn.id != _snapshot.turn.id
 	_snapshot = snapshot
 	_reduce_motion = reduce_motion
+	if enter_turn:
+		_ledger_seen = false
 	if is_node_ready():
 		_render()
 		if enter_turn:
@@ -73,7 +77,7 @@ func _render() -> void:
 	_date.text = "Days %d–%d  ·  %s" % [
 		_snapshot.turn.start_day, _snapshot.turn.end_day, _snapshot.turn.date_label,
 	]
-	_ledger_button.text = "Open today’s ledger" if _snapshot.phase == RunState.Phase.ENCOUNTER else "Return to ledger"
+	_refresh_ledger_label()
 	_active_station = ""
 	if _snapshot.phase == RunState.Phase.ENCOUNTER:
 		_active_station = _snapshot.turn.station_id
@@ -123,6 +127,27 @@ func _on_hotspot_pressed(id: String) -> void:
 func _request_ledger() -> void:
 	if not _snapshot.is_empty():
 		ledger_requested.emit(_snapshot.phase)
+
+
+func set_ledger_open(is_open: bool) -> void:
+	if is_open:
+		_ledger_caller = get_viewport().gui_get_focus_owner()
+		_ledger_seen = true
+		_refresh_ledger_label()
+	_hotspots.visible = not is_open
+	$TopActions.visible = not is_open
+	_ledger_button.visible = not is_open
+	_date.visible = not is_open
+	if not is_open:
+		if is_instance_valid(_ledger_caller) and _ledger_caller.is_visible_in_tree():
+			_ledger_caller.grab_focus()
+		else:
+			_ledger_button.grab_focus()
+
+
+func _refresh_ledger_label() -> void:
+	var seen: bool = _ledger_seen or _snapshot.phase != RunState.Phase.ENCOUNTER
+	_ledger_button.text = "Return to ledger" if seen else "Open today’s ledger"
 
 
 func _request_history() -> void:

@@ -5,11 +5,15 @@ const SETTINGS := preload("res://scenes/settings/settings.tscn")
 const INTRO := preload("res://scenes/intro/intro_placeholder.tscn")
 const CREDITS := preload("res://scenes/credits/credits_placeholder.tscn")
 const HOUSE := preload("res://scenes/house/house.tscn")
+const LEDGER := preload("res://scenes/ledger/ledger_shell.tscn")
+const WATCH_ENTRY := preload("res://scenes/ledger/watch_entry.gd")
 
 var _screen: Control
 var _overlay: Control
 var _screen_scene: PackedScene
 var _run: RunState
+var _ledger: LedgerShell
+var _ledger_token := ""
 
 @onready var screen_host: Control = $ScreenHost
 @onready var overlay_host: Control = $OverlayHost
@@ -20,6 +24,11 @@ func _ready() -> void:
 
 
 func _show_screen(scene: PackedScene) -> void:
+	if _ledger != null:
+		_ledger.hide()
+		_ledger.queue_free()
+		_ledger = null
+		_ledger_token = ""
 	if _screen != null:
 		_screen.queue_free()
 		screen_host.remove_child(_screen)
@@ -32,6 +41,7 @@ func _show_screen(scene: PackedScene) -> void:
 		_screen.quit_requested.connect(_quit)
 	elif scene == HOUSE:
 		_screen.present(_run.snapshot(), UserSettings.reduce_motion)
+		_screen.ledger_requested.connect(_open_ledger)
 	else:
 		_screen.back_requested.connect(_go_back)
 		if scene == INTRO:
@@ -43,6 +53,31 @@ func _begin_watch() -> void:
 	_run = RunState.start_new()
 	if _run != null:
 		_show_screen(HOUSE)
+
+
+func _open_ledger(_phase: RunState.Phase) -> void:
+	if _ledger != null and _ledger.visible:
+		return
+	if _ledger == null:
+		_ledger = LEDGER.instantiate()
+		_ledger.look_around_requested.connect(_close_ledger)
+		_ledger.closed.connect(_restore_room_focus)
+		overlay_host.add_child(_ledger)
+	var snapshot := _run.snapshot()
+	if _ledger_token != snapshot.token:
+		_ledger.present_account(snapshot)
+		_ledger.set_page(WATCH_ENTRY.build(snapshot))
+		_ledger_token = snapshot.token
+	_screen.set_ledger_open(true)
+	_ledger.open(UserSettings.reduce_motion)
+
+
+func _close_ledger() -> void:
+	_ledger.close(UserSettings.reduce_motion)
+
+
+func _restore_room_focus() -> void:
+	_screen.set_ledger_open(false)
 
 
 func _open_settings() -> void:

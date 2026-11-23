@@ -96,6 +96,8 @@ func _apply_text_size() -> void:
 		GAME_THEME.set_font_size(&"font_size", type, size)
 	GAME_THEME.set_type_variation(&"Caption", &"Label")
 	GAME_THEME.set_font_size(&"font_size", &"Caption", 22 if large_text else 18)
+	GAME_THEME.set_type_variation(&"PaperCaption", &"PaperLabel")
+	GAME_THEME.set_font_size(&"font_size", &"PaperCaption", 22 if large_text else 18)
 
 
 func _apply_fullscreen() -> void:
