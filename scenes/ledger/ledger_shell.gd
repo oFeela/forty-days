@@ -13,6 +13,7 @@ var _closing := false
 var _previous_focus: Control
 
 @onready var _book: Control = $Book
+@onready var _account_scroll: ScrollContainer = $Book/Account/Scroll
 @onready var _date: Label = $Book/Account/Scroll/Entries/Date
 @onready var _food: Label = $Book/Account/Scroll/Entries/Food
 @onready var _people: VBoxContainer = $Book/Account/Scroll/Entries/People
@@ -56,16 +57,19 @@ func present_intro(stock: Dictionary) -> void:
 
 
 ## Replace the contents for a new page. Hide and reopen the shell to retain them.
-func set_page(body: Control, footer: Control = null, account_context: Control = null) -> void:
+func set_page(body: Control, footer: Control = null, account_context: Control = null,
+		context_before_roster := false) -> void:
 	_previous_focus = null
 	_clear(_page)
 	_clear(_footer)
 	_clear(_account_context)
+	_account_context.get_parent().move_child(_account_context, _food.get_index() if context_before_roster else -1)
 	_page.add_child(body)
 	if footer != null:
 		_footer.add_child(footer)
 	if account_context != null:
 		_account_context.add_child(account_context)
+	_account_scroll.scroll_vertical = 0
 	_reading.scroll_vertical = 0
 	if visible:
 		_reading.grab_focus()

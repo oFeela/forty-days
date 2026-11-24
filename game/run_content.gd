@@ -16,6 +16,7 @@ const SECONDS_PER_DAY := 86400
 var _turns: Array
 var _encounters: Dictionary
 var _follow_ups: Dictionary
+var _trip: Dictionary
 
 
 static func load_file(path: String = DEFAULT_PATH) -> RunContent:
@@ -38,6 +39,7 @@ static func load_file(path: String = DEFAULT_PATH) -> RunContent:
 		content._encounters[encounter.id] = encounter
 	for follow_up: Dictionary in json.data.get("follow_ups", []):
 		content._follow_ups[follow_up.id] = follow_up
+	content._trip = json.data.get("trip", {})
 	return content
 
 
@@ -55,6 +57,10 @@ func encounter(id: String) -> Dictionary:
 func follow_up(id: String) -> Dictionary:
 	var record: Dictionary = _follow_ups.get(id, {})
 	return record.duplicate(true)
+
+
+func trip() -> Dictionary:
+	return _trip.duplicate(true)
 
 
 ## The calendar can reference encounters that will be authored in a later task.
@@ -126,6 +132,43 @@ static func validate(data: Variant) -> String:
 		seen_follow_ups[id] = true
 	if not seen.has("E01"):
 		return "E01 is required to start the watch."
+	if not seen.has("E05") and not data.has("trip"):
+		return ""
+	return _validate_trip(data.get("trip"))
+
+
+static func _validate_trip(trip_data: Variant) -> String:
+	if not trip_data is Dictionary:
+		return "Expected a trip record."
+	var decision: Variant = trip_data.get("decision")
+	if not decision is Dictionary or decision.get("id") != "X05" \
+			or not _text(decision.get("title")) or not _valid_dialogue(decision.get("dialogue")) \
+			or not _text(decision.get("note")):
+		return "X05 has an invalid decision record."
+	var choices: Variant = decision.get("choices")
+	if not choices is Array or choices.size() != 2:
+		return "X05 requires a Stay choice and a Send choice."
+	for i in range(choices.size()):
+		var choice: Variant = choices[i]
+		var id := "X05.%s" % String.chr(65 + i)
+		if not choice is Dictionary or choice.get("id") != id \
+				or not _text(choice.get("label")) or not _valid_line(choice.get("reaction")):
+			return "Expected a complete choice record for %s." % id
+	var outcomes: Variant = trip_data.get("outcomes")
+	var bands := {"safe": 55, "caught": 80, "illness": 95, "fatal": 100}
+	if not outcomes is Array or outcomes.size() != bands.size():
+		return "Expected all four X05 outcome bands."
+	for i in range(outcomes.size()):
+		var band: Variant = outcomes[i]
+		var id: String = bands.keys()[i]
+		if not band is Dictionary or band.get("id") != id or band.get("max_roll") != bands[id] \
+				or not _text(band.get("label")):
+			return "Invalid X05 band for %s." % id
+	for key: String in ["return_food", "return_caught", "new_fever", "death", "held_alive", "held_deceased"]:
+		var record: Variant = trip_data.get(key)
+		if not record is Dictionary or not _text(record.get("record_label")) \
+				or not _valid_dialogue(record.get("dialogue")):
+			return "Invalid trip entry for %s." % key
 	return ""
 
 

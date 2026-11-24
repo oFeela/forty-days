@@ -348,7 +348,8 @@
       ],
       "read_only": true,
       "actions": [],
-      "note": "Last observed sign · 30 September. Remaining watch · 1–28 October. Recorded four weeks of watch.",
+      "note": "Last observed sign · 30 September. Remaining watch · 1–28 October.",
+      "record_label": "Recorded four weeks of watch.",
       "evidence_ids": [ "H01", "H05" ]
     },
     {
@@ -421,7 +422,7 @@
       "station_id": "ST03",
       "cue": {
         "audio_id": "SFX03",
-        "caption": "[A blanket shifts on the bed.]"
+        "caption": "[A blanket drags across the boards.]"
       },
       "dialogue": [
         {
@@ -475,7 +476,8 @@
       "station_id": "ST01",
       "cue": {
         "audio_id": "SFX05",
-        "caption": "[Margaret turns a page.]"
+        "caption": "[Pike calls from the door.]",
+        "audio_caption": "[Margaret turns a page.]"
       },
       "dialogue": [
         {
@@ -595,6 +597,124 @@
       "evidence_ids": [ "H01", "H07" ]
     }
   ],
+  "trip": {
+    "decision": {
+      "id": "X05",
+      "title": "A Chance for Food",
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "I can stand again. There may be someone who can spare food. I could go and ask."
+        },
+        {
+          "speaker_id": "CH01",
+          "text": "If the officers find you, they’ll bring you back. And I don’t know what you might bring home besides bread."
+        }
+      ],
+      "note": "The supplies and encounter are fictional. The 1665 return order is documented.",
+      "evidence_ids": [
+        "H01"
+      ],
+      "choices": [
+        {
+          "id": "X05.A",
+          "label": "Keep Thomas inside",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "You stay. We’ll count what we have."
+          }
+        },
+        {
+          "id": "X05.B",
+          "label": "Send Thomas to look for food",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "He means to be back by the fourteenth. I set his bowl aside."
+          }
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "id": "safe",
+        "max_roll": 55,
+        "label": "Food and no further incident"
+      },
+      {
+        "id": "caught",
+        "max_roll": 80,
+        "label": "Caught and brought home empty-handed"
+      },
+      {
+        "id": "illness",
+        "max_roll": 95,
+        "label": "Food, followed by suspected plague and survival"
+      },
+      {
+        "id": "fatal",
+        "max_roll": 100,
+        "label": "Food, followed by suspected plague and death"
+      }
+    ],
+    "return_food": {
+      "record_label": "Thomas returned with food.",
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "I managed to get a bundle of provisions. Put them away before you serve anything."
+        }
+      ]
+    },
+    "return_caught": {
+      "record_label": "Thomas was caught and brought home.",
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "The parish officers found him. They brought him back before dawn. There’s no parcel. I’ll have to report where he was."
+        }
+      ]
+    },
+    "new_fever": {
+      "record_label": "New fever reported. Clearance held.",
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "I was warm before dawn. I thought it was the blanket."
+        },
+        {
+          "speaker_id": "CH04",
+          "text": "I’ve sent word to the examiner. You will have to wait for his judgement before that door can open."
+        }
+      ]
+    },
+    "death": {
+      "record_label": "Thomas died after a new illness was reported as suspected plague.",
+      "dialogue": [
+        {
+          "speaker_id": "CH01",
+          "text": "Thomas died in the night. Pike has gone to tell the parish."
+        }
+      ]
+    },
+    "held_alive": {
+      "record_label": "The first release date is withdrawn.",
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "The examiner cannot clear the house on the date we counted. He will review Thomas’s condition again."
+        }
+      ]
+    },
+    "held_deceased": {
+      "record_label": "The household remains under watch after Thomas’s death.",
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "The parish has been told. The examiner has given no word to open the house."
+        }
+      ]
+    }
+  },
   "follow_ups": [
     {
       "id": "F05",

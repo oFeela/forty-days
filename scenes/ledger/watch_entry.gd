@@ -17,8 +17,19 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dict
 	page.add_child(label(snapshot.turn.title, &"LedgerHeading"))
 	page.add_child(label(snapshot.turn.opening_line))
 	for entry_event: Dictionary in snapshot.get("entry_events", []):
-		page.add_child(label(entry_event.record_label, &"LedgerHeading"))
-		page.add_child(label(_speech(entry_event.line)))
+		if entry_event.kind == "trip_observation":
+			page.add_child(label(entry_event.title, &"LedgerHeading"))
+			var entry_cue: Dictionary = entry_event.get("cue", {})
+			if entry_cue.has("caption"):
+				page.add_child(label(entry_cue.caption, &"PaperCaption"))
+			for line: Dictionary in entry_event.dialogue:
+				page.add_child(label(_speech(line)))
+			page.add_child(label(entry_event.record_label, &"PaperCaption"))
+			for item_id: String in entry_event.stock_deltas:
+				page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], entry_event.stock_deltas[item_id]], &"PaperCaption"))
+		else:
+			page.add_child(label(entry_event.record_label, &"LedgerHeading"))
+			page.add_child(label(_speech(entry_event.line)))
 		for person_id: String in entry_event.weariness_deltas:
 			page.add_child(label("%s  %+d Weariness" % [
 				RunState.HOUSEHOLD[person_id], entry_event.weariness_deltas[person_id],
@@ -84,10 +95,40 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dict
 	return {"body": page, "first_choice": first_choice, "read_only": encounter.get("read_only", false)}
 
 
+static func trip_page(snapshot: Dictionary, run: RunState, submit: Callable) -> Dictionary:
+	var trip: Dictionary = snapshot.trip
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override(&"separation", 12)
+	page.add_child(label(trip.title, &"LedgerHeading"))
+	for line: Dictionary in trip.dialogue:
+		page.add_child(label(_speech(line)))
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"DocumentPanel"
+	var odds := VBoxContainer.new()
+	odds.add_theme_constant_override(&"separation", 5)
+	odds.add_child(label("Trip outcomes", &"LedgerHeading"))
+	for outcome: Dictionary in trip.odds:
+		odds.add_child(label("%d%% · %s" % [outcome.percent, outcome.label]))
+	panel.add_child(odds)
+	page.add_child(label(trip.note, &"PaperCaption"))
+	var stay: Dictionary = trip.choices[0]
+	var keep_inside := action(stay.label, submit.bind(stay.id, snapshot.token))
+	page.add_child(keep_inside)
+	var send: Dictionary = trip.choices[1]
+	page.add_child(label("Thomas +2 Weariness · Away until 14 October", &"PaperCaption"))
+	var send_preview := run.preview_action(send.id, snapshot.token)
+	var send_outside := action(send.label, submit.bind(send.id, snapshot.token))
+	send_outside.disabled = not send_preview.ok
+	page.add_child(send_outside)
+	if send_outside.disabled:
+		page.add_child(label(send_preview.reason, &"PaperCaption"))
+	return {"body": page, "first_choice": keep_inside, "account_context": panel}
+
+
 static func reaction(snapshot: Dictionary) -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", 12)
-	page.add_child(label(snapshot.turn.title, &"LedgerHeading"))
+	page.add_child(label(snapshot.result.title, &"LedgerHeading"))
 	page.add_child(label(snapshot.result.response))
 	page.add_child(label(_speech(snapshot.result.reaction)))
 	for item_id: String in snapshot.result.stock_deltas:
@@ -115,6 +156,8 @@ static func turn_close(snapshot: Dictionary) -> Control:
 		if row.get("needs_help", false):
 			var message := "%s needs help getting up." if row.first_help else "%s still needs help getting up."
 			page.add_child(label(message % row.name))
+		if row.status == "Away":
+			page.add_child(label("Thomas is still outside. You will learn what happened next turn."))
 	return page
 
 

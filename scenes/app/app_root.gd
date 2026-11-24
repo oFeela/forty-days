@@ -23,6 +23,7 @@ var _turn_transition_active := false
 @onready var overlay_host: Control = $OverlayHost
 @onready var transition_fade: ColorRect = $TransitionFade
 @onready var transition_label: Label = $TransitionFade/TurnLabel
+@onready var return_knock: AudioStreamPlayer = $ReturnKnock
 
 
 func _ready() -> void:
@@ -89,7 +90,11 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			elif entry.first_choice != null:
 				footer = WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(entry.first_choice))
 			_ledger.set_page(entry.body, footer)
-		RunState.Phase.ENCOUNTER_RESULT:
+		RunState.Phase.TRIP_CHOICE:
+			var trip := WATCH_ENTRY.trip_page(snapshot, _run, _submit_ledger)
+			var footer := WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(trip.first_choice))
+			_ledger.set_page(trip.body, footer, trip.account_context, true)
+		RunState.Phase.ENCOUNTER_RESULT, RunState.Phase.TRIP_RESULT:
 			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action("Continue", advance))
 		RunState.Phase.RATIONS:
 			var rations := RATION_PAGE.new()
@@ -142,6 +147,8 @@ func _transition_to_next_turn(token: String) -> void:
 	await _animate_turn_fade(0.0)
 	transition_fade.hide()
 	_turn_transition_active = false
+	if result.ok:
+		_play_return_knock(_run.snapshot())
 
 
 func _animate_turn_fade(alpha: float) -> void:
@@ -155,8 +162,17 @@ func _show_committed_result(_result: Dictionary, close_immediately := false) -> 
 	_screen.present(snapshot, UserSettings.reduce_motion)
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
 		_close_ledger(close_immediately)
+		if not _turn_transition_active:
+			_play_return_knock(snapshot)
 	else:
 		_present_ledger(snapshot)
+
+
+func _play_return_knock(snapshot: Dictionary) -> void:
+	for entry: Dictionary in snapshot.entry_events:
+		if entry.source_id == "X06":
+			return_knock.play()
+			return
 
 
 func _close_ledger(immediate := false) -> void:

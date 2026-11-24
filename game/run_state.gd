@@ -3,7 +3,7 @@ extends RefCounted
 
 ## A run is created on Begin. Views read snapshots and submit actions with the
 ## token shown by their current snapshot. Opening a view has no gameplay effect.
-enum Phase { ENCOUNTER, ENCOUNTER_RESULT, RATIONS, TURN_CLOSE }
+enum Phase { ENCOUNTER, ENCOUNTER_RESULT, RATIONS, TURN_CLOSE, TRIP_CHOICE, TRIP_RESULT }
 
 const CONTINUE := "continue"
 const COMMIT_RATIONS := "commit_rations"
@@ -16,6 +16,9 @@ const ITEM_NAMES := {
 const HOUSEHOLD := {"CH01": "Margaret", "CH02": "Thomas", "CH03": "Nell"}
 const START_WEARINESS := {"CH01": 1, "CH02": 3, "CH03": 1}
 const MAX_WEARINESS := 8
+const KEEP_THOMAS := "X05.A"
+const SEND_THOMAS := "X05.B"
+const THOMAS := "CH02"
 
 var _content: RunContent
 var _stock := START_STOCK.duplicate()
@@ -29,14 +32,26 @@ var _encounter: Dictionary
 var _phase := Phase.ENCOUNTER
 var _result: Dictionary = {}
 var _revision := 0
+var _trip_data: Dictionary
+var _trip_rng := RandomNumberGenerator.new()
+var _forced_trip_roll := 0
+var _trip_outcome := ""
+var _clearance_held := false
 
 
-static func start_new(content_path: String = RunContent.DEFAULT_PATH) -> RunState:
+## A forced roll of 1–100 is available to development tests. Zero uses the run's RNG.
+static func start_new(content_path: String = RunContent.DEFAULT_PATH, forced_trip_roll := 0) -> RunState:
+	if forced_trip_roll < 0 or forced_trip_roll > 100:
+		push_error("A forced trip roll must be from 1 to 100.")
+		return null
 	var content := RunContent.load_file(content_path)
 	if content == null:
 		return null
 	var run := RunState.new()
 	run._content = content
+	run._trip_data = content.trip()
+	run._forced_trip_roll = forced_trip_roll
+	run._trip_rng.randomize()
 	for id: String in RunContent.HOUSEHOLD_IDS:
 		run._people[id] = {
 			"id": id, "name": HOUSEHOLD[id], "presence": "Home",
@@ -51,13 +66,28 @@ func snapshot() -> Dictionary:
 	var people: Array[Dictionary] = []
 	for id: String in RunContent.HOUSEHOLD_IDS:
 		var person: Dictionary = _people[id].duplicate()
-		person["condition"] = _condition(person.weariness) if person.presence != "Deceased" else ""
+		if person.presence == "Deceased":
+			person.erase("weariness")
+			person.erase("last_ration")
+			person["condition"] = ""
+		else:
+			person["condition"] = _condition(person.weariness)
 		people.append(person)
+	var trip: Dictionary = {}
+	if _phase == Phase.TRIP_CHOICE:
+		trip = _trip_data.decision.duplicate(true)
+		trip["odds"] = []
+		var previous_max := 0
+		for band: Dictionary in _trip_data.outcomes:
+			var maximum := int(band.max_roll)
+			trip.odds.append({"percent": maximum - previous_max, "label": band.label})
+			previous_max = maximum
 	return {
 		"turn": _turn.duplicate(true), "phase": _phase, "token": _token(),
 		"stock": _stock.duplicate(), "people": people, "flags": _flags.duplicate(),
 		"encounter": _encounter.duplicate(true), "result": _result.duplicate(true),
 		"history": _history.duplicate(true), "entry_events": _entry_events.duplicate(true),
+		"trip": trip, "clearance_held": _clearance_held,
 	}
 
 
@@ -73,9 +103,11 @@ func preview_action(action_id: String, token: String, recipient_ids: Array = [])
 			for choice: Dictionary in _encounter.actions:
 				if choice.id == action_id:
 					return _preview_choice(choice)
-		Phase.ENCOUNTER_RESULT:
+		Phase.ENCOUNTER_RESULT, Phase.TRIP_RESULT:
 			if action_id == CONTINUE:
 				return {"ok": true}
+		Phase.TRIP_CHOICE:
+			return _preview_trip_choice(action_id)
 		Phase.RATIONS:
 			if action_id == COMMIT_RATIONS:
 				return _preview_rations(recipient_ids)
@@ -100,6 +132,11 @@ func commit_action(action_id: String, token: String, recipient_ids: Array = []) 
 			else:
 				_apply_choice(preview)
 		Phase.ENCOUNTER_RESULT:
+			_phase = Phase.TRIP_CHOICE if _encounter.id == "E05" else Phase.RATIONS
+			_result = {}
+		Phase.TRIP_CHOICE:
+			_apply_trip_choice(action_id)
+		Phase.TRIP_RESULT:
 			_phase = Phase.RATIONS
 			_result = {}
 		Phase.RATIONS:
@@ -119,7 +156,110 @@ func _open_turn(number: int) -> void:
 	_entry_events.clear()
 	if number == 4:
 		_people["CH02"].symptom = "Visible signs passed"
+	_resolve_trip_entry()
 	_resolve_entry_follow_ups()
+	if number == 8 and _clearance_held:
+		var key := "held_deceased" if _people[THOMAS].presence == "Deceased" else "held_alive"
+		var entry: Dictionary = _trip_data[key]
+		_encounter = {
+			"id": _encounter.id, "station_id": _encounter.station_id, "portrait_id": "POR04",
+			"dialogue": entry.dialogue.duplicate(true), "actions": [], "read_only": true,
+			"record_label": entry.record_label, "note": entry.record_label,
+		}
+
+
+func _preview_trip_choice(action_id: String) -> Dictionary:
+	if action_id == KEEP_THOMAS:
+		return {"ok": true}
+	if action_id != SEND_THOMAS:
+		return _blocked("invalid_action", "That action is unavailable on this page.")
+	var thomas: Dictionary = _people[THOMAS]
+	if thomas.presence != "Home" or thomas.symptom != "Visible signs passed":
+		return _blocked("trip_unavailable", "Thomas must be home and past his first fever.")
+	if thomas.weariness > 5:
+		return _blocked("weariness_too_high", "Thomas needs Weariness 5 or below to go.")
+	return {"ok": true}
+
+
+func _apply_trip_choice(action_id: String) -> void:
+	var sent := action_id == SEND_THOMAS
+	var choice: Dictionary = _trip_data.decision.choices[1 if sent else 0]
+	var deltas: Dictionary = {}
+	_trip_outcome = "stayed"
+	if sent:
+		var roll := _forced_trip_roll if _forced_trip_roll > 0 else _trip_rng.randi_range(1, 100)
+		for band: Dictionary in _trip_data.outcomes:
+			if roll <= int(band.max_roll):
+				_trip_outcome = band.id
+				break
+		deltas[THOMAS] = _change_weariness(THOMAS, 2)
+		_people[THOMAS].presence = "Away"
+	_result = {
+		"kind": "trip_decision", "source_id": "X05", "title": _trip_data.decision.title,
+		"date": _turn.start_date, "action_id": choice.id, "response": choice.label,
+		"reaction": choice.reaction.duplicate(true), "stock_deltas": {}, "weariness_deltas": deltas,
+	}
+	_history.append(_result)
+	_phase = Phase.TRIP_RESULT
+
+
+func _resolve_trip_entry() -> void:
+	if _trip_outcome.is_empty() or _trip_outcome == "stayed" or _turn_number < 6:
+		return
+	var id := "X%02d" % _turn_number
+	var previous := _history_event(id)
+	if not previous.is_empty():
+		_entry_events.append(previous)
+		return
+	var thomas: Dictionary = _people[THOMAS]
+	var record: Dictionary
+	var title: String
+	var stock_deltas: Dictionary = {}
+	var weariness_deltas: Dictionary = {}
+	match id:
+		"X06":
+			title = "The Return"
+			thomas.presence = "Home"
+			thomas.symptom = "First fever passed"
+			if _trip_outcome == "caught":
+				record = _trip_data.return_caught
+				weariness_deltas[THOMAS] = _change_weariness(THOMAS, 2)
+			else:
+				record = _trip_data.return_food
+				_stock[FOOD] += 3
+				stock_deltas[FOOD] = 3
+		"X07":
+			if _trip_outcome not in ["illness", "fatal"]:
+				return
+			title = "Fever Again"
+			record = _trip_data.new_fever
+			thomas.symptom = "New fever · suspected plague"
+			weariness_deltas[THOMAS] = _change_weariness(THOMAS, 2)
+			_clearance_held = true
+		"X08":
+			if _trip_outcome != "fatal":
+				return
+			title = "An Empty Bed"
+			record = _trip_data.death
+			thomas.presence = "Deceased"
+			thomas.symptom = ""
+		_:
+			return
+	var event := {
+		"kind": "trip_observation", "source_id": id, "title": title, "date": _turn.start_date,
+		"record_label": record.record_label, "dialogue": record.dialogue.duplicate(true),
+		"stock_deltas": stock_deltas, "weariness_deltas": weariness_deltas,
+	}
+	if id == "X06":
+		event["cue"] = {"audio_id": "SFX02", "caption": "[A knock at the door.]"}
+	_entry_events.append(event)
+	_history.append(event)
+
+
+func _change_weariness(id: String, delta: int) -> int:
+	var before: int = _people[id].weariness
+	_people[id].weariness = clampi(before + delta, 0, MAX_WEARINESS)
+	return _people[id].weariness - before
 
 
 func _resolve_entry_follow_ups() -> void:
@@ -143,10 +283,7 @@ func _resolve_entry_follow_ups() -> void:
 		for person_id: String in follow_up.weariness_deltas:
 			if not _people.has(person_id) or _people[person_id].presence != "Home":
 				continue
-			var before: int = _people[person_id].weariness
-			var after := clampi(before + int(follow_up.weariness_deltas[person_id]), 0, MAX_WEARINESS)
-			_people[person_id].weariness = after
-			actual_deltas[person_id] = after - before
+			actual_deltas[person_id] = _change_weariness(person_id, int(follow_up.weariness_deltas[person_id]))
 		var entry_event := {
 			"kind": "follow_up", "source_id": entry_id, "date": _turn.start_date,
 			"title": _turn.title, "record_label": follow_up.record_label,
@@ -169,6 +306,10 @@ func _continue_read_only_encounter() -> void:
 		"kind": "read_only_encounter", "source_id": _encounter.id,
 		"date": _turn.start_date, "title": _turn.title,
 	}
+	if _encounter.has("record_label"):
+		record["record_label"] = _encounter.record_label
+	if _encounter.has("note"):
+		record["note"] = _encounter.note
 	_history.append(record)
 	_result = {}
 	_phase = Phase.RATIONS
@@ -218,6 +359,8 @@ func _apply_choice(preview: Dictionary) -> void:
 		"stock_deltas": preview.stock_deltas, "weariness_deltas": preview.weariness_deltas,
 		"flags_set": preview.set_flags.duplicate(), "reaction": preview.reaction,
 	}
+	if _encounter.has("evidence_panel"):
+		_result["evidence_panel"] = _encounter.evidence_panel.duplicate(true)
 	_history.append(_result)
 	_phase = Phase.ENCOUNTER_RESULT
 

@@ -22,7 +22,8 @@ func present(snapshot: Dictionary, reduce_motion := false) -> void:
 	for person: Dictionary in snapshot.people:
 		if person.id == "CH02":
 			_thomas.visible = person.presence == "Home"
-			_thomas.texture = THOMAS_PROPPED if person.symptom == "Visible signs passed" else THOMAS_FEVER
+			var fever_passed: bool = person.symptom in ["Visible signs passed", "First fever passed"]
+			_thomas.texture = THOMAS_PROPPED if fever_passed else THOMAS_FEVER
 			break
 	_set_tint(snapshot.turn.tint, reduce_motion)
 
