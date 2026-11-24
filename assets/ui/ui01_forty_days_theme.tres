@@ -5,10 +5,10 @@
 [ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="3_eb_semibold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_disabled"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.1294, 0.1216, 0.1529, 1)
 border_width_left = 1
 border_width_top = 1
@@ -18,10 +18,10 @@ border_color = Color(0.2824, 0.251, 0.2902, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_focus"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
 border_width_left = 2
@@ -32,10 +32,10 @@ border_color = Color(0.9412, 0.7373, 0.4588, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.2235, 0.1961, 0.2275, 1)
 border_width_left = 1
 border_width_top = 1
@@ -45,10 +45,10 @@ border_color = Color(0.8235, 0.6118, 0.3804, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.2235, 0.1804, 0.1608, 1)
 border_width_left = 2
 border_width_top = 2
@@ -58,10 +58,10 @@ border_color = Color(0.9373, 0.7216, 0.4275, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.1529, 0.1373, 0.1647, 1)
 border_width_left = 1
 border_width_top = 1
@@ -71,10 +71,10 @@ border_color = Color(0.4471, 0.4, 0.3569, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
-content_margin_left = 16.0
-content_margin_top = 14.0
-content_margin_right = 16.0
-content_margin_bottom = 14.0
+content_margin_left = 22.0
+content_margin_top = 20.0
+content_margin_right = 22.0
+content_margin_bottom = 20.0
 bg_color = Color(0.9098, 0.8353, 0.6902, 1)
 border_width_left = 1
 border_width_top = 1
@@ -123,10 +123,10 @@ border_color = Color(0.3373, 0.2706, 0.2118, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_panel"]
-content_margin_left = 16.0
-content_margin_top = 14.0
-content_margin_right = 16.0
-content_margin_bottom = 14.0
+content_margin_left = 22.0
+content_margin_top = 20.0
+content_margin_right = 22.0
+content_margin_bottom = 20.0
 bg_color = Color(0.1294, 0.1216, 0.149, 0.9608)
 border_width_left = 2
 border_width_top = 2
@@ -136,10 +136,10 @@ border_color = Color(0.3176, 0.2941, 0.3176, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_disabled"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.8745, 0.7882, 0.6549, 1)
 border_width_left = 1
 border_width_top = 1
@@ -149,10 +149,10 @@ border_color = Color(0.6353, 0.5451, 0.4275, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_focus"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
 border_width_left = 2
@@ -163,10 +163,10 @@ border_color = Color(0.3373, 0.2196, 0.1451, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_hover"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.9373, 0.8627, 0.7294, 1)
 border_width_left = 1
 border_width_top = 1
@@ -176,10 +176,10 @@ border_color = Color(0.3373, 0.2196, 0.1451, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_pressed"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.8549, 0.7686, 0.6235, 1)
 border_width_left = 2
 border_width_top = 2
@@ -189,10 +189,10 @@ border_color = Color(0.3373, 0.2196, 0.1451, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_button"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 bg_color = Color(0.9098, 0.8353, 0.6902, 1)
 border_width_left = 1
 border_width_top = 1
@@ -202,10 +202,10 @@ border_color = Color(0.4706, 0.3451, 0.251, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_station"]
-content_margin_left = 9.0
-content_margin_top = 6.0
-content_margin_right = 9.0
-content_margin_bottom = 6.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 bg_color = Color(0.1294, 0.1216, 0.1529, 0.9608)
 border_width_left = 1
 border_width_top = 1

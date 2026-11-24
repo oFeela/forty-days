@@ -6,7 +6,7 @@ signal history_requested
 signal closed
 
 const MOTION_SECONDS := 0.18
-const SETTLED_Y := 80.0
+const SETTLED_TOP_OFFSET := -304.0
 const LIFT_DISTANCE := 12.0
 const STOCK := preload("res://scenes/shared/stock_view.gd")
 const PAPER_PATH := "res://assets/ui/ui07_ledger_open.png"
@@ -159,7 +159,9 @@ func _finish_close() -> void:
 
 func _set_progress(progress: float) -> void:
 	modulate.a = progress
-	_book.position.y = SETTLED_Y + snappedf(LIFT_DISTANCE * (1.0 - progress), 4.0)
+	var lift := snappedf(LIFT_DISTANCE * (1.0 - progress), 4.0)
+	_book.offset_top = SETTLED_TOP_OFFSET + lift
+	_book.offset_bottom = -SETTLED_TOP_OFFSET + lift
 
 
 func _on_look_around_pressed() -> void:

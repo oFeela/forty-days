@@ -16,6 +16,9 @@ const REFLECTION_CONTENT := preload("res://game/reflection_content.gd")
 const WATCH_AUDIO := preload("res://scenes/app/watch_audio.gd")
 const TURN_FADE_SECONDS := 0.2
 const TURN_CARD_HOLD_SECONDS := 2.0
+const START_FADE_SECONDS := 0.45
+const PANEL_ENTER_SECONDS := 0.18
+const PANEL_ENTER_LIFT := 12.0
 
 var _screen: Control
 var _modals: Array[Dictionary] = []
@@ -52,7 +55,7 @@ func _show_screen(scene: PackedScene) -> void:
 	_screen_scene = scene
 	_screen = scene.instantiate()
 	if scene == MAIN_MENU:
-		_screen.start_requested.connect(_show_screen.bind(INTRO))
+		_screen.start_requested.connect(_start_game)
 		_screen.credits_requested.connect(_open_credits)
 		_screen.settings_requested.connect(_open_settings)
 		_screen.quit_requested.connect(_quit)
@@ -74,23 +77,28 @@ func _show_screen(scene: PackedScene) -> void:
 
 
 func _begin_watch() -> void:
-	if _reflection.is_empty():
-		_show_content_error()
+	var new_run := RunState.start_new()
+	if new_run == null:
 		return
-	var fresh_run := RunState.start_new()
-	if fresh_run != null:
-		_run = fresh_run
-		_show_screen(HOUSE)
-	else:
-		_show_content_error()
+	_run = new_run
+	await _show_screen_with_fade(HOUSE)
 
 
-func _show_content_error() -> void:
-	var panel := MODAL_PANEL.new()
-	panel.build("Content unavailable", MODAL_PANEL.label(
-		"Check the watch and reflection data. The Godot output lists the invalid record."
-	), {"Back": _pop_modal})
-	_push_modal(panel, &"content_error", panel.initial_focus)
+func _start_game() -> void:
+	await _show_screen_with_fade(INTRO)
+
+
+func _show_screen_with_fade(scene: PackedScene) -> void:
+	if UserSettings.reduce_motion:
+		_show_screen(scene)
+		return
+	transition_label.hide()
+	transition_fade.modulate.a = 0.0
+	transition_fade.show()
+	await _animate_fade(1.0, START_FADE_SECONDS)
+	_show_screen(scene)
+	await _animate_fade(0.0, START_FADE_SECONDS)
+	transition_fade.hide()
 
 
 func _open_ledger(_phase: RunState.Phase) -> void:
@@ -198,8 +206,12 @@ func _transition_to_next_turn(token: String) -> void:
 
 
 func _animate_turn_fade(alpha: float) -> void:
+	await _animate_fade(alpha, TURN_FADE_SECONDS)
+
+
+func _animate_fade(alpha: float, duration: float) -> void:
 	var tween := create_tween()
-	tween.tween_property(transition_fade, "modulate:a", alpha, TURN_FADE_SECONDS)
+	tween.tween_property(transition_fade, "modulate:a", alpha, duration)
 	await tween.finished
 
 
@@ -373,8 +385,26 @@ func _push_modal(view: Control, kind: StringName, first_focus: Control = null) -
 	_update_room_caption()
 	behind.process_mode = Node.PROCESS_MODE_DISABLED
 	overlay_host.add_child(view)
+	if not UserSettings.reduce_motion:
+		_animate_panel_entrance(view)
 	if first_focus != null:
 		first_focus.grab_focus()
+
+
+func _animate_panel_entrance(view: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(view) or not view.is_visible_in_tree():
+		return
+	var panel := view.find_child("Panel", true, false) as Control
+	if panel == null:
+		return
+	var resting_position := panel.global_position
+	panel.global_position.y += PANEL_ENTER_LIFT
+	panel.modulate.a = 0.0
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(panel, "global_position:y", resting_position.y, PANEL_ENTER_SECONDS) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(panel, "modulate:a", 1.0, PANEL_ENTER_SECONDS)
 
 
 func _pop_modal() -> void:

@@ -25,7 +25,7 @@ var _ledger_seen := false
 @onready var _room: WardRoom = $Room
 @onready var _hotspots: Control = $Hotspots
 @onready var _date: Label = $Date
-@onready var _ledger_button: Button = $OpenLedger
+@onready var _ledger_button: TextureButton = $OpenLedger
 @onready var _history_button: Button = $TopActions/PastEntries
 @onready var _pause_button: Button = $TopActions/Pause
 @onready var _caption: PanelContainer = $RoomCaption
@@ -35,23 +35,16 @@ var _ledger_seen := false
 
 func _ready() -> void:
 	var empty := StyleBoxEmpty.new()
-	var outline := StyleBoxFlat.new()
-	outline.draw_center = false
-	outline.border_color = Color("#f0bc75")
-	outline.set_border_width_all(2)
-	var focus_order: Array[Button] = [_ledger_button, _history_button, _pause_button]
+	var focus_order: Array[Control] = [_ledger_button, _history_button, _pause_button]
 	for button: Button in _hotspots.get_children():
 		var id: String = button.get_meta("target_id")
 		_spots[id] = button
 		_labels[id] = button.accessibility_name
 		if id == "ST05":
-			button.accessibility_description = TABLE_NOTE
-			_table_note.text = TABLE_NOTE
-		for style: String in ["normal", "disabled"]:
+			button.tooltip_text = "Customers’ names used to fill this book."
+			button.accessibility_description = button.tooltip_text
+		for style: String in ["normal", "disabled", "hover", "pressed", "hover_pressed", "focus"]:
 			button.add_theme_stylebox_override(style, empty)
-		for style: String in ["hover", "pressed", "hover_pressed"]:
-			button.add_theme_stylebox_override(style, outline)
-		button.add_theme_stylebox_override("focus", outline)
 		button.pressed.connect(_on_hotspot_pressed.bind(id))
 		button.mouse_entered.connect(_refresh_tag_visibility.bind(id))
 		button.mouse_exited.connect(_refresh_tag_visibility.bind(id))
@@ -174,11 +167,14 @@ func set_ledger_open(is_open: bool) -> void:
 
 
 func _refresh_ledger_label() -> void:
+	var label := ""
 	if _snapshot.phase == RunState.Phase.ENDING:
-		_ledger_button.text = "Read the final ledger"
-		return
-	var seen: bool = _ledger_seen or _snapshot.phase != RunState.Phase.ENCOUNTER
-	_ledger_button.text = "Return to ledger" if seen else "Open today’s ledger"
+		label = "Read the final ledger"
+	else:
+		var seen: bool = _ledger_seen or _snapshot.phase != RunState.Phase.ENCOUNTER
+		label = "Return to ledger" if seen else "Open today’s ledger"
+	_ledger_button.accessibility_name = label
+	_ledger_button.tooltip_text = label
 
 
 func _request_history() -> void:
