@@ -5,6 +5,7 @@ signal back_requested
 const MODAL_PANEL := preload("res://scenes/house/modal_panel.gd")
 
 var _link_list := PackedStringArray()
+var _link_buttons: Array[Button] = []
 
 @onready var _reading: ScrollContainer = %Reading
 @onready var _entries: VBoxContainer = %Entries
@@ -19,14 +20,14 @@ func present(content: Dictionary) -> void:
 	_reading.add_theme_stylebox_override(&"focus", get_theme_stylebox(&"focus", &"Button"))
 	_entries.add_child(MODAL_PANEL.label("Historical sources"))
 	for source: Dictionary in content.sources:
-		var attribution: String = source.author
-		if not source.date.is_empty():
-			attribution += " · " + source.date
+		var attribution: String = "%s · %s" % [source.author, source.date]
 		_add_card("%s · %s" % [source.id, source.title], attribution, source.urls)
 	_entries.add_child(MODAL_PANEL.label("Game credits"))
 	for credit: Dictionary in content.credits:
 		_add_card(credit.title, credit.text, credit.get("urls", []))
 	var order: Array[Control] = [_reading, _back, _copy]
+	order.append_array(_link_buttons)
+	_reading.follow_focus = true
 	for i in range(order.size()):
 		order[i].focus_next = order[i].get_path_to(order[(i + 1) % order.size()])
 		order[i].focus_previous = order[i].get_path_to(order[i - 1])
@@ -44,19 +45,17 @@ func _add_card(title: String, detail: String, urls: Array) -> void:
 	card.add_child(heading)
 	card.add_child(MODAL_PANEL.label(detail))
 	for url: String in urls:
-		var link := RichTextLabel.new()
-		link.fit_content = true
-		link.scroll_active = false
-		link.selection_enabled = true
-		link.focus_mode = Control.FOCUS_CLICK
-		link.add_theme_color_override(&"default_color", Color("#f0bc75"))
-		link.add_theme_font_override(&"normal_font", get_theme_font(&"font", &"Label"))
-		link.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"Caption"))
-		link.push_meta(url)
-		link.add_text(url)
-		link.pop()
-		link.meta_clicked.connect(_open_link)
+		var link := Button.new()
+		link.text = url
+		link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		link.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		link.custom_minimum_size.y = 44
+		link.accessibility_name = "Open source %s" % url
+		link.accessibility_description = "Press Ctrl+C to copy this link."
+		link.gui_input.connect(_copy_focused_link.bind(url, link))
+		link.pressed.connect(_open_link.bind(url))
 		card.add_child(link)
+		_link_buttons.append(link)
 	if not urls.is_empty():
 		_link_list.append("%s\n%s" % [title, "\n".join(urls)])
 
@@ -65,8 +64,17 @@ func _open_link(url: Variant) -> void:
 	OS.shell_open(str(url))
 
 
+func _copy_focused_link(event: InputEvent, url: String, link: Button) -> void:
+	if event is InputEventKey and event.pressed and event.ctrl_pressed and event.keycode == KEY_C:
+		DisplayServer.clipboard_set(url)
+		%Status.text = "Link copied."
+		%Status.show()
+		link.accept_event()
+
+
 func _on_copy_links_pressed() -> void:
 	DisplayServer.clipboard_set("\n\n".join(_link_list))
+	%Status.text = "Links copied."
 	%Status.show()
 
 

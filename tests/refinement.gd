@@ -1,0 +1,143 @@
+extends SceneTree
+
+const REFLECTION := preload("res://game/reflection_content.gd")
+
+var _failed := false
+
+
+func _initialize() -> void:
+	call_deferred("_check_playtest_views")
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failed = true
+		push_error(message)
+
+
+func _mutations() -> void:
+	var watch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RunContent.DEFAULT_PATH))
+	var reflection := REFLECTION.load_data()
+	_check(RunContent.validate(watch).is_empty() and not reflection.is_empty(), "Authored files validate")
+	var change := watch.duplicate(true)
+	change.encounters.pop_back()
+	_check(not RunContent.validate(change).is_empty(), "Missing encounter")
+	change = watch.duplicate(true)
+	change.follow_ups.clear()
+	_check(not RunContent.validate(change).is_empty(), "Missing follow-ups")
+	change = watch.duplicate(true)
+	change.encounters[7].actions[1].requires_flags = ["work_booked"]
+	_check(not RunContent.validate(change).is_empty(), "Gated fallback")
+	change = watch.duplicate(true)
+	change.encounters[6].evidence_ids = ["H99"]
+	_check(not RunContent.validate(change).is_empty(), "Unknown source")
+	change = reflection.duplicate(true)
+	change.endings.erase("END05")
+	_check(not REFLECTION.validate(change).is_empty(), "Missing ending")
+	change = reflection.duplicate(true)
+	change.notes.sources.sections.pop_back()
+	_check(not REFLECTION.validate(change).is_empty(), "Missing note section")
+	change = reflection.duplicate(true)
+	change.sources[0].urls = ["file:///"]
+	_check(not REFLECTION.validate(change).is_empty(), "Unsafe source URL")
+
+
+func _check_playtest_views() -> void:
+	_mutations()
+	var fallback := OS.get_cmdline_user_args().has("missing-art")
+	root.size = Vector2i(960, 540)
+	var settings := root.get_node("UserSettings")
+	settings.large_text = true
+	settings.reduce_motion = true
+	settings._apply_text_size()
+	change_scene_to_file("res://scenes/app/app_window.tscn")
+	await scene_changed
+	await process_frame
+	var app := current_scene.get_node("GameCanvas/GameViewport/AppRoot")
+	var menu: Control = app._screen
+	_check(menu.get_node("ExteriorFallback").visible == fallback, "Title background fallback")
+	_check(_has_text(menu, "Lord, have mercy upon us"), "Native door notice")
+	menu.credits_requested.emit()
+	await process_frame
+	await process_frame
+	var credits: Control = app._modals.back().view
+	var reading := credits.get_node("%Reading") as ScrollContainer
+	var sources: Array = credits._link_buttons
+	_check(sources.size() >= 16, "Individual source buttons")
+	for link: Button in sources:
+		_check(link.focus_mode == Control.FOCUS_ALL and link.size.y >= 44.0 \
+			and link.size.x <= reading.size.x and link.text.begins_with("https://"), "Accessible source link")
+	var copy_button := credits.get_node("%CopyLinks") as Button
+	_check(copy_button.get_node_or_null(copy_button.focus_next) == sources[0], "Tab reaches individual links")
+	credits.back_requested.emit()
+	menu.start_requested.emit()
+	await process_frame
+	var intro: Control = app._screen
+	var inventory := intro.get_node("LedgerShell/Book/Account/Scroll/Entries/People")
+	_check(inventory.get_child_count() == 6, "Six intro supply quantities")
+	_check(inventory.find_children("*", "TextureRect", true, false).size() == (5 if fallback else 6), "Intro stock icons and text fallback")
+	_check(intro.get_node("LedgerShell/Book/PaperFallback").visible == fallback, "Native book fallback")
+	intro.begin_requested.emit()
+	await process_frame
+	var house: Control = app._screen
+	var art: Node = house.get_node("Room/Art")
+	_check((art.get_node("Background").get_child_count() > 0) == fallback, "Native room fallback")
+	var table := house.get_node("Hotspots/Worktable") as Button
+	table.grab_focus()
+	_check(house.get_node("WorktableNote").visible, "Keyboard worktable copy")
+	var hearth := art.get_node("HearthFlame") as AnimatedSprite2D
+	_check(hearth.visible and not hearth.is_playing(), "Static hearth with Reduce Motion")
+	app._apply_motion_preference(false)
+	_check(hearth.is_playing(), "Hearth plays with motion enabled")
+	app._apply_motion_preference(true)
+	_check(app.watch_audio.music.playing and app.watch_audio.music.bus == &"Ambience", "Quiet house audio")
+
+	var run: RunState = app._run
+	_commit(run, "E01.A")
+	run._open_turn(4)
+	house.present(run.snapshot(), true)
+	house.inspection_requested.emit("CH02")
+	var detail: Control = app._modals.back().view
+	_check(_has_text(detail, "His visible signs passed on 30 September. The examiner counts 1–28 October as the rest of the watch."), "Turn 4 card timing")
+	_check(detail.find_children("*", "TextureRect", true, false).size() == (0 if fallback else 1), "Thomas portrait and text fallback")
+	app._pop_modal()
+	house.ledger_requested.emit(RunState.Phase.ENCOUNTER)
+	var ledger: LedgerShell = app._ledger
+	var turn := run.snapshot()
+	app._submit_ledger(RunState.CONTINUE, turn.token)
+	run._people["CH01"].first_help_date = "1665-09-23"
+	app._present_ledger(run.snapshot())
+	await process_frame
+	_check(_has_text(ledger, "Needed help during the watch"), "Recovered help marker on rations")
+	_check(_has_text(ledger.get_node("Book/Account/PinnedSummary"), "Food · 0 selected · 18 remaining"),
+		"Ration summary outside the scrolled account")
+
+	run._open_turn(8)
+	_commit(run, "E08.B")
+	_commit(run, RunState.CONTINUE)
+	_commit(run, RunState.COMMIT_RATIONS)
+	app._present_ledger(run.snapshot())
+	app._submit_ledger(RunState.SEE_MORNING, run.snapshot().token)
+	app._open_household_notes()
+	var household: Control = app._modals.back().view
+	_check(_has_text(household, "Food · 18 portions") and _has_text(household, "What you asked Pike to do · Ask for a parish follow-up"), "Starting stock and actual choice in the debrief")
+	app._open_source_notes()
+	var notes: Control = app._modals.back().view
+	_check(_has_text(notes, "7,165") and _has_text(notes, "101") \
+		and _has_text(notes, "Selected figures in modern wording · London Museum 42.39/143a"), "Credited Weekly Bill in the notes")
+	app.watch_audio.stop_watch()
+	await create_timer(0.35).timeout
+	if not _failed:
+		print("PASS playtest refinements", " with missing art" if fallback else "")
+	quit(1 if _failed else 0)
+
+
+func _has_text(node: Node, text: String) -> bool:
+	for label in node.find_children("*", "Label", true, false):
+		if label.text == text:
+			return true
+	return false
+
+
+func _commit(run: RunState, action: String) -> void:
+	_check(run.commit_action(action, run.snapshot().token).ok, "Fixture action %s" % action)

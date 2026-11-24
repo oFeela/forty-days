@@ -253,6 +253,16 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"NextBadge"
 
+[node name="WorktableNote" type="Label" parent="."]
+visible = false
+offset_left = 580.0
+offset_top = 414.0
+offset_right = 930.0
+offset_bottom = 450.0
+mouse_filter = 2
+theme_type_variation = &"StationLabel"
+autowrap_mode = 3
+
 [node name="Date" type="Label" parent="." unique_id=929470062]
 layout_mode = 0
 offset_left = 24.0

@@ -40,7 +40,12 @@
       "rations": "You served %d portions to Margaret, %d to Thomas and %d to Nell.",
       "stayed": "Thomas stayed inside. You divided the food you already had.",
       "orders": "The 1665 City orders charged watchmen with keeping houses shut and attending to necessities. They provided for common expense where a household could not pay, and for bringing back people who had left an infected house. [H01]",
-      "question": "Why did you choose to feed one person before another? When, if ever, did leaving seem worth the risk? [H01, H06, H07]"
+      "question": "Why did you choose to feed one person before another? When, if ever, did leaving seem worth the risk? [H01, H06, H07]",
+      "starting_stock": "Starting supplies",
+      "first_request": "What you asked Pike to do",
+      "parish_connection": "Your request drew on the parish’s duty to see to necessities. The orders describe who should pay when a household cannot. [H01]",
+      "baker_connection": "You used Pike to keep a working contact. The game’s baker is fictional. A household’s means and contacts shaped the choices it could make. [H01, H07]",
+      "missing_voices": "What did the parish owe a family that could not pay? Whose account would change this story if you could hear it? [H01, H06, H07]"
     },
     "sources": {
       "title": "Where the story comes from",
@@ -78,7 +83,7 @@
     {
       "id": "H02",
       "author": "London Museum",
-      "date": "",
+      "date": "n.d.",
       "title": "The Great Plague of 1665",
       "urls": [
         "https://www.londonmuseum.org.uk/collections/london-stories/the-great-plague-of-1665/"
@@ -117,7 +122,7 @@
     {
       "id": "H06",
       "author": "London Museum and The National Archives",
-      "date": "",
+      "date": "n.d.",
       "title": "The Great Plague of 1665 · Great Fire of London, 1666",
       "urls": [
         "https://www.londonmuseum.org.uk/collections/london-stories/the-great-plague-of-1665/",
@@ -137,7 +142,7 @@
     {
       "id": "H08",
       "author": "Folger Shakespeare Library",
-      "date": "",
+      "date": "2012 exhibition",
       "title": "Open City: London, 1500–1700 · Exhibition research materials",
       "urls": [
         "https://folgerpedia.folger.edu/Open_City%3A_London%2C_1500%E2%80%931700_exhibition_material"
@@ -145,8 +150,8 @@
     },
     {
       "id": "H09",
-      "author": "Royal College of Physicians Museum and Wellcome Collection",
-      "date": "",
+      "author": "Katie Birkwood (RCP Museum) and Amelia Soth (Wellcome Collection)",
+      "date": "15 May 2015 and 19 February 2019, respectively",
       "title": "For the cure of the plague · Deadly stinks and life-saving aromas in plague-stricken London",
       "urls": [
         "https://history.rcp.ac.uk/blog/cure-plague",
@@ -156,7 +161,7 @@
     {
       "id": "H10",
       "author": "Museum of London Archaeology",
-      "date": "",
+      "date": "n.d.",
       "title": "1665 Great Plague bacterium DNA identified for the first time",
       "urls": [
         "https://www.mola.org.uk/discoveries/news/1665-great-plague-bacterium-dna-identified-first-time"
@@ -192,7 +197,7 @@
     {
       "id": "H14",
       "author": "Paul Slack",
-      "date": "",
+      "date": "13 December 1990 (cited edition)",
       "title": "The Impact of Plague in Tudor and Stuart England · Metropolitan crises and The end of plague 1665–1722",
       "urls": [
         "https://academic.oup.com/book/51044/chapter-abstract/420470595",
@@ -202,7 +207,7 @@
     {
       "id": "H15",
       "author": "Museum of the Home and London Museum",
-      "date": "",
+      "date": "n.d.",
       "title": "A Hall in 1630 · Wenceslaus Hollar’s etchings of fashion & fire",
       "urls": [
         "https://museumofthehome.org.uk/whats-on/rooms-through-time/a-hall-in-1630/",
@@ -249,7 +254,7 @@
     },
     {
       "title": "Godot Engine",
-      "text": "Godot Engine contributors · MIT License. The default project icon (icon.svg) uses the Godot Engine logo by Andrea Calabró, © 2017, under Creative Commons Attribution 4.0 International.",
+      "text": "Godot Engine contributors · MIT License. The repository’s original template icon (icon.svg) uses the Godot Engine logo by Andrea Calabró, © 2017, under Creative Commons Attribution 4.0 International.",
       "urls": [
         "https://godotengine.org/license/",
         "https://github.com/godotengine/godot/blob/master/misc/logo/LICENSE.txt",

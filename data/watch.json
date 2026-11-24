@@ -159,6 +159,7 @@
       "actions": [
         {
           "id": "E01.A",
+          "tags": ["parish"],
           "label": "Ask for a parish follow-up",
           "requires_flags": [],
           "requires_stock": {},
@@ -175,6 +176,7 @@
         },
         {
           "id": "E01.B",
+          "tags": ["work"],
           "label": "Send word to the baker",
           "requires_flags": [],
           "requires_stock": {},
@@ -214,6 +216,7 @@
       "actions": [
         {
           "id": "E02.A",
+          "tags": ["comfort"],
           "label": "Use the vinegar to reassure Nell",
           "requires_flags": [],
           "requires_stock": {
@@ -234,6 +237,7 @@
         },
         {
           "id": "E02.B",
+          "tags": ["comfort"],
           "label": "Sit with Nell",
           "requires_flags": [],
           "requires_stock": {},
@@ -251,6 +255,7 @@
         },
         {
           "id": "E02.C",
+          "tags": ["conserve"],
           "label": "Keep the vinegar and rest",
           "requires_flags": [],
           "requires_stock": {},
@@ -287,6 +292,7 @@
       "actions": [
         {
           "id": "E03.A",
+          "tags": ["gift"],
           "label": "Send one food portion",
           "requires_flags": [],
           "requires_stock": { "IT01": 1 },
@@ -301,6 +307,7 @@
         },
         {
           "id": "E03.B",
+          "tags": ["gift"],
           "label": "Send one coin",
           "requires_flags": [],
           "requires_stock": { "IT02": 1 },
@@ -315,6 +322,7 @@
         },
         {
           "id": "E03.C",
+          "tags": ["conserve"],
           "label": "Keep the household’s supplies",
           "requires_flags": [],
           "requires_stock": {},
@@ -376,6 +384,7 @@
       "actions": [
         {
           "id": "E05.A",
+          "tags": ["comfort"],
           "label": "Burn the oil and sit together",
           "requires_flags": [],
           "requires_stock": { "IT03": 1 },
@@ -387,6 +396,7 @@
         },
         {
           "id": "E05.B",
+          "tags": ["message"],
           "label": "Pay to send your cousin a word",
           "requires_flags": [],
           "requires_stock": { "IT02": 1 },
@@ -398,6 +408,7 @@
         },
         {
           "id": "E05.C",
+          "tags": ["comfort"],
           "label": "Put your work aside and listen",
           "requires_flags": [],
           "requires_stock": {},
@@ -409,6 +420,7 @@
         },
         {
           "id": "E05.D",
+          "tags": ["conserve"],
           "label": "Save your supplies and energy",
           "requires_flags": [],
           "requires_stock": {},
@@ -441,6 +453,7 @@
       "actions": [
         {
           "id": "E06.A",
+          "tags": ["reusable"],
           "label": "Put the blanket over Thomas",
           "requires_flags": [],
           "requires_stock": { "IT05": 1 },
@@ -452,6 +465,7 @@
         },
         {
           "id": "E06.B",
+          "tags": ["reusable"],
           "label": "Leave the blanket with Nell",
           "requires_flags": [],
           "requires_stock": { "IT05": 1 },
@@ -463,6 +477,7 @@
         },
         {
           "id": "E06.C",
+          "tags": ["comfort"],
           "label": "Spend the oil and keep them company",
           "requires_flags": [],
           "requires_stock": { "IT03": 1 },
@@ -508,6 +523,7 @@
       "actions": [
         {
           "id": "E07.A",
+          "tags": ["evidence"],
           "label": "Use the lamp and finish the account",
           "requires_flags": [],
           "requires_stock": { "IT03": 1 },
@@ -519,6 +535,7 @@
         },
         {
           "id": "E07.B",
+          "tags": ["comfort"],
           "label": "Use the vinegar to comfort Nell",
           "requires_flags": [],
           "requires_stock": { "IT04": 1 },
@@ -530,6 +547,7 @@
         },
         {
           "id": "E07.C",
+          "tags": ["evidence"],
           "label": "Close the account for the night",
           "requires_flags": [],
           "requires_stock": {},
@@ -576,6 +594,7 @@
       "actions": [
         {
           "id": "E08.A",
+          "tags": ["work"],
           "label": "Ready the kit and accept the order",
           "requires_flags": [ "word_sent_to_baker" ],
           "requires_stock": { "IT06": 1 },
@@ -588,6 +607,7 @@
         },
         {
           "id": "E08.B",
+          "tags": ["conserve"],
           "label": "Leave the work until after the watch",
           "requires_flags": [],
           "requires_stock": {},
@@ -661,6 +681,7 @@
       }
     ],
     "return_food": {
+      "evidence_ids": ["H01", "H13"],
       "record_label": "Thomas returned with food.",
       "dialogue": [
         {
@@ -670,6 +691,7 @@
       ]
     },
     "return_caught": {
+      "evidence_ids": ["H01", "H13"],
       "record_label": "Thomas was caught and brought home.",
       "dialogue": [
         {
@@ -679,6 +701,7 @@
       ]
     },
     "new_fever": {
+      "evidence_ids": ["H01", "H04"],
       "record_label": "New fever reported. Clearance held.",
       "dialogue": [
         {
@@ -692,6 +715,7 @@
       ]
     },
     "death": {
+      "evidence_ids": ["H01", "H04"],
       "record_label": "Thomas died after a new illness was reported as suspected plague.",
       "dialogue": [
         {
@@ -701,6 +725,7 @@
       ]
     },
     "held_alive": {
+      "evidence_ids": ["H01", "H05"],
       "record_label": "The first release date is withdrawn.",
       "dialogue": [
         {
@@ -710,6 +735,7 @@
       ]
     },
     "held_deceased": {
+      "evidence_ids": ["H01", "H05"],
       "record_label": "The household remains under watch after Thomas’s death.",
       "dialogue": [
         {
