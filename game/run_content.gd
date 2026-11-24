@@ -95,7 +95,7 @@ static func validate(data: Variant) -> String:
 		var id: String = record.id
 		if record.get("station_id") != stations[id] or not _valid_dialogue(record.get("dialogue")):
 			return "%s has an invalid station or dialogue." % id
-		var issue := _validate_actions(id, record.get("actions"))
+		var issue := _validate_actions(id, record.get("actions"), record.get("read_only", false))
 		if not issue.is_empty():
 			return issue
 		seen[id] = true
@@ -125,8 +125,11 @@ static func validate(data: Variant) -> String:
 	return ""
 
 
-static func _validate_actions(encounter_id: String, actions: Variant) -> String:
-	if not actions is Array or (encounter_id == "E01" and actions.size() != 2):
+static func _validate_actions(encounter_id: String, actions: Variant, read_only: Variant) -> String:
+	if not read_only is bool:
+		return "%s has an invalid read_only setting." % encounter_id
+	if not actions is Array or (encounter_id == "E01" and actions.size() != 2) \
+			or (read_only and not actions.is_empty()) or (not read_only and actions.is_empty()):
 		return "%s has an invalid actions array." % encounter_id
 	for i in range(actions.size()):
 		var action: Variant = actions[i]
@@ -138,6 +141,7 @@ static func _validate_actions(encounter_id: String, actions: Variant) -> String:
 			return "%s references an unknown or duplicate flag." % id
 		if not _counts(action.get("requires_stock"), ITEM_IDS, 1, 21) \
 				or not _counts(action.get("stock_costs"), ITEM_IDS, 1, 21) \
+				or not _counts(action.get("requires_weariness_below", {}), HOUSEHOLD_IDS, 1, 8) \
 				or not _counts(action.get("weariness_deltas"), HOUSEHOLD_IDS, -8, 8):
 			return "%s has invalid stock or Weariness effects." % id
 	return ""

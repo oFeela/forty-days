@@ -68,6 +68,8 @@ func preview_action(action_id: String, token: String, recipient_ids: Array = [])
 		return _blocked("invalid_action", "Only ration actions take recipients.")
 	match _phase:
 		Phase.ENCOUNTER:
+			if _encounter.get("read_only", false) and action_id == CONTINUE:
+				return {"ok": true, "read_only": true}
 			for choice: Dictionary in _encounter.actions:
 				if choice.id == action_id:
 					return _preview_choice(choice)
@@ -93,7 +95,10 @@ func commit_action(action_id: String, token: String, recipient_ids: Array = []) 
 
 	match _phase:
 		Phase.ENCOUNTER:
-			_apply_choice(preview)
+			if preview.get("read_only", false):
+				_continue_read_only_encounter()
+			else:
+				_apply_choice(preview)
 		Phase.ENCOUNTER_RESULT:
 			_phase = Phase.RATIONS
 			_result = {}
@@ -159,6 +164,16 @@ func _history_event(source_id: String) -> Dictionary:
 	return {}
 
 
+func _continue_read_only_encounter() -> void:
+	var record := {
+		"kind": "read_only_encounter", "source_id": _encounter.id,
+		"date": _turn.start_date, "title": _turn.title,
+	}
+	_history.append(record)
+	_result = {}
+	_phase = Phase.RATIONS
+
+
 func _preview_choice(choice: Dictionary) -> Dictionary:
 	for flag: String in choice.requires_flags:
 		if not _flags.has(flag):
@@ -166,6 +181,13 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 	for item_id: String in choice.requires_stock:
 		if _stock[item_id] < choice.requires_stock[item_id]:
 			return _blocked("insufficient_stock", "The required supply is unavailable.")
+	for person_id: String in choice.get("requires_weariness_below", {}):
+		var threshold := int(choice.requires_weariness_below[person_id])
+		if _people[person_id].weariness >= threshold:
+			return _blocked(
+				"weariness_too_high",
+				"%s is too exhausted to prepare the work." % HOUSEHOLD[person_id]
+			)
 	var stock_deltas: Dictionary = {}
 	for item_id: String in choice.stock_costs:
 		var cost := int(choice.stock_costs[item_id])

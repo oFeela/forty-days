@@ -346,6 +346,7 @@
           "text": "Then the twenty-eighth is the last day in the book. I’ll keep counting."
         }
       ],
+      "read_only": true,
       "actions": [],
       "note": "Last observed sign · 30 September. Remaining watch · 1–28 October. Recorded four weeks of watch.",
       "evidence_ids": [ "H01", "H05" ]
