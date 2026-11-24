@@ -35,14 +35,14 @@ var _ledger_seen := false
 
 func _ready() -> void:
 	var empty := StyleBoxEmpty.new()
+	_table_note.text = TABLE_NOTE
 	var focus_order: Array[Control] = [_ledger_button, _history_button, _pause_button]
 	for button: Button in _hotspots.get_children():
 		var id: String = button.get_meta("target_id")
 		_spots[id] = button
 		_labels[id] = button.accessibility_name
 		if id == "ST05":
-			button.tooltip_text = "Customers’ names used to fill this book."
-			button.accessibility_description = button.tooltip_text
+			button.accessibility_description = TABLE_NOTE
 		for style: String in ["normal", "disabled", "hover", "pressed", "hover_pressed", "focus"]:
 			button.add_theme_stylebox_override(style, empty)
 		button.pressed.connect(_on_hotspot_pressed.bind(id))

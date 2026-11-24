@@ -96,7 +96,25 @@ func _run_checks() -> void:
 	var before := _app._run.snapshot() as Dictionary
 	var door := room.get_node("Hotspots/Door") as Button
 	var table := room.get_node("Hotspots/Worktable") as Button
-	var launcher := room.get_node("OpenLedger") as Button
+	var launcher := room.get_node("OpenLedger") as BaseButton
+	_check(launcher is TextureButton and launcher.tooltip_text == "Open today’s ledger", "Illustrated ledger launcher has an action tooltip")
+	var cupboard := room.get_node("Hotspots/Cupboard") as Button
+	await _click(cupboard)
+	if _app._modals.is_empty():
+		_check(false, "Cupboard opens an inspection")
+	else:
+		var inspection: Control = _app._modals.back().view
+		var food_rows := 0
+		var has_usage_hint := false
+		for label: Label in inspection.find_children("*", "Label", true, false):
+			if label.text.begins_with("Food · "):
+				food_rows += 1
+				var stock_row := label.get_parent().get_parent() as Control
+				has_usage_hint = stock_row.tooltip_text.begins_with("Feed one person per portion") \
+					and label.accessibility_description == stock_row.tooltip_text
+		_check(food_rows == 1, "Cupboard shows a single food row")
+		_check(has_usage_hint, "Compact cupboard keeps the refined supply description as a hint")
+		await _click(_button(inspection, "Close"))
 	for source in [door, table, launcher]:
 		await _click(source)
 		var ledger: LedgerShell = _app._ledger
@@ -108,6 +126,7 @@ func _run_checks() -> void:
 		_check(_app._modals.is_empty() and _app._run.snapshot() == before, "No input leaks to the door")
 		await _click(_button(ledger, "Look around"))
 		_check(source.has_focus(), "Look around restores the room caller")
+	_check(launcher.tooltip_text == "Return to ledger", "Ledger launcher shows the return action")
 
 	await _click(launcher)
 	var ledger: LedgerShell = _app._ledger

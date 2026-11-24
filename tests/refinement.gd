@@ -73,6 +73,8 @@ func _check_playtest_views() -> void:
 	menu.start_requested.emit()
 	await process_frame
 	var intro: Control = app._screen
+	var intro_book := intro.get_node("LedgerShell/Book") as Control
+	_check(intro_book.get_rect().get_center().is_equal_approx(intro.size / 2.0), "Intro ledger is centered")
 	var inventory := intro.get_node("LedgerShell/Book/Account/Scroll/Entries/People")
 	_check(inventory.get_child_count() == 6, "Six intro supply quantities")
 	_check(inventory.find_children("*", "TextureRect", true, false).size() == (5 if fallback else 6), "Intro stock icons and text fallback")
@@ -80,11 +82,13 @@ func _check_playtest_views() -> void:
 	intro.begin_requested.emit()
 	await process_frame
 	var house: Control = app._screen
+	_check((house.get_node("OpenLedger") as BaseButton).has_focus(), "Illustrated ledger launcher receives keyboard focus")
 	var art: Node = house.get_node("Room/Art")
 	_check((art.get_node("Background").get_child_count() > 0) == fallback, "Native room fallback")
 	var table := house.get_node("Hotspots/Worktable") as Button
 	table.grab_focus()
-	_check(house.get_node("WorktableNote").visible, "Keyboard worktable copy")
+	var table_note := house.get_node("WorktableNote") as Label
+	_check(table_note.visible and table_note.text == "Customers’ names used to fill this book.", "Keyboard worktable copy")
 	var hearth := art.get_node("HearthFlame") as AnimatedSprite2D
 	_check(hearth.visible and not hearth.is_playing(), "Static hearth with Reduce Motion")
 	app._apply_motion_preference(false)
@@ -103,6 +107,8 @@ func _check_playtest_views() -> void:
 	app._pop_modal()
 	house.ledger_requested.emit(RunState.Phase.ENCOUNTER)
 	var ledger: LedgerShell = app._ledger
+	var room_book := ledger.get_node("Book") as Control
+	_check(room_book.get_rect().get_center().is_equal_approx(house.size / 2.0), "In-game ledger is centered")
 	var turn := run.snapshot()
 	app._submit_ledger(RunState.CONTINUE, turn.token)
 	run._people["CH01"].first_help_date = "1665-09-23"

@@ -10,7 +10,7 @@ const ITEMS := {
 }
 
 
-static func row(id: String, count: int, paper: bool, describe := false) -> Control:
+static func row(id: String, count: int, paper: bool, show_usage_hint := false) -> Control:
 	var item: Array = ITEMS[id]
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 10)
@@ -29,13 +29,16 @@ static func row(id: String, count: int, paper: bool, describe := false) -> Contr
 		row.add_child(icon)
 	var prose := VBoxContainer.new()
 	prose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prose.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(prose)
 	var amount := str(count)
 	if not item[1].is_empty():
 		amount += " " + item[1] + ("" if count == 1 else "s")
-	prose.add_child(_label("%s · %s" % [RunState.ITEM_NAMES[id], amount], &"PaperLabel" if paper else &"Label"))
-	if describe:
-		prose.add_child(_label(item[2], &"PaperCaption" if paper else &"Caption"))
+	var quantity := _label("%s · %s" % [RunState.ITEM_NAMES[id], amount], &"PaperLabel" if paper else &"Label")
+	if show_usage_hint:
+		row.tooltip_text = item[2]
+		quantity.accessibility_description = item[2]
+	prose.add_child(quantity)
 	return row
 
 

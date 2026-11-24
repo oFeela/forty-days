@@ -77,11 +77,23 @@ func _show_screen(scene: PackedScene) -> void:
 
 
 func _begin_watch() -> void:
+	if _reflection.is_empty():
+		_show_content_error()
+		return
 	var new_run := RunState.start_new()
 	if new_run == null:
+		_show_content_error()
 		return
 	_run = new_run
 	await _show_screen_with_fade(HOUSE)
+
+
+func _show_content_error() -> void:
+	var panel := MODAL_PANEL.new()
+	panel.build("Content unavailable", MODAL_PANEL.label(
+		"Check the watch and reflection data. The Godot output lists the invalid record."
+	), {"Back": _pop_modal})
+	_push_modal(panel, &"content_error", panel.initial_focus)
 
 
 func _start_game() -> void:
