@@ -86,6 +86,11 @@ func _select_everyone() -> void:
 func _clear_picks() -> void:
 	_picked.clear()
 	_refresh()
+	if _clear_selection.has_focus():
+		if not _serve_everyone.disabled:
+			_serve_everyone.grab_focus()
+		else:
+			_checks[_eligible[0]].grab_focus()
 
 
 func _refresh() -> void:
