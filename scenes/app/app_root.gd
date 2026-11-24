@@ -79,7 +79,9 @@ func _present_ledger(snapshot: Dictionary) -> void:
 		RunState.Phase.ENCOUNTER:
 			var entry := WATCH_ENTRY.build(snapshot, _run, _submit_ledger)
 			var footer: Button
-			if entry.first_choice != null:
+			if entry.read_only:
+				footer = WATCH_ENTRY.action("Continue", advance)
+			elif entry.first_choice != null:
 				footer = WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(entry.first_choice))
 			_ledger.set_page(entry.body, footer)
 		RunState.Phase.ENCOUNTER_RESULT:
@@ -90,6 +92,10 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			_ledger.set_page(rations, page.confirmation, page.account_context)
 		RunState.Phase.TURN_CLOSE:
 			var page: Control = WATCH_ENTRY.turn_close(snapshot)
+			if snapshot.turn.id == "T08":
+				page.add_child(WATCH_ENTRY.label("All eight turns are closed.", &"PaperCaption"))
+				_ledger.set_page(page)
+				return
 			var next := WATCH_ENTRY.action("Next turn", advance)
 			var preview := _run.preview_action(RunState.CONTINUE, snapshot.token)
 			next.disabled = not preview.ok

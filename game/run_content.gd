@@ -95,6 +95,8 @@ static func validate(data: Variant) -> String:
 		var id: String = record.id
 		if record.get("station_id") != stations[id] or not _valid_dialogue(record.get("dialogue")):
 			return "%s has an invalid station or dialogue." % id
+		if not _valid_conditional_dialogue(record.get("conditional_dialogue", [])):
+			return "%s has invalid conditional dialogue." % id
 		var issue := _validate_actions(id, record.get("actions"), record.get("read_only", false))
 		if not issue.is_empty():
 			return issue
@@ -153,6 +155,21 @@ static func _valid_dialogue(lines: Variant) -> bool:
 	for line: Variant in lines:
 		if not _valid_line(line):
 			return false
+	return true
+
+
+static func _valid_conditional_dialogue(lines: Variant) -> bool:
+	if not lines is Array:
+		return false
+	var seen: Dictionary = {}
+	for entry: Variant in lines:
+		if not entry is Dictionary or entry.get("flag") not in FLAG_IDS \
+				or not entry.get("when_set") is bool or not _valid_line(entry.get("line")):
+			return false
+		var key := "%s:%s" % [entry.flag, entry.when_set]
+		if seen.has(key):
+			return false
+		seen[key] = true
 	return true
 
 

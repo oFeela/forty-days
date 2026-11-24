@@ -549,6 +549,24 @@
           "text": "The examiner expects the last counted day to be the twenty-eighth. I’ll bring the key the morning after."
         }
       ],
+      "conditional_dialogue": [
+        {
+          "flag": "word_sent_to_baker",
+          "when_set": true,
+          "line": {
+            "speaker_id": "CH04",
+            "text": "The baker has two aprons. He’ll bring them after release if you can start when the door opens."
+          }
+        },
+        {
+          "flag": "word_sent_to_baker",
+          "when_set": false,
+          "line": {
+            "speaker_id": "CH04",
+            "text": "The baker still has his shop. I haven’t asked him for a place on his list."
+          }
+        }
+      ],
       "actions": [
         {
           "id": "E08.A",

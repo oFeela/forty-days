@@ -216,7 +216,7 @@ func _apply_choice(preview: Dictionary) -> void:
 		"kind": "encounter", "source_id": _encounter.id, "date": _turn.start_date,
 		"title": _turn.title, "action_id": preview.action_id, "response": preview.label,
 		"stock_deltas": preview.stock_deltas, "weariness_deltas": preview.weariness_deltas,
-		"reaction": preview.reaction,
+		"flags_set": preview.set_flags.duplicate(), "reaction": preview.reaction,
 	}
 	_history.append(_result)
 	_phase = Phase.ENCOUNTER_RESULT
