@@ -35,6 +35,9 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dict
 			page.add_child(dialogue)
 	for term: Dictionary in encounter.get("glossary", []):
 		page.add_child(label("%s · %s" % [term.term, term.definition]))
+	var evidence := _evidence_panel(encounter)
+	if evidence != null:
+		page.add_child(evidence)
 	var first_choice: Button
 	for choice: Dictionary in encounter.actions:
 		var preview := run.preview_action(choice.id, snapshot.token)
@@ -67,6 +70,9 @@ static func reaction(snapshot: Dictionary) -> Control:
 		page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], snapshot.result.stock_deltas[item_id]]))
 	for id: String in snapshot.result.weariness_deltas:
 		page.add_child(label("%s  %+d Weariness" % [RunState.HOUSEHOLD[id], snapshot.result.weariness_deltas[id]]))
+	var evidence := _evidence_panel(snapshot.encounter)
+	if evidence != null:
+		page.add_child(evidence)
 	return page
 
 
@@ -106,6 +112,31 @@ static func label(text: String, variation := &"PaperLabel") -> Label:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = text
 	return label
+
+
+static func _evidence_panel(encounter: Dictionary) -> Control:
+	var evidence: Dictionary = encounter.get("evidence_panel", {})
+	if evidence.is_empty():
+		return null
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"DocumentPanel"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override(&"separation", 6)
+	content.add_child(label(evidence.title, &"LedgerHeading"))
+	for figure: Dictionary in evidence.get("figures", []):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 12)
+		var figure_label := label(figure.label)
+		figure_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(figure_label)
+		var value := label(figure.value)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(value)
+		content.add_child(row)
+	content.add_child(label(evidence.attribution, &"PaperCaption"))
+	panel.add_child(content)
+	return panel
 
 
 static func _speech(line: Dictionary) -> String:
