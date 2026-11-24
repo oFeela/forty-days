@@ -103,6 +103,10 @@ bus = &"Effects"
 volume_db = -13.0
 bus = &"Ambience"
 
+[node name="Music" type="AudioStreamPlayer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
+volume_db = -25.0
+bus = &"Ambience"
+
 [node name="CueTimer" type="Timer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
 one_shot = true
 

@@ -93,7 +93,7 @@ func _public_people() -> Array[Dictionary]:
 			person.erase("last_ration")
 			person["condition"] = ""
 		else:
-			person["condition"] = _condition(person.weariness)
+			person["condition"] = condition_label(person.weariness)
 		people.append(person)
 	return people
 
@@ -174,6 +174,8 @@ func _finish_watch() -> void:
 		"cleared": ending_id not in ["END04", "END05"], "stock": _stock.duplicate(),
 		"people": people, "exhausted": exhausted.map(func(person: Dictionary): return person.name),
 		"saved_reserve": saved_reserve, "work_booked": work_booked,
+		"first_request": _history_event("E01"),
+		"weekly_bill": _content.encounter("E07").evidence_panel,
 		"follow_ups": _history.filter(func(record: Dictionary) -> bool: return record.kind == "follow_up").duplicate(true),
 		"trip_journal": _history.filter(
 			func(record: Dictionary) -> bool: return record.kind in ["trip_decision", "trip_observation"]
@@ -212,6 +214,7 @@ func _open_turn(number: int) -> void:
 			"id": _encounter.id, "station_id": _encounter.station_id, "portrait_id": "POR04",
 			"dialogue": entry.dialogue.duplicate(true), "actions": [], "read_only": true,
 			"record_label": entry.record_label, "note": entry.record_label,
+			"evidence_ids": entry.get("evidence_ids", []),
 		}
 
 
@@ -245,6 +248,7 @@ func _apply_trip_choice(action_id: String) -> void:
 		"kind": "trip_decision", "source_id": "X05", "title": _trip_data.decision.title,
 		"date": _turn.start_date, "action_id": choice.id, "response": choice.label,
 		"reaction": choice.reaction.duplicate(true), "stock_deltas": {}, "weariness_deltas": deltas,
+		"evidence_ids": _trip_data.decision.get("evidence_ids", []).duplicate(),
 	}
 	_history.append(_result)
 	_phase = Phase.TRIP_RESULT
@@ -296,6 +300,7 @@ func _resolve_trip_entry() -> void:
 		"kind": "trip_observation", "source_id": id, "title": title, "date": _turn.start_date,
 		"record_label": record.record_label, "dialogue": record.dialogue.duplicate(true),
 		"stock_deltas": stock_deltas, "weariness_deltas": weariness_deltas,
+		"evidence_ids": record.get("evidence_ids", []).duplicate(),
 	}
 	if id == "X06":
 		event["cue"] = {"audio_id": "SFX02", "caption": "[A knock at the door.]"}
@@ -353,6 +358,7 @@ func _continue_read_only_encounter() -> void:
 		"kind": "read_only_encounter", "source_id": _encounter.id,
 		"date": _turn.start_date, "title": _turn.title,
 		"dialogue": _encounter.dialogue.duplicate(true),
+		"evidence_ids": _encounter.get("evidence_ids", []).duplicate(),
 	}
 	if _encounter.has("record_label"):
 		record["record_label"] = _encounter.record_label
@@ -406,6 +412,7 @@ func _apply_choice(preview: Dictionary) -> void:
 		"title": _turn.title, "action_id": preview.action_id, "response": preview.label,
 		"stock_deltas": preview.stock_deltas, "weariness_deltas": preview.weariness_deltas,
 		"flags_set": preview.set_flags.duplicate(), "reaction": preview.reaction,
+		"evidence_ids": _encounter.get("evidence_ids", []).duplicate(),
 	}
 	if _encounter.has("evidence_panel"):
 		_result["evidence_panel"] = _encounter.evidence_panel.duplicate(true)
@@ -474,7 +481,7 @@ static func _blocked(code: String, reason: String) -> Dictionary:
 	return {"ok": false, "code": code, "reason": reason}
 
 
-static func _condition(weariness: int) -> String:
+static func condition_label(weariness: int) -> String:
 	if weariness <= 2:
 		return "Managing"
 	if weariness <= 5:

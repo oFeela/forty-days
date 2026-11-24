@@ -5,12 +5,17 @@ signal settings_requested
 signal credits_requested
 signal quit_requested
 
+const BACKGROUND_PATH := "res://assets/backgrounds/bg02_marked_door.png"
+
 @onready var start_button: Button = %StartButton
 @onready var settings_button: Button = %SettingsButton
 @onready var menu_layout: MarginContainer = $Layout
 
 
 func _ready() -> void:
+	if ResourceLoader.exists(BACKGROUND_PATH):
+		$Background.texture = load(BACKGROUND_PATH) as Texture2D
+		$ExteriorFallback.hide()
 	start_button.grab_focus()
 
 

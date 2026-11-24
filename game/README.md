@@ -17,10 +17,10 @@ After Turn 8 rations, `RunState.SEE_MORNING` freezes the ending ID, clearance, h
 
 | Record | Fields |
 |---|---|
-| Top level | `schema_version`, ordered `turns`, `encounters`, and optional `follow_ups`. E01 is required. Supply `trip` when E05 is present. |
+| Top level | `schema_version`, ordered `turns`, E01–E08 `encounters`, F05/F06 `follow_ups`, and the `trip` definition. |
 | Turn | `id` T01–T08, `start_day`, `end_day`, ISO `start_date` and `end_date`, `date_label`, `title`, `opening_line`, `station_id`, `tint` resource path, `encounter_id`, and ordered `entry_ids` for scheduled effects. Optional `room_cue` supplies a turn-entry sound and caption. |
 | Encounter | `id` E01–E08, `station_id`, `dialogue`, and ordered `actions`. Optional fields include `read_only`, `portrait_id`, `cue`, `glossary`, `conditional_dialogue`, `evidence_panel`, `note`, and `evidence_ids`. A cue can define a room `caption` and `audio_id`. E07 supplies an additional `audio_caption` for the evidence page. Dialogue and reactions name a `speaker_id` and supply `text`. |
-| Choice | `id` such as E01.A, `label`, `requires_flags`, `requires_stock`, optional `requires_weariness_below`, `stock_costs`, `weariness_deltas`, `set_flags`, `preview`, and `reaction`. Stock maps use item IDs and positive integer amounts. Weariness maps use household IDs and signed integer amounts. `requires_stock` checks for an item; `stock_costs` consumes it. |
+| Choice | `id` such as E01.A, `label`, `tags`, `requires_flags`, `requires_stock`, optional `requires_weariness_below`, `stock_costs`, `weariness_deltas`, `set_flags`, `preview`, and `reaction`. Stock maps use item IDs and positive integers. Weariness maps use household IDs and signed integers. `requires_stock` checks for an item and `stock_costs` consumes it. Tags classify authored choices using `RunContent.ACTION_TAGS`. |
 | Follow-up | `id`, scheduled `turn_number`, `requires_flags`, a `line`, signed `weariness_deltas`, and a `record_label`. Follow-ups are resolved once as the turn opens, before the encounter. |
 | Trip | `decision` holds X05 dialogue and its two choices. `outcomes` lists the four ordered upper roll bounds and display labels. The return, fever, death, and held-clearance variants supply dialogue and a record label. |
 

@@ -1,11 +1,11 @@
 extends RefCounted
 
 const PORTRAITS := {
-	"POR01": preload("res://assets/portraits/por01_margaret.png"),
-	"POR02": preload("res://assets/portraits/por02_thomas.png"),
-	"POR03": preload("res://assets/portraits/por03_nell.png"),
-	"POR04": preload("res://assets/portraits/por04_pike.png"),
-	"POR05": preload("res://assets/portraits/por05_joan.png"),
+	"CH01": "res://assets/portraits/por01_margaret.png",
+	"CH02": "res://assets/portraits/por02_thomas.png",
+	"CH03": "res://assets/portraits/por03_nell.png",
+	"CH04": "res://assets/portraits/por04_pike.png",
+	"CH05": "res://assets/portraits/por05_joan.png",
 }
 const SPEAKERS := {"CH01": "Margaret", "CH02": "Thomas", "CH03": "Nell", "CH04": "Pike", "CH05": "Joan"}
 
@@ -19,6 +19,7 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 	page.add_child(label(snapshot.turn.opening_line))
 	if show_room_cue:
 		page.add_child(label(snapshot.turn.room_cue.caption, &"PaperCaption"))
+	var shown_portraits: Dictionary = {}
 	for entry_event: Dictionary in snapshot.get("entry_events", []):
 		if entry_event.kind == "trip_observation":
 			page.add_child(label(entry_event.title, &"LedgerHeading"))
@@ -26,13 +27,14 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 			if entry_cue.has("caption"):
 				page.add_child(label(entry_cue.caption, &"PaperCaption"))
 			for line: Dictionary in entry_event.dialogue:
-				page.add_child(label(speech(line)))
+				_add_line(page, line, shown_portraits)
 			page.add_child(label(entry_event.record_label, &"PaperCaption"))
 			for item_id: String in entry_event.stock_deltas:
 				page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], entry_event.stock_deltas[item_id]], &"PaperCaption"))
 		else:
 			page.add_child(label(entry_event.record_label, &"LedgerHeading"))
-			page.add_child(label(speech(entry_event.line)))
+			_add_line(page, entry_event.line, shown_portraits)
+		add_sources(page, entry_event)
 		for person_id: String in entry_event.weariness_deltas:
 			page.add_child(label("%s  %+d Weariness" % [
 				RunState.HOUSEHOLD[person_id], entry_event.weariness_deltas[person_id],
@@ -40,27 +42,8 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 	var cue: Dictionary = encounter.get("cue", {})
 	if not cue.get("caption", "").is_empty():
 		page.add_child(label(cue.caption, &"PaperCaption"))
-	for i in range(encounter.dialogue.size()):
-		var line: Dictionary = encounter.dialogue[i]
-		var dialogue := label(speech(line))
-		var portrait_id: String = encounter.get("portrait_id", "")
-		if i == 0 and PORTRAITS.has(portrait_id):
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override(&"separation", 16)
-			var portrait := TextureRect.new()
-			portrait.custom_minimum_size = Vector2(128, 128)
-			portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			portrait.texture = PORTRAITS[portrait_id]
-			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(portrait)
-			dialogue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			dialogue.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			row.add_child(dialogue)
-			page.add_child(row)
-		else:
-			page.add_child(dialogue)
+	for line: Dictionary in encounter.dialogue:
+		_add_line(page, line, shown_portraits)
 	for conditional: Dictionary in encounter.get("conditional_dialogue", []):
 		var flag_is_set: bool = snapshot.flags.get(conditional.flag, false)
 		if flag_is_set == conditional.when_set:
@@ -99,6 +82,7 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 			page.add_child(label(hint, &"PaperCaption"))
 	if encounter.has("note"):
 		page.add_child(label(encounter.note, &"PaperCaption"))
+	add_sources(page, encounter)
 	return {"body": page, "first_choice": first_choice, "read_only": encounter.get("read_only", false)}
 
 
@@ -107,8 +91,9 @@ static func trip_page(snapshot: Dictionary, run: RunState, submit: Callable) -> 
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", 12)
 	page.add_child(label(trip.title, &"LedgerHeading"))
+	var shown_portraits: Dictionary = {}
 	for line: Dictionary in trip.dialogue:
-		page.add_child(label(speech(line)))
+		_add_line(page, line, shown_portraits)
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"DocumentPanel"
 	var odds := VBoxContainer.new()
@@ -118,6 +103,7 @@ static func trip_page(snapshot: Dictionary, run: RunState, submit: Callable) -> 
 		odds.add_child(label("%d%% · %s" % [outcome.percent, outcome.label]))
 	panel.add_child(odds)
 	page.add_child(label(trip.note, &"PaperCaption"))
+	add_sources(page, trip)
 	var stay: Dictionary = trip.choices[0]
 	var keep_inside := action(stay.label, submit.bind(stay.id, snapshot.token))
 	page.add_child(keep_inside)
@@ -138,7 +124,7 @@ static func reaction(snapshot: Dictionary) -> Control:
 	page.add_theme_constant_override(&"separation", 12)
 	page.add_child(label(snapshot.result.title, &"LedgerHeading"))
 	page.add_child(label(snapshot.result.response))
-	page.add_child(label(speech(snapshot.result.reaction)))
+	_add_line(page, snapshot.result.reaction, {})
 	for item_id: String in snapshot.result.stock_deltas:
 		page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], snapshot.result.stock_deltas[item_id]]))
 	for id: String in snapshot.result.weariness_deltas:
@@ -146,6 +132,7 @@ static func reaction(snapshot: Dictionary) -> Control:
 	var evidence := evidence_panel(snapshot.encounter)
 	if evidence != null:
 		page.add_child(evidence)
+	add_sources(page, snapshot.result)
 	return page
 
 
@@ -155,7 +142,7 @@ static func turn_close(snapshot: Dictionary) -> Control:
 	var result: Dictionary = snapshot.result
 	var month := "September" if result.date.substr(5, 2) == "09" else "October"
 	page.add_child(label("Turn complete", &"LedgerHeading"))
-	page.add_child(label("Closed through %d %s 1665" % [int(result.date.right(2)), month]))
+	page.add_child(label("Closed through %d %s 1665" % [int(result.date.right(2)), month], &"PaperDate"))
 	page.add_child(label("Food spent %d  ·  Food left %d" % [result.food_spent, result.food_left]))
 	for row: Dictionary in result.rows:
 		page.add_child(label("%s  ·  %s" % [row.name, row.status]))
@@ -217,3 +204,39 @@ static func evidence_panel(encounter: Dictionary) -> Control:
 
 static func speech(line: Dictionary) -> String:
 	return "%s: %s" % [SPEAKERS[line.speaker_id], line.text]
+
+static func portrait(speaker_id: String, display_size: int) -> TextureRect:
+	var path: String = PORTRAITS.get(speaker_id, "")
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var image := TextureRect.new()
+	image.texture = load(path) as Texture2D
+	image.custom_minimum_size = Vector2(display_size, display_size)
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return image
+
+
+static func _add_line(page: Control, line: Dictionary, shown: Dictionary) -> void:
+	var dialogue := label(speech(line))
+	var speaker_id: String = line.speaker_id
+	var image := portrait(speaker_id, 128) if not shown.has(speaker_id) else null
+	if image == null:
+		page.add_child(dialogue)
+		return
+	shown[speaker_id] = true
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 16)
+	dialogue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialogue.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(image)
+	row.add_child(dialogue)
+	page.add_child(row)
+
+
+static func add_sources(page: Control, record: Dictionary) -> void:
+	var ids: Array = record.get("evidence_ids", [])
+	if not ids.is_empty():
+		page.add_child(label("Historical basis · %s" % ", ".join(ids), &"PaperCaption"))
