@@ -3,11 +3,14 @@ extends RefCounted
 
 ## A run is created on Begin. Views read snapshots and submit actions with the
 ## token shown by their current snapshot. Opening a view has no gameplay effect.
-enum Phase { ENCOUNTER, ENCOUNTER_RESULT, RATIONS, TURN_CLOSE, TRIP_CHOICE, TRIP_RESULT }
+enum Phase { ENCOUNTER, ENCOUNTER_RESULT, RATIONS, TURN_CLOSE, TRIP_CHOICE, TRIP_RESULT, ENDING }
 
 const CONTINUE := "continue"
 const COMMIT_RATIONS := "commit_rations"
+const SEE_MORNING := "see_morning"
+const MORNING_LABEL := "29 October 1665 · Morning after Day 40"
 const FOOD := "IT01"
+const COIN := "IT02"
 const START_STOCK := {"IT01": 18, "IT02": 2, "IT03": 1, "IT04": 1, "IT05": 1, "IT06": 1}
 const ITEM_NAMES := {
 	"IT01": "Food", "IT02": "Coin", "IT03": "Lamp oil", "IT04": "Vinegar",
@@ -63,16 +66,6 @@ static func start_new(content_path: String = RunContent.DEFAULT_PATH, forced_tri
 
 
 func snapshot() -> Dictionary:
-	var people: Array[Dictionary] = []
-	for id: String in RunContent.HOUSEHOLD_IDS:
-		var person: Dictionary = _people[id].duplicate()
-		if person.presence == "Deceased":
-			person.erase("weariness")
-			person.erase("last_ration")
-			person["condition"] = ""
-		else:
-			person["condition"] = _condition(person.weariness)
-		people.append(person)
 	var trip: Dictionary = {}
 	if _phase == Phase.TRIP_CHOICE:
 		trip = _trip_data.decision.duplicate(true)
@@ -84,11 +77,25 @@ func snapshot() -> Dictionary:
 			previous_max = maximum
 	return {
 		"turn": _turn.duplicate(true), "phase": _phase, "token": _token(),
-		"stock": _stock.duplicate(), "people": people, "flags": _flags.duplicate(),
+		"stock": _stock.duplicate(), "people": _public_people(), "flags": _flags.duplicate(),
 		"encounter": _encounter.duplicate(true), "result": _result.duplicate(true),
 		"history": _history.duplicate(true), "entry_events": _entry_events.duplicate(true),
 		"trip": trip, "clearance_held": _clearance_held,
 	}
+
+
+func _public_people() -> Array[Dictionary]:
+	var people: Array[Dictionary] = []
+	for id: String in RunContent.HOUSEHOLD_IDS:
+		var person: Dictionary = _people[id].duplicate()
+		if person.presence == "Deceased":
+			person.erase("weariness")
+			person.erase("last_ration")
+			person["condition"] = ""
+		else:
+			person["condition"] = _condition(person.weariness)
+		people.append(person)
+	return people
 
 
 func preview_action(action_id: String, token: String, recipient_ids: Array = []) -> Dictionary:
@@ -112,6 +119,10 @@ func preview_action(action_id: String, token: String, recipient_ids: Array = [])
 			if action_id == COMMIT_RATIONS:
 				return _preview_rations(recipient_ids)
 		Phase.TURN_CLOSE:
+			if _turn_number == 8:
+				if action_id == SEE_MORNING:
+					return {"ok": true}
+				return _blocked("invalid_action", "Open the morning after the final close.")
 			if action_id == CONTINUE:
 				var next_turn := _content.turn(_turn_number + 1)
 				if next_turn.is_empty() or _content.encounter(next_turn.encounter_id).is_empty():
@@ -142,9 +153,45 @@ func commit_action(action_id: String, token: String, recipient_ids: Array = []) 
 		Phase.RATIONS:
 			_apply_rations(preview)
 		Phase.TURN_CLOSE:
-			_open_turn(_turn_number + 1)
+			if action_id == SEE_MORNING:
+				_finish_watch()
+			else:
+				_open_turn(_turn_number + 1)
 	_revision += 1
 	return {"ok": true, "phase": _phase, "token": _token(), "result": _result.duplicate(true)}
+
+
+func _finish_watch() -> void:
+	var people := _public_people()
+	var exhausted: Array[Dictionary] = people.filter(
+		func(person: Dictionary) -> bool: return person.get("weariness", -1) == MAX_WEARINESS
+	)
+	var saved_reserve: bool = _stock[COIN] == START_STOCK[COIN]
+	var work_booked := _flags.has("work_booked")
+	var ending_id := _ending_id(people, not exhausted.is_empty(), saved_reserve or work_booked)
+	_result = {
+		"kind": "ending", "id": ending_id, "date": "1665-10-29", "date_label": MORNING_LABEL,
+		"cleared": ending_id not in ["END04", "END05"], "stock": _stock.duplicate(),
+		"people": people, "exhausted": exhausted.map(func(person: Dictionary): return person.name),
+		"saved_reserve": saved_reserve, "work_booked": work_booked,
+		"follow_ups": _history.filter(func(record: Dictionary) -> bool: return record.kind == "follow_up").duplicate(true),
+		"trip_journal": _history.filter(
+			func(record: Dictionary) -> bool: return record.kind in ["trip_decision", "trip_observation"]
+		).duplicate(true),
+	}
+	_phase = Phase.ENDING
+
+
+func _ending_id(people: Array[Dictionary], someone_exhausted: bool, can_return_to_work: bool) -> String:
+	if _people[THOMAS].presence == "Deceased":
+		return "END05"
+	if _clearance_held:
+		return "END04"
+	if someone_exhausted:
+		return "END03"
+	if can_return_to_work and people.all(func(person: Dictionary) -> bool: return person.weariness <= 3):
+		return "END01"
+	return "END02"
 
 
 func _open_turn(number: int) -> void:
@@ -305,6 +352,7 @@ func _continue_read_only_encounter() -> void:
 	var record := {
 		"kind": "read_only_encounter", "source_id": _encounter.id,
 		"date": _turn.start_date, "title": _turn.title,
+		"dialogue": _encounter.dialogue.duplicate(true),
 	}
 	if _encounter.has("record_label"):
 		record["record_label"] = _encounter.record_label

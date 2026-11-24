@@ -23,13 +23,13 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dict
 			if entry_cue.has("caption"):
 				page.add_child(label(entry_cue.caption, &"PaperCaption"))
 			for line: Dictionary in entry_event.dialogue:
-				page.add_child(label(_speech(line)))
+				page.add_child(label(speech(line)))
 			page.add_child(label(entry_event.record_label, &"PaperCaption"))
 			for item_id: String in entry_event.stock_deltas:
 				page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], entry_event.stock_deltas[item_id]], &"PaperCaption"))
 		else:
 			page.add_child(label(entry_event.record_label, &"LedgerHeading"))
-			page.add_child(label(_speech(entry_event.line)))
+			page.add_child(label(speech(entry_event.line)))
 		for person_id: String in entry_event.weariness_deltas:
 			page.add_child(label("%s  %+d Weariness" % [
 				RunState.HOUSEHOLD[person_id], entry_event.weariness_deltas[person_id],
@@ -39,7 +39,7 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dict
 		page.add_child(label(cue.caption, &"PaperCaption"))
 	for i in range(encounter.dialogue.size()):
 		var line: Dictionary = encounter.dialogue[i]
-		var dialogue := label(_speech(line))
+		var dialogue := label(speech(line))
 		var portrait_id: String = encounter.get("portrait_id", "")
 		if i == 0 and PORTRAITS.has(portrait_id):
 			var row := HBoxContainer.new()
@@ -61,10 +61,10 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dict
 	for conditional: Dictionary in encounter.get("conditional_dialogue", []):
 		var flag_is_set: bool = snapshot.flags.get(conditional.flag, false)
 		if flag_is_set == conditional.when_set:
-			page.add_child(label(_speech(conditional.line)))
+			page.add_child(label(speech(conditional.line)))
 	for term: Dictionary in encounter.get("glossary", []):
 		page.add_child(label("%s · %s" % [term.term, term.definition]))
-	var evidence := _evidence_panel(encounter)
+	var evidence := evidence_panel(encounter)
 	if evidence != null:
 		page.add_child(evidence)
 	var first_choice: Button
@@ -101,7 +101,7 @@ static func trip_page(snapshot: Dictionary, run: RunState, submit: Callable) -> 
 	page.add_theme_constant_override(&"separation", 12)
 	page.add_child(label(trip.title, &"LedgerHeading"))
 	for line: Dictionary in trip.dialogue:
-		page.add_child(label(_speech(line)))
+		page.add_child(label(speech(line)))
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"DocumentPanel"
 	var odds := VBoxContainer.new()
@@ -130,12 +130,12 @@ static func reaction(snapshot: Dictionary) -> Control:
 	page.add_theme_constant_override(&"separation", 12)
 	page.add_child(label(snapshot.result.title, &"LedgerHeading"))
 	page.add_child(label(snapshot.result.response))
-	page.add_child(label(_speech(snapshot.result.reaction)))
+	page.add_child(label(speech(snapshot.result.reaction)))
 	for item_id: String in snapshot.result.stock_deltas:
 		page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], snapshot.result.stock_deltas[item_id]]))
 	for id: String in snapshot.result.weariness_deltas:
 		page.add_child(label("%s  %+d Weariness" % [RunState.HOUSEHOLD[id], snapshot.result.weariness_deltas[id]]))
-	var evidence := _evidence_panel(snapshot.encounter)
+	var evidence := evidence_panel(snapshot.encounter)
 	if evidence != null:
 		page.add_child(evidence)
 	return page
@@ -181,7 +181,7 @@ static func label(text: String, variation := &"PaperLabel") -> Label:
 	return label
 
 
-static func _evidence_panel(encounter: Dictionary) -> Control:
+static func evidence_panel(encounter: Dictionary) -> Control:
 	var evidence: Dictionary = encounter.get("evidence_panel", {})
 	if evidence.is_empty():
 		return null
@@ -206,5 +206,5 @@ static func _evidence_panel(encounter: Dictionary) -> Control:
 	return panel
 
 
-static func _speech(line: Dictionary) -> String:
+static func speech(line: Dictionary) -> String:
 	return "%s: %s" % [SPEAKERS[line.speaker_id], line.text]

@@ -1,0 +1,92 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/credits/credits.gd" id="1_credits"]
+[ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scenes/shared/reading_scroll.gd" id="3_reading"]
+
+[node name="Credits" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_credits")
+
+[node name="Scrim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.038, 0.051, 0.074, 0.66)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -304.0
+offset_right = 460.0
+offset_bottom = 304.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Panel/Content"]
+layout_mode = 2
+text = "Sources and Credits"
+
+[node name="Reading" type="ScrollContainer" parent="Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+accessibility_name = "Sources and Credits"
+horizontal_scroll_mode = 0
+script = ExtResource("3_reading")
+
+[node name="Margin" type="MarginContainer" parent="Panel/Content/Reading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Entries" type="VBoxContainer" parent="Panel/Content/Reading/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Navigation" type="HBoxContainer" parent="Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Back" type="Button" parent="Panel/Content/Navigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 44)
+layout_mode = 2
+text = "Back"
+
+[node name="CopyLinks" type="Button" parent="Panel/Content/Navigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 44)
+layout_mode = 2
+text = "Copy links"
+
+[node name="Status" type="Label" parent="Panel/Content/Navigation"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Links copied."
+
+[connection signal="pressed" from="Panel/Content/Navigation/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Panel/Content/Navigation/CopyLinks" to="." method="_on_copy_links_pressed"]

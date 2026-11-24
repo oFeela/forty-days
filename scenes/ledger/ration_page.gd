@@ -1,6 +1,8 @@
 extends VBoxContainer
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
+const RULES := "Select up to one portion per person. A served person eases by 1 Weariness. " + \
+	"An unserved person gains 2. At 8, they need help. You have fewer portions than places at the table."
 
 var _run: RunState
 var _token: String
@@ -15,7 +17,7 @@ var _clear_selection: Button
 var _confirmation: Button
 
 
-func build(run: RunState, snapshot: Dictionary, submit: Callable) -> Dictionary:
+func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Callable) -> Dictionary:
 	_run = run
 	_token = snapshot.token
 	_submit = submit
@@ -26,11 +28,7 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable) -> Dictionary:
 	var tools := VBoxContainer.new()
 	tools.add_theme_constant_override(&"separation", 10)
 	if snapshot.turn.id == "T01":
-		tools.add_child(ENTRY.label(
-			"Select up to one portion per person. A served person eases by 1 Weariness. " +
-			"An unserved person gains 2. At 8, they need help. You have fewer portions than places at the table.",
-			&"PaperCaption"
-		))
+		tools.add_child(ENTRY.label(RULES, &"PaperCaption"))
 	for person: Dictionary in snapshot.people:
 		_add_person(person)
 
@@ -38,6 +36,8 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable) -> Dictionary:
 	_clear_selection = ENTRY.action("Clear selection", _clear_picks)
 	tools.add_child(_serve_everyone)
 	tools.add_child(_clear_selection)
+	if snapshot.turn.id != "T01":
+		tools.add_child(ENTRY.action("Ration help", open_help))
 	_confirmation = ENTRY.action("", _confirm)
 	_refresh()
 	return {"confirmation": _confirmation, "account_context": tools}

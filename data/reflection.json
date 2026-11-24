@@ -1,0 +1,258 @@
+{
+  "endings": {
+    "END01": {
+      "title": "Enough to Begin",
+      "paragraph": "The light lies across the boards. Thomas stands by the threshold and Nell stacks the bowls. You put the mending kit where you can reach it. There is enough strength and enough of a beginning to work again."
+    },
+    "END02": {
+      "title": "At the Threshold",
+      "paragraph": "The door is open. You have a list of what the house needs and a list of what you can do. They do not quite meet. Nell asks whether the market will sound the same. You tell her you will go and listen."
+    },
+    "END03": {
+      "title": "We Needed Help",
+      "paragraph": "The door opens. Someone still cannot rise unaided. The street can wait while you work out who will help you through the next day."
+    },
+    "END04": {
+      "title": "Still Under Watch",
+      "paragraph": "Thomas calls from the bed and you go to him. You had set aside this morning to open the door. The examiner will need to decide again when the watch can end."
+    },
+    "END05": {
+      "title": "One Less at the Table",
+      "paragraph": "You reach for three bowls. Nell puts one back. Outside, the watch goes on. You take the two bowls to the table and sit with her."
+    }
+  },
+  "clearance": {
+    "released": {
+      "status": "Cleared",
+      "caption": "[The bolt slides back.]",
+      "text": "The examiner has cleared this house. The watch is done."
+    },
+    "held": {
+      "status": "Clearance pending",
+      "caption": "[The street is quiet.]",
+      "text": "I have no order to open the door."
+    }
+  },
+  "notes": {
+    "household": {
+      "title": "Your household",
+      "rations": "You served %d portions to Margaret, %d to Thomas and %d to Nell.",
+      "stayed": "Thomas stayed inside. You divided the food you already had.",
+      "orders": "The 1665 City orders charged watchmen with keeping houses shut and attending to necessities. They provided for common expense where a household could not pay, and for bringing back people who had left an infected house. [H01]",
+      "question": "Why did you choose to feed one person before another? When, if ever, did leaving seem worth the risk? [H01, H06, H07]"
+    },
+    "sources": {
+      "title": "Where the story comes from",
+      "sections": [
+        {
+          "label": "Evidence",
+          "text": "The 1665 City order called for four weeks after everyone in the house was well. In the baseline story that adds twenty-eight days to twelve initial days. A renewed suspected case leaves the date undecided in this game. A separate 1666 Crown proclamation contained its own forty-day provision. [H01, H05]"
+        },
+        {
+          "label": "Interpretation and uncertainty",
+          "text": "In the 19–26 September bill, 7,165 deaths were listed as plague and 101 as spotted fever. These were reported categories. A later fever in the game is a suspected case, and Thomas’s fictional story supplies no proof of where it began. [H04, H09]"
+        },
+        {
+          "label": "Reconstruction",
+          "text": "This family, the trip and its odds are invented. Decisions about food and comfort affect Weariness. Real households could seek necessities and had different experiences of confinement. [H01, H06, H07, H13]"
+        },
+        {
+          "label": "Glossary",
+          "text": "Parish · Local district and its officers. Watchman · Guard who also attended to necessities. Examiner · Officer who investigated suspected sickness. Searcher · In these orders, a woman appointed to assess the likely cause of a death. Mortality bill · Printed tally of deaths by reported cause."
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "H01",
+      "author": "City of London",
+      "date": "1665",
+      "title": "Orders conceived and published by the Lord Maior and Aldermen … concerning the infection of the plague",
+      "urls": [
+        "https://wellcomecollection.org/works/qrjzrtv5",
+        "https://www.gutenberg.org/ebooks/72934"
+      ]
+    },
+    {
+      "id": "H02",
+      "author": "London Museum",
+      "date": "",
+      "title": "The Great Plague of 1665",
+      "urls": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/the-great-plague-of-1665/"
+      ]
+    },
+    {
+      "id": "H03",
+      "author": "Samuel Pepys",
+      "date": "7 June 1665",
+      "title": "Diary entry in Leaves from the Diary of Samuel Pepys",
+      "urls": [
+        "https://upload.wikimedia.org/wikipedia/commons/b/b3/Leaves_from_the_diary_of_Samuel_Pepys_%28IA_leavesfromdiaryo00pepy%29.pdf"
+      ]
+    },
+    {
+      "id": "H04",
+      "author": "Worshipful Company of Parish Clerks",
+      "date": "19–26 September 1665",
+      "title": "London’s dreadful visitation · London Museum item 42.39/143a",
+      "urls": [
+        "https://www.londonmuseum.org.uk/collections/v/object-119092/londons-dreadful-visitation/",
+        "https://www.londonmuseum.org.uk/collections/v/object-466888/londons-dreadful-visitation-or-a-collection-of-all-the-bills-of-mortality-for-this-present-year/"
+      ]
+    },
+    {
+      "id": "H05",
+      "author": "Charles II",
+      "date": "11 May 1666",
+      "title": "Rules and orders for preventing the spreading of the Plague",
+      "urls": [
+        "https://www.nationalarchives.gov.uk/education/resources/great-fire-of-london-examine-the-evidence/preventing-the-plague-in-may-1666/",
+        "https://cdn.nationalarchives.gov.uk/documents/education/plague.pdf"
+      ]
+    },
+    {
+      "id": "H06",
+      "author": "London Museum and The National Archives",
+      "date": "",
+      "title": "The Great Plague of 1665 · Great Fire of London, 1666",
+      "urls": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/the-great-plague-of-1665/",
+        "https://www.nationalarchives.gov.uk/education/resources/significant-events/great-fire-of-london-1666/"
+      ]
+    },
+    {
+      "id": "H07",
+      "author": "Neil Cummins, Morgan Kelly and Cormac Ó Gráda",
+      "date": "2016",
+      "title": "Living standards and plague in London, 1560–1665 · Economic History Review 69, pp. 3–34",
+      "urls": [
+        "https://ehs.org.uk/article/living-standards-and-plague-in-london-1560-1665/",
+        "https://doi.org/10.1111/ehr.12098"
+      ]
+    },
+    {
+      "id": "H08",
+      "author": "Folger Shakespeare Library",
+      "date": "",
+      "title": "Open City: London, 1500–1700 · Exhibition research materials",
+      "urls": [
+        "https://folgerpedia.folger.edu/Open_City%3A_London%2C_1500%E2%80%931700_exhibition_material"
+      ]
+    },
+    {
+      "id": "H09",
+      "author": "Royal College of Physicians Museum and Wellcome Collection",
+      "date": "",
+      "title": "For the cure of the plague · Deadly stinks and life-saving aromas in plague-stricken London",
+      "urls": [
+        "https://history.rcp.ac.uk/blog/cure-plague",
+        "https://wellcomecollection.org/stories/deadly-stinks-and-life-saving-aromas-in-plague-stricken-london"
+      ]
+    },
+    {
+      "id": "H10",
+      "author": "Museum of London Archaeology",
+      "date": "",
+      "title": "1665 Great Plague bacterium DNA identified for the first time",
+      "urls": [
+        "https://www.mola.org.uk/discoveries/news/1665-great-plague-bacterium-dna-identified-first-time"
+      ]
+    },
+    {
+      "id": "H11",
+      "author": "Katharine R. Dean et al.",
+      "date": "2018",
+      "title": "Human ectoparasites and the spread of plague in Europe during the Second Pandemic · PNAS 115, pp. 1304–1309",
+      "urls": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5819418/"
+      ]
+    },
+    {
+      "id": "H12",
+      "author": "Sang Woo Park et al.",
+      "date": "2018",
+      "title": "Human ectoparasite transmission of the plague during the Second Pandemic is only weakly supported by proposed mathematical models · PNAS 115",
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/30076235/"
+      ]
+    },
+    {
+      "id": "H13",
+      "author": "Daniel Defoe",
+      "date": "1722",
+      "title": "A Journal of the Plague Year · Toronto Metropolitan University edition",
+      "urls": [
+        "https://pressbooks.library.torontomu.ca/plagueyear/chapter/a-journal-of-the-plague-year/"
+      ]
+    },
+    {
+      "id": "H14",
+      "author": "Paul Slack",
+      "date": "",
+      "title": "The Impact of Plague in Tudor and Stuart England · Metropolitan crises and The end of plague 1665–1722",
+      "urls": [
+        "https://academic.oup.com/book/51044/chapter-abstract/420470595",
+        "https://academic.oup.com/book/51044/chapter-abstract/420470626"
+      ]
+    },
+    {
+      "id": "H15",
+      "author": "Museum of the Home and London Museum",
+      "date": "",
+      "title": "A Hall in 1630 · Wenceslaus Hollar’s etchings of fashion & fire",
+      "urls": [
+        "https://museumofthehome.org.uk/whats-on/rooms-through-time/a-hall-in-1630/",
+        "https://www.londonmuseum.org.uk/collections/london-stories/wenceslaus-hollars-etchings-fashion-fire/"
+      ]
+    },
+    {
+      "id": "H16",
+      "author": "John Dunstall",
+      "date": "1666",
+      "title": "Plague broadsheet · London Museum context",
+      "urls": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/the-great-plague-of-1665/"
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "title": "Project",
+      "text": "Repository contributors credited by handle: Feela and VllyVlly. Project copyright © 2026 Feela. Code is distributed under the MIT License."
+    },
+    {
+      "title": "Design reference",
+      "text": "60 Seconds! · Robot Gentleman. The game’s shelter and rationing loop served as a design reference.",
+      "urls": [
+        "https://store.steampowered.com/app/368360/60_Seconds/",
+        "https://robotgentleman.com/60seconds/"
+      ]
+    },
+    {
+      "title": "Historical reconstruction",
+      "text": "The Ward household, its dialogue, the supply trip and its odds, and the household’s outcomes are fictional. Historical orders, records and interpretations are credited in H01–H16."
+    },
+    {
+      "title": "Art and audio",
+      "text": "Original project visuals were made with ImageGen assistance, then adapted to the pixel grid. Turn lighting and the closed-door seam are authored overlays. The game audio uses synthesized Foley, ambience and music."
+    },
+    {
+      "title": "Third-party files",
+      "text": "source_sans_3_regular.ttf and source_sans_3_semibold.ttf · Adobe, © 2010–2022. EBGaramond[wght].ttf · The EB Garamond Project Authors, © 2017. Both families are distributed under the SIL Open Font License 1.1.",
+      "urls": [
+        "https://openfontlicense.org/"
+      ]
+    },
+    {
+      "title": "Godot Engine",
+      "text": "Godot Engine contributors · MIT License. The default project icon (icon.svg) uses the Godot Engine logo by Andrea Calabró, © 2017, under Creative Commons Attribution 4.0 International.",
+      "urls": [
+        "https://godotengine.org/license/",
+        "https://github.com/godotengine/godot/blob/master/misc/logo/LICENSE.txt",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ]
+    }
+  ]
+}

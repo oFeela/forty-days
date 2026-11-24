@@ -1,0 +1,66 @@
+extends RefCounted
+
+const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
+
+
+static func build(history: Array) -> Control:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override(&"separation", 12)
+	page.add_child(ENTRY.label("Past entries", &"LedgerHeading"))
+	if history.is_empty():
+		page.add_child(ENTRY.label("You have not entered an encounter or a ration yet."))
+	for i in range(history.size() - 1, -1, -1):
+		var record: Dictionary = history[i]
+		var section := PanelContainer.new()
+		section.theme_type_variation = &"DocumentPanel"
+		var content := VBoxContainer.new()
+		content.add_theme_constant_override(&"separation", 6)
+		section.add_child(content)
+		page.add_child(section)
+		content.add_child(ENTRY.label(date_label(record.date), &"PaperCaption"))
+		_show_record(content, record)
+	return page
+
+
+static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
+	match record.kind:
+		"rations":
+			_show_rations(content, record)
+			return
+		"first_help":
+			content.add_child(ENTRY.label("%s needs help getting up." % RunState.HOUSEHOLD[record.person_id]))
+			return
+	content.add_child(ENTRY.label(record.get("record_label", record.title), &"LedgerHeading"))
+	if record.has("response"):
+		content.add_child(ENTRY.label(record.response))
+	if record.has("reaction"):
+		content.add_child(ENTRY.label(ENTRY.speech(record.reaction)))
+	if record.has("line"):
+		content.add_child(ENTRY.label(ENTRY.speech(record.line)))
+	for line: Dictionary in record.get("dialogue", []):
+		content.add_child(ENTRY.label(ENTRY.speech(line)))
+	if record.has("note") and record.note != record.get("record_label", ""):
+		content.add_child(ENTRY.label(record.note, &"PaperCaption"))
+	for id: String in record.get("stock_deltas", {}):
+		content.add_child(ENTRY.label("%s  %+d" % [RunState.ITEM_NAMES[id], record.stock_deltas[id]]))
+	for id: String in record.get("weariness_deltas", {}):
+		content.add_child(ENTRY.label("%s  %+d Weariness" % [RunState.HOUSEHOLD[id], record.weariness_deltas[id]]))
+	var evidence := ENTRY.evidence_panel(record)
+	if evidence != null:
+		content.add_child(evidence)
+
+
+static func _show_rations(content: VBoxContainer, record: Dictionary) -> void:
+	content.add_child(ENTRY.label("Rations", &"LedgerHeading"))
+	content.add_child(ENTRY.label("Food spent %d · Food left %d" % [record.food_spent, record.food_left]))
+	for row: Dictionary in record.rows:
+		content.add_child(ENTRY.label("%s · %s" % [row.name, row.status]))
+		if row.has("weariness_after"):
+			content.add_child(ENTRY.label("Weariness  %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
+		if row.get("needs_help", false) and not row.first_help:
+			content.add_child(ENTRY.label("%s still needs help getting up." % row.name, &"PaperCaption"))
+
+
+static func date_label(iso_date: String) -> String:
+	var month := "September" if iso_date.substr(5, 2) == "09" else "October"
+	return "%d %s 1665" % [int(iso_date.right(2)), month]
