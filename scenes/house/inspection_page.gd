@@ -9,6 +9,9 @@ const STOCK := {
 	"IT05": [preload("res://assets/ui/icons/ui02_wool_blanket.png"), ""],
 	"IT06": [preload("res://assets/ui/icons/ui02_mending_kit.png"), ""],
 }
+# const STOCK := preload("res://scenes/shared/stock_view.gd")
+const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
+const WATCH_DATES := "His visible signs passed on 30 September. The examiner counts 1–28 October as the rest of the watch."
 
 
 static func build(target: String, snapshot: Dictionary) -> Dictionary:
@@ -45,7 +48,7 @@ static func _bed_copy(snapshot: Dictionary) -> String:
 		return "Thomas has a new fever. Pike has told the examiner."
 	if thomas.symptom == "Fever reported":
 		return "The fever is still on your mind."
-	return "His visible signs passed on 30 September. The examiner counts 1–28 October as the rest of the watch."
+	return WATCH_DATES
 
 
 static func _supplies(stock: Dictionary) -> Control:
@@ -73,6 +76,7 @@ static func _supplies(stock: Dictionary) -> Control:
 			unit = unit.trim_suffix("s")
 		var amount := ("%d %s" % [stock[id], unit]).strip_edges()
 		prose.add_child(PANEL.label("%s · %s" % [RunState.ITEM_NAMES[id], amount]))
+		body.add_child(STOCK.row(id, stock[id], false, true))
 	return body
 
 
@@ -86,9 +90,14 @@ static func _person(person: Dictionary) -> Control:
 		body.add_child(PANEL.label("Away"))
 		body.add_child(PANEL.label("Weariness · %d/%d" % [person.weariness, RunState.MAX_WEARINESS]))
 		return body
+	var portrait := ENTRY.portrait(person.id, 128)
+	if portrait != null:
+		body.add_child(portrait)
 	body.add_child(PANEL.label("Weariness · %d/%d · %s" % [person.weariness, RunState.MAX_WEARINESS, person.condition]))
 	if not person.symptom.is_empty():
 		body.add_child(PANEL.label(person.symptom))
+	if person.symptom in ["Visible signs passed", "First fever passed"]:
+		body.add_child(PANEL.label(WATCH_DATES))
 	if not person.first_help_date.is_empty():
 		body.add_child(PANEL.label("Needed help during the watch"))
 	if person.last_ration in ["Served", "Unserved"]:

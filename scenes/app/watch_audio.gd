@@ -3,6 +3,7 @@ extends Node
 signal caption_changed
 
 const AMBIENCE_PATH := "res://assets/audio/amb01_timber_wind.ogg"
+const MUSIC_PATH := "res://assets/audio/mus01_low_drone.ogg"
 
 const STREAM_PATHS := {
 	"SFX01": "res://assets/audio/effects/sfx01_key_turn.wav",
@@ -21,6 +22,7 @@ var _pending: Array[Dictionary] = []
 
 @onready var effects: AudioStreamPlayer = $Effects
 @onready var ambience: AudioStreamPlayer = $Ambience
+@onready var music: AudioStreamPlayer = $Music
 @onready var _cue_timer: Timer = $CueTimer
 
 
@@ -29,12 +31,16 @@ func start_watch(snapshot: Dictionary) -> void:
 	if ResourceLoader.exists(AMBIENCE_PATH):
 		ambience.stream = load(AMBIENCE_PATH) as AudioStream
 		ambience.play()
+	if ResourceLoader.exists(MUSIC_PATH):
+		music.stream = load(MUSIC_PATH) as AudioStream
+		music.play()
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
 		enter_turn(snapshot)
 
 
 func stop_watch() -> void:
 	ambience.stop()
+	music.stop()
 	_turn_id = ""
 	_scheduled.clear()
 	_clear_cues()

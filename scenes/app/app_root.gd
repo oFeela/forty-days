@@ -145,7 +145,7 @@ func _present_ledger(snapshot: Dictionary) -> void:
 		RunState.Phase.RATIONS:
 			var rations := RATION_PAGE.new()
 			var page := rations.build(_run, snapshot, _submit_ledger, _open_ration_help)
-			_ledger.set_page(rations, page.confirmation, page.account_context)
+			_ledger.set_page(rations, page.confirmation, page.account_context, false, page.summary)
 		RunState.Phase.TURN_CLOSE:
 			var page: Control = WATCH_ENTRY.turn_close(snapshot)
 			if snapshot.turn.id == "T08":
@@ -236,9 +236,9 @@ func _update_room_caption() -> void:
 
 
 func _apply_motion_preference(reduced: bool) -> void:
-	if reduced and _screen_scene == HOUSE:
-		_screen.finish_motion()
-		if _ledger != null:
+	if _screen_scene == HOUSE:
+		_screen.apply_motion_preference(reduced)
+		if reduced and _ledger != null:
 			_ledger.finish_motion()
 
 
@@ -287,27 +287,33 @@ func _open_history() -> void:
 func _open_household_notes() -> void:
 	var snapshot := _run.snapshot()
 	var body := FINAL_ENTRY.household_notes(snapshot.result, _reflection.notes.household)
-	_open_book_modal(&"notes", snapshot, body, WATCH_ENTRY.action("Next", _open_source_notes))
+	_open_book_modal(&"notes", snapshot, body, WATCH_ENTRY.action("Next", _open_source_notes),
+		FINAL_ENTRY.remaining_stock(snapshot.result.stock))
 
 
 func _open_source_notes() -> void:
-	var body := FINAL_ENTRY.source_notes(_reflection.notes.sources)
-	_open_book_modal(&"notes", _run.snapshot(), body, WATCH_ENTRY.action("Sources and Credits", _open_credits))
+	var snapshot := _run.snapshot()
+	var body := FINAL_ENTRY.source_notes(_reflection.notes.sources, snapshot.result.weekly_bill)
+	_open_book_modal(&"notes", snapshot, body, WATCH_ENTRY.action("Sources and Credits", _open_credits))
 
 
-func _open_book_modal(kind: StringName, snapshot: Dictionary, body: Control, footer: Control = null) -> void:
+func _open_book_modal(kind: StringName, snapshot: Dictionary, body: Control,
+		footer: Control = null, account_context: Control = null) -> void:
 	var overlay: LedgerShell = LEDGER.instantiate()
 	overlay.look_around_requested.connect(_pop_modal)
 	_push_modal(overlay, kind)
 	overlay.use_back_label()
 	overlay.present_account(snapshot)
-	overlay.set_page(body, footer)
+	overlay.set_page(body, footer, account_context)
 	var over_book := _ledger != null and _ledger.visible
 	overlay.get_node("Scrim").visible = not over_book
 	overlay.open(UserSettings.reduce_motion or over_book)
 
 
 func _open_credits() -> void:
+	if _reflection.is_empty():
+		_show_content_error()
+		return
 	var credits := CREDITS.instantiate()
 	credits.back_requested.connect(_pop_modal)
 	_push_modal(credits, &"credits")

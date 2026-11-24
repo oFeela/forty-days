@@ -278,11 +278,11 @@ The screen rectangles below use logical pixels, x / y / width / height. Set visu
 
 | Station | Screen rectangle | In-room cues and behaviour |
 |---|---|---|
-| ST01 Door | (1102, 183, 147, 400) | Iron latch, rough plank face, faint light seam. A small **Read at the door** label appears when it is the current encounter. Otherwise inspect closure text. |
-| ST02 Cupboard | (83, 221, 194, 273) | Open when viewed. Bare shelf, bottle, lamp and the food sack/cloth. Pin **Check supplies** near its lower edge. Inspect all six actual entries. |
-| ST03 Bed | (863, 326, 210, 224) | Thomas’s cutout, bed frame, bowl and blanket. Inspect the sickbed or an active bedside event. |
-| ST04 Window | (699, 92, 147, 138) | Small leaded casement, opposite shutter or roof edge. Inspect the quiet lane or open E05. |
-| ST05 Worktable | (599, 442, 214, 151) | Dark mending table with a clearly readable closed ledger silhouette. Keep the **Open ledger** label on or just below the book. Opens the current stage, including after the player returns from a pause or inspection. |
+| ST01 Door | (1068, 184, 208, 412) | Iron latch, rough plank face, faint light seam. A small **Read at the door** label appears when it is the current encounter. Otherwise inspect closure text. |
+| ST02 Cupboard | (120, 220, 200, 392) | Open when viewed. Bare shelf, bottle, lamp and the food sack/cloth. Pin **Check supplies** near its lower edge. Inspect all six actual entries. |
+| ST03 Bed | (788, 352, 280, 208) | Thomas’s cutout, bed frame, bowl and blanket. Inspect the sickbed or an active bedside event. |
+| ST04 Window | (688, 116, 232, 196) | Small leaded casement, opposite shutter or roof edge. Inspect the quiet lane or open E05. |
+| ST05 Worktable | (580, 460, 128, 80) | Dark mending table with a clearly readable closed ledger silhouette. Keep the **Open ledger** label on or just below the book. Opens the current stage, including after the player returns from a pause or inspection. |
 
 The person detail controls sit by the three figures. Give Thomas’s empty bed a visible **Away** or **Deceased** label when applicable. Stage labels, person controls and active keyboard focus are screen-space overlays with high contrast. Generated backgrounds carry no labels. The clickable rectangles do not shift between turns. The ledger overlays the room from the left while the door and bed remain visible on the right. See §12 for the ledger’s exact placement and focus rules.
 
@@ -568,6 +568,7 @@ Use **low-resolution cartoon pixel art** for the room, figures, portraits, suppl
 
 - Work on a **320 × 180 art grid**. An art pixel maps to a 4 × 4 block at 1280 × 720 and a 3 × 3 block at 960 × 540. Keep contours crisp and use nearby blocks of colour for light and shadow.
 - Share roughly **18–24 colours** across the room, figures and book, with 2–3 tones per material. Use near-black coloured outlines on key silhouettes, heavier contour under feet and ledges, and occasional restrained dither in broad shadow. Keep faces and paper text zones clean.
+- For the developer playtest, use the production room and title plates with their existing 33 and 32 opaque colours. Preserve the finer tones in the symmetrical ledger backing for legibility and continuity with the current art.
 - Use a few strong pixel clusters for wood, plaster, cloth and stone. Form blocks should be readable from the back of the room. Preserve the storyboard’s gloomy contrast with isolated ember pixels and large cool shadow shapes. Do not use painterly brush strokes, texture noise, vector smoothing, film grain or soft gradients in the finished art.
 - Build all captions, numbers, button labels and ledger paragraphs as native Godot text. Give the book and icons pixel edges. Keep typography full resolution.
 
@@ -614,7 +615,7 @@ Raster dimensions are native art export pixels. “Display” refers to the 1280
 | POR05 | Joan portrait | E03 and F06 | 1 | 32 × 32, display 128 × 128 | PNG, opaque | Static | Linen cap, faded ochre | I |
 | AN01 | Low hearth flame | Hearth if enabled | 1 sheet | 64 × 16, 4 cells of 16 × 16 | PNG, transparent | Four frames, 6 fps, loop left to right | Muted amber and rust | O |
 
-**Baked structure and props.** BG01 includes the door and latch, near-empty cupboard, bed frame and bowl, high casement, shutters opposite the lane and worktable with shears and cloth. Leave a clean space for the closed ledger sprite and an optional pantry overlay. Place the closed ledger at logical (640, 456) and the optional food overlay at (120, 336). The stock view carries the exact amounts. Use top-left room anchors for Margaret (452, 305), Thomas (880, 384) and Nell (292, 432). Allow small adjustments of up to 16 logical px in 4 px increments after seeing the art. Keep station bounds stable. While Thomas is Away or Deceased, hide his cutout. Use SPR02 if illness returns. The empty bed carries the branch at room scale.
+**Baked structure and props.** BG01 includes the door and latch, near-empty cupboard, bed frame and bowl, high casement, shutters opposite the lane and worktable with shears and cloth. Leave a clean space for the closed ledger sprite and an optional pantry overlay. On the production plate, place the closed ledger at logical (580, 460) and the optional food overlay at (164, 328). The stock view carries the exact amounts. Use top-left room anchors for Margaret (424, 396), Thomas (852, 376) and Nell (296, 456). Keep station bounds stable. While Thomas is Away or Deceased, hide his cutout. Use SPR02 if illness returns. The empty bed carries the branch at room scale.
 
 ### 9.2 Inventory, interface and evidence assets
 

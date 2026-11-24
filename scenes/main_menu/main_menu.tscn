@@ -1,7 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/main_menu/main_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/bg02_marked_door.png" id="2_background"]
 [ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="3_theme"]
 [ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="4_eb_semibold"]
 
@@ -15,6 +14,36 @@ grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("1_script")
 
+[node name="ExteriorFallback" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.055, 0.074, 0.091, 1)
+
+[node name="Door" type="ColorRect" parent="ExteriorFallback"]
+offset_left = 1016.0
+offset_top = 196.0
+offset_right = 1240.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0.26, 0.20, 0.18, 1)
+
+[node name="MarkHorizontal" type="ColorRect" parent="ExteriorFallback/Door"]
+offset_left = 100.0
+offset_top = 161.0
+offset_right = 180.0
+offset_bottom = 173.0
+mouse_filter = 2
+color = Color(0.66, 0.31, 0.28, 1)
+
+[node name="MarkVertical" type="ColorRect" parent="ExteriorFallback/Door"]
+offset_left = 135.0
+offset_top = 128.0
+offset_right = 147.0
+offset_bottom = 212.0
+mouse_filter = 2
+color = Color(0.66, 0.31, 0.28, 1)
+
 [node name="Background" type="TextureRect" parent="."]
 texture_filter = 1
 layout_mode = 1
@@ -24,9 +53,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_background")
 expand_mode = 1
 stretch_mode = 0
+
+[node name="DoorNotice" type="PanelContainer" parent="."]
+offset_left = 1032.0
+offset_top = 198.0
+offset_right = 1264.0
+offset_bottom = 246.0
+mouse_filter = 2
+theme_type_variation = &"NoticePanel"
+
+[node name="Plea" type="Label" parent="DoorNotice"]
+layout_mode = 2
+theme_type_variation = &"PaperDate"
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Lord, have mercy upon us"
 
 [node name="Layout" type="MarginContainer" parent="."]
 layout_mode = 1

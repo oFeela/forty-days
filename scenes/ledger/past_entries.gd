@@ -17,7 +17,7 @@ static func build(history: Array) -> Control:
 		content.add_theme_constant_override(&"separation", 6)
 		section.add_child(content)
 		page.add_child(section)
-		content.add_child(ENTRY.label(date_label(record.date), &"PaperCaption"))
+		content.add_child(ENTRY.label(date_label(record.date), &"PaperDate"))
 		_show_record(content, record)
 	return page
 
@@ -48,6 +48,7 @@ static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 	var evidence := ENTRY.evidence_panel(record)
 	if evidence != null:
 		content.add_child(evidence)
+	ENTRY.add_sources(content, record)
 
 
 static func _show_rations(content: VBoxContainer, record: Dictionary) -> void:

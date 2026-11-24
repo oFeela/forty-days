@@ -13,7 +13,7 @@ config_version=5
 config/name="Forty Days"
 run/main_scene="res://scenes/app/app_window.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/ui/ui05_door.png"
 
 [autoload]
 

@@ -25,7 +25,6 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 	add_theme_constant_override(&"separation", 8)
 	add_child(ENTRY.label("Assign rations", &"LedgerHeading"))
 	_food_summary = ENTRY.label("")
-	add_child(_food_summary)
 	var tools := VBoxContainer.new()
 	tools.add_theme_constant_override(&"separation", 10)
 	if snapshot.turn.id == "T01":
@@ -43,7 +42,7 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 		tools.add_child(ENTRY.action("Ration help", open_help))
 	_confirmation = ENTRY.action("", _confirm)
 	_refresh()
-	return {"confirmation": _confirmation, "account_context": tools}
+	return {"confirmation": _confirmation, "account_context": tools, "summary": _food_summary}
 
 
 func _add_person(person: Dictionary) -> void:
@@ -57,6 +56,8 @@ func _add_person(person: Dictionary) -> void:
 	var projection := ENTRY.label("", &"PaperCaption")
 	_projections[person.id] = projection
 	row.add_child(projection)
+	if not person.first_help_date.is_empty() and person.presence != "Deceased":
+		row.add_child(ENTRY.label("Needed help during the watch", &"PaperCaption"))
 	if person.presence == "Home":
 		_eligible.append(person.id)
 		var checkbox := CheckBox.new()
@@ -86,6 +87,11 @@ func _select_everyone() -> void:
 func _clear_picks() -> void:
 	_picked.clear()
 	_refresh()
+	if _clear_selection.has_focus():
+		if not _serve_everyone.disabled:
+			_serve_everyone.grab_focus()
+		else:
+			_checks[_eligible[0]].grab_focus()
 
 
 func _refresh() -> void:
@@ -95,7 +101,7 @@ func _refresh() -> void:
 		_food_summary.text = preview.reason
 		return
 	var food: int = preview.food_left + preview.food_spent
-	_food_summary.text = "%d selected  ·  %d remaining" % [preview.food_spent, preview.food_left]
+	_food_summary.text = "Food · %d selected · %d remaining" % [preview.food_spent, preview.food_left]
 	for row: Dictionary in preview.rows:
 		var projection: Label = _projections[row.id]
 		if not _checks.has(row.id):
@@ -106,6 +112,9 @@ func _refresh() -> void:
 		checkbox.set_pressed_no_signal(selected)
 		checkbox.disabled = not selected and preview.food_left == 0
 		projection.text = "Weariness  %d → %d" % [row.weariness_before, row.weariness_after]
+		projection.text += " · %s → %s" % [
+			RunState.condition_label(row.weariness_before), RunState.condition_label(row.weariness_after),
+		]
 		if checkbox.disabled:
 			projection.text += " · No portions available"
 		checkbox.accessibility_description = projection.text

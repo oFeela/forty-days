@@ -8,12 +8,15 @@ signal closed
 const MOTION_SECONDS := 0.18
 const SETTLED_TOP_OFFSET := -304.0
 const LIFT_DISTANCE := 12.0
+const STOCK := preload("res://scenes/shared/stock_view.gd")
+const PAPER_PATH := "res://assets/ui/ui07_ledger_open.png"
 
 var _transition: Tween
 var _closing := false
 var _previous_focus: Control
 
 @onready var _book: Control = $Book
+@onready var _pinned_summary: VBoxContainer = $Book/Account/PinnedSummary
 @onready var _account_scroll: ScrollContainer = $Book/Account/Scroll
 @onready var _date: Label = $Book/Account/Scroll/Entries/Date
 @onready var _food: Label = $Book/Account/Scroll/Entries/Food
@@ -24,6 +27,12 @@ var _previous_focus: Control
 @onready var _footer: HBoxContainer = $Book/Footer
 @onready var _return_button: Button = $Book/Account/Navigation/LookAround
 @onready var _history_button: Button = $Book/Account/Navigation/PastEntries
+
+
+func _ready() -> void:
+	if ResourceLoader.exists(PAPER_PATH):
+		$Book/Paper.texture = load(PAPER_PATH) as Texture2D
+		$Book/PaperFallback.hide()
 
 
 func present_account(snapshot: Dictionary) -> void:
@@ -44,17 +53,9 @@ func present_account(snapshot: Dictionary) -> void:
 func present_intro(stock: Dictionary) -> void:
 	_date.text = "19 September 1665"
 	_food.text = "Starting supplies"
-	var amounts := {
-		"IT01": "%d portions", "IT02": "%d units", "IT03": "%d use",
-		"IT04": "%d use", "IT05": "%d", "IT06": "%d",
-	}
 	_clear(_people)
 	for id: String in RunContent.ITEM_IDS:
-		var label := Label.new()
-		label.theme_type_variation = &"PaperLabel"
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.text = "%s  ·  %s" % [RunState.ITEM_NAMES[id], amounts[id] % stock[id]]
-		_people.add_child(label)
+		_people.add_child(STOCK.row(id, stock[id], true))
 	_return_button.text = "Back"
 
 
@@ -77,11 +78,15 @@ func restore_scroll(position: Vector2i) -> void:
 
 ## Replace the contents for a new page. Hide and reopen the shell to retain them.
 func set_page(body: Control, footer: Control = null, account_context: Control = null,
-		context_before_roster := false) -> void:
+		context_before_roster := false, pinned_summary: Control = null) -> void:
 	_previous_focus = null
 	_clear(_page)
 	_clear(_footer)
 	_clear(_account_context)
+	_clear(_pinned_summary)
+	_pinned_summary.visible = pinned_summary != null
+	if pinned_summary != null:
+		_pinned_summary.add_child(pinned_summary)
 	_account_context.get_parent().move_child(_account_context, _food.get_index() if context_before_roster else -1)
 	_page.add_child(body)
 	if footer != null:

@@ -7,6 +7,7 @@ signal history_requested
 signal pause_requested
 
 const RESTING_TAGS := ["ST02", "ST05"]
+const TABLE_NOTE := "Customers’ names used to fill this book."
 const ENCOUNTER_LABELS := {
 	"ST01": "Read at the door",
 	"ST03": "Read by the bed",
@@ -29,6 +30,7 @@ var _ledger_seen := false
 @onready var _pause_button: Button = $TopActions/Pause
 @onready var _caption: PanelContainer = $RoomCaption
 @onready var _caption_text: Label = $RoomCaption/Text
+@onready var _table_note: Label = $WorktableNote
 
 
 func _ready() -> void:
@@ -79,7 +81,7 @@ func _render() -> void:
 	]
 	if _snapshot.phase == RunState.Phase.ENDING:
 		_date.text = _snapshot.result.date_label
-		if _snapshot.result.id == "END01":
+		if _snapshot.result.id == "END01" and ResourceLoader.exists(WardRoom.THOMAS_AT_THRESHOLD):
 			_spots["CH02"].position = Vector2(1072, 400)
 			_spots["CH02"].size = Vector2(120, 220)
 	_refresh_ledger_label()
@@ -120,6 +122,8 @@ func _refresh_tag_visibility(id: String) -> void:
 	var tags: HBoxContainer = button.get_node("Tags")
 	tags.visible = id in RESTING_TAGS or not tags.get_node("Status").text.is_empty() \
 		or button.has_focus() or button.is_hovered()
+	if id == "ST05":
+		_table_note.visible = _hotspots.visible and (button.has_focus() or button.is_hovered())
 
 
 func _on_hotspot_pressed(id: String) -> void:
@@ -139,8 +143,9 @@ func set_room_caption(text: String) -> void:
 	_caption.visible = not text.is_empty()
 
 
-func finish_motion() -> void:
-	_room.finish_motion()
+func apply_motion_preference(reduced: bool) -> void:
+	_reduce_motion = reduced
+	_room.apply_motion_preference(reduced)
 
 
 func set_ledger_open(is_open: bool) -> void:
@@ -149,6 +154,8 @@ func set_ledger_open(is_open: bool) -> void:
 		_ledger_seen = true
 		_refresh_ledger_label()
 	_hotspots.visible = not is_open
+	if is_open:
+		_table_note.hide()
 	$TopActions.visible = not is_open
 	_ledger_button.visible = not is_open
 	_date.visible = not is_open

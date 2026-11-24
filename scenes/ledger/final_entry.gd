@@ -2,6 +2,7 @@ extends RefCounted
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
 const PAST_ENTRIES := preload("res://scenes/ledger/past_entries.gd")
+const STOCK := preload("res://scenes/shared/stock_view.gd")
 
 
 static func ending(result: Dictionary, content: Dictionary, replay: Callable, menu: Callable) -> Control:
@@ -54,17 +55,28 @@ static func household_notes(result: Dictionary, notes: Dictionary) -> Control:
 	page.add_child(ENTRY.label(notes.rations % [
 		people[0].portions_served, people[1].portions_served, people[2].portions_served,
 	]))
+	page.add_child(ENTRY.label(notes.starting_stock, &"LedgerHeading"))
+	for id: String in RunContent.ITEM_IDS:
+		page.add_child(STOCK.row(id, RunState.START_STOCK[id], true))
 	_add_trip_record(page, result.trip_journal, notes.stayed)
 	page.add_child(ENTRY.label(notes.orders))
+	var first_request: Dictionary = result.first_request
+	if not first_request.is_empty():
+		page.add_child(ENTRY.label("%s · %s" % [notes.first_request, first_request.response]))
+		var connection: String = notes.parish_connection if first_request.action_id == "E01.A" else notes.baker_connection
+		page.add_child(ENTRY.label(connection))
 	page.add_child(ENTRY.label(notes.question))
+	page.add_child(ENTRY.label(notes.missing_voices))
 	return page
 
 
-static func source_notes(notes: Dictionary) -> Control:
+static func source_notes(notes: Dictionary, weekly_bill: Dictionary) -> Control:
 	var page := _page(notes.title)
 	for section: Dictionary in notes.sections:
 		page.add_child(ENTRY.label(section.label, &"LedgerHeading"))
 		page.add_child(ENTRY.label(section.text))
+		if section.label == "Interpretation and uncertainty":
+			page.add_child(ENTRY.evidence_panel({"evidence_panel": weekly_bill}))
 	return page
 
 
