@@ -22,6 +22,7 @@ var _stock := START_STOCK.duplicate()
 var _people: Dictionary = {}
 var _flags: Dictionary = {}
 var _history: Array[Dictionary] = []
+var _entry_events: Array[Dictionary] = []
 var _turn: Dictionary
 var _turn_number := 0
 var _encounter: Dictionary
@@ -56,7 +57,7 @@ func snapshot() -> Dictionary:
 		"turn": _turn.duplicate(true), "phase": _phase, "token": _token(),
 		"stock": _stock.duplicate(), "people": people, "flags": _flags.duplicate(),
 		"encounter": _encounter.duplicate(true), "result": _result.duplicate(true),
-		"history": _history.duplicate(true),
+		"history": _history.duplicate(true), "entry_events": _entry_events.duplicate(true),
 	}
 
 
@@ -110,8 +111,52 @@ func _open_turn(number: int) -> void:
 	_encounter = _content.encounter(_turn.encounter_id)
 	_phase = Phase.ENCOUNTER
 	_result = {}
+	_entry_events.clear()
 	if number == 4:
 		_people["CH02"].symptom = "Visible signs passed"
+	_resolve_entry_follow_ups()
+
+
+func _resolve_entry_follow_ups() -> void:
+	for entry_id: String in _turn.entry_ids:
+		var follow_up := _content.follow_up(entry_id)
+		if follow_up.is_empty():
+			continue
+		var previous_event := _history_event(entry_id)
+		if not previous_event.is_empty():
+			_entry_events.append(previous_event)
+			continue
+		var eligible := true
+		for flag: String in follow_up.requires_flags:
+			if not _flags.has(flag):
+				eligible = false
+				break
+		if not eligible:
+			continue
+
+		var actual_deltas: Dictionary = {}
+		for person_id: String in follow_up.weariness_deltas:
+			if not _people.has(person_id) or _people[person_id].presence != "Home":
+				continue
+			var before: int = _people[person_id].weariness
+			var after := clampi(before + int(follow_up.weariness_deltas[person_id]), 0, MAX_WEARINESS)
+			_people[person_id].weariness = after
+			actual_deltas[person_id] = after - before
+		var entry_event := {
+			"kind": "follow_up", "source_id": entry_id, "date": _turn.start_date,
+			"title": _turn.title, "record_label": follow_up.record_label,
+			"line": follow_up.line.duplicate(true), "stock_deltas": {},
+			"weariness_deltas": actual_deltas,
+		}
+		_entry_events.append(entry_event.duplicate(true))
+		_history.append(entry_event.duplicate(true))
+
+
+func _history_event(source_id: String) -> Dictionary:
+	for record: Dictionary in _history:
+		if record.get("source_id", "") == source_id:
+			return record.duplicate(true)
+	return {}
 
 
 func _preview_choice(choice: Dictionary) -> Dictionary:

@@ -15,6 +15,7 @@ const SECONDS_PER_DAY := 86400
 
 var _turns: Array
 var _encounters: Dictionary
+var _follow_ups: Dictionary
 
 
 static func load_file(path: String = DEFAULT_PATH) -> RunContent:
@@ -35,6 +36,8 @@ static func load_file(path: String = DEFAULT_PATH) -> RunContent:
 	content._turns = json.data.turns
 	for encounter: Dictionary in json.data.encounters:
 		content._encounters[encounter.id] = encounter
+	for follow_up: Dictionary in json.data.get("follow_ups", []):
+		content._follow_ups[follow_up.id] = follow_up
 	return content
 
 
@@ -46,6 +49,11 @@ func turn(number: int) -> Dictionary:
 
 func encounter(id: String) -> Dictionary:
 	var record: Dictionary = _encounters.get(id, {})
+	return record.duplicate(true)
+
+
+func follow_up(id: String) -> Dictionary:
+	var record: Dictionary = _follow_ups.get(id, {})
 	return record.duplicate(true)
 
 
@@ -91,6 +99,27 @@ static func validate(data: Variant) -> String:
 		if not issue.is_empty():
 			return issue
 		seen[id] = true
+	var follow_ups: Variant = data.get("follow_ups", [])
+	if not follow_ups is Array:
+		return "Expected a follow_ups array."
+	var seen_follow_ups: Dictionary = {}
+	for record: Variant in follow_ups:
+		if not record is Dictionary:
+			return "Expected a complete follow-up record."
+		var id: Variant = record.get("id")
+		var turn_number: Variant = record.get("turn_number")
+		if not id is String or seen_follow_ups.has(id) or not turn_number is int \
+				or turn_number < 1 or turn_number > TURN_COUNT:
+			return "Follow-up has an invalid ID or turn number."
+		var scheduled_turn: Dictionary = turns[int(turn_number) - 1]
+		if id not in scheduled_turn.get("entry_ids", []):
+			return "%s is not scheduled on its declared turn." % id
+		if not _refs(record.get("requires_flags"), FLAG_IDS) \
+				or not _valid_line(record.get("line")) \
+				or not _text(record.get("record_label")) \
+				or not _counts(record.get("weariness_deltas"), HOUSEHOLD_IDS, -8, 8):
+			return "%s has invalid follow-up content or effects." % id
+		seen_follow_ups[id] = true
 	if not seen.has("E01"):
 		return "E01 is required to start the watch."
 	return ""
