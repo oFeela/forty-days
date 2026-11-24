@@ -27,6 +27,8 @@ var _ledger_seen := false
 @onready var _ledger_button: Button = $OpenLedger
 @onready var _history_button: Button = $TopActions/PastEntries
 @onready var _pause_button: Button = $TopActions/Pause
+@onready var _caption: PanelContainer = $RoomCaption
+@onready var _caption_text: Label = $RoomCaption/Text
 
 
 func _ready() -> void:
@@ -43,8 +45,10 @@ func _ready() -> void:
 		if id == "ST05":
 			button.tooltip_text = "Customers’ names used to fill this book."
 			button.accessibility_description = button.tooltip_text
-		for style: String in ["normal", "disabled", "hover", "pressed", "hover_pressed"]:
+		for style: String in ["normal", "disabled"]:
 			button.add_theme_stylebox_override(style, empty)
+		for style: String in ["hover", "pressed", "hover_pressed"]:
+			button.add_theme_stylebox_override(style, outline)
 		button.add_theme_stylebox_override("focus", outline)
 		button.pressed.connect(_on_hotspot_pressed.bind(id))
 		button.mouse_entered.connect(_refresh_tag_visibility.bind(id))
@@ -135,6 +139,15 @@ func _on_hotspot_pressed(id: String) -> void:
 func _request_ledger() -> void:
 	if not _snapshot.is_empty():
 		ledger_requested.emit(_snapshot.phase)
+
+
+func set_room_caption(text: String) -> void:
+	_caption_text.text = text
+	_caption.visible = not text.is_empty()
+
+
+func finish_motion() -> void:
+	_room.finish_motion()
 
 
 func set_ledger_open(is_open: bool) -> void:

@@ -141,6 +141,12 @@ func can_submit() -> bool:
 	return visible and not _closing
 
 
+func finish_motion() -> void:
+	if _transition != null and _transition.is_running() and can_submit():
+		_transition.kill()
+		_set_progress(1.0)
+
+
 func _finish_close() -> void:
 	hide()
 	closed.emit()
@@ -172,6 +178,8 @@ func _input(event: InputEvent) -> void:
 func _refresh_focus_loop() -> void:
 	var order: Array[Control] = [_reading]
 	for area in [_page, _footer, _account_context]:
+		if area == _account_context:
+			order.append(_account_scroll)
 		for child in area.find_children("*", "BaseButton", true, false):
 			var button := child as BaseButton
 			if button.is_visible_in_tree() and not button.disabled:

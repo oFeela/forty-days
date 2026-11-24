@@ -13,6 +13,7 @@ var _checks: Dictionary = {}
 var _projections: Dictionary = {}
 var _food_summary: Label
 var _serve_everyone: Button
+var _serve_reason: Label
 var _clear_selection: Button
 var _confirmation: Button
 
@@ -35,6 +36,8 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 	_serve_everyone = ENTRY.action("Serve everyone here", _select_everyone)
 	_clear_selection = ENTRY.action("Clear selection", _clear_picks)
 	tools.add_child(_serve_everyone)
+	_serve_reason = ENTRY.label("There are fewer portions than people here.", &"PaperCaption")
+	tools.add_child(_serve_reason)
 	tools.add_child(_clear_selection)
 	if snapshot.turn.id != "T01":
 		tools.add_child(ENTRY.action("Ration help", open_help))
@@ -105,7 +108,10 @@ func _refresh() -> void:
 		projection.text = "Weariness  %d → %d" % [row.weariness_before, row.weariness_after]
 		if checkbox.disabled:
 			projection.text += " · No portions available"
+		checkbox.accessibility_description = projection.text
 	_serve_everyone.disabled = _eligible.is_empty() or food < _eligible.size()
+	_serve_reason.visible = food < _eligible.size()
+	_serve_everyone.accessibility_description = _serve_reason.text if _serve_reason.visible else ""
 	_clear_selection.disabled = _picked.is_empty()
 	_confirmation.disabled = false
 	if food == 0:

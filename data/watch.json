@@ -102,6 +102,10 @@
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t07_weekly_bill.png",
       "encounter_id": "E07",
+      "room_cue": {
+        "audio_id": "SFX07",
+        "caption": "[A bell sounds somewhere beyond the lane.]"
+      },
       "entry_ids": [
         "X07"
       ]

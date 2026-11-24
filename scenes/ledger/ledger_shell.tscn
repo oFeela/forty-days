@@ -66,8 +66,12 @@ theme_override_constants/separation = 12
 [node name="Scroll" type="ScrollContainer" parent="Book/Account"]
 layout_mode = 2
 size_flags_vertical = 3
+focus_mode = 2
+accessibility_name = "Ledger account"
 follow_focus = true
 horizontal_scroll_mode = 0
+theme_override_styles/focus = SubResource("StyleBoxFlat_reading_focus")
+script = ExtResource("4_reading")
 
 [node name="Entries" type="VBoxContainer" parent="Book/Account/Scroll"]
 layout_mode = 2

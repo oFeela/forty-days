@@ -92,6 +92,10 @@ static func validate(data: Variant) -> String:
 		if not _text(turn_data.get("title")) or not _text(turn_data.get("opening_line")) \
 				or not _text(turn_data.get("date_label")) or not _text(turn_data.get("tint")):
 			return "Turn %d is missing presentation fields." % turn_number
+		if turn_data.has("room_cue"):
+			var cue: Variant = turn_data.room_cue
+			if not cue is Dictionary or not _text(cue.get("audio_id")) or not _text(cue.get("caption")):
+				return "Turn %d has an invalid room cue." % turn_number
 		stations[encounter_id] = turn_data.station_id
 
 	var seen: Dictionary = {}

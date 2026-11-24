@@ -10,12 +10,15 @@ const PORTRAITS := {
 const SPEAKERS := {"CH01": "Margaret", "CH02": "Thomas", "CH03": "Nell", "CH04": "Pike", "CH05": "Joan"}
 
 
-static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dictionary:
+static func build(snapshot: Dictionary, run: RunState, submit: Callable,
+		show_room_cue: bool, show_page_cue: bool) -> Dictionary:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", 12)
 	var encounter: Dictionary = snapshot.encounter
 	page.add_child(label(snapshot.turn.title, &"LedgerHeading"))
 	page.add_child(label(snapshot.turn.opening_line))
+	if show_room_cue:
+		page.add_child(label(snapshot.turn.room_cue.caption, &"PaperCaption"))
 	for entry_event: Dictionary in snapshot.get("entry_events", []):
 		if entry_event.kind == "trip_observation":
 			page.add_child(label(entry_event.title, &"LedgerHeading"))
@@ -66,12 +69,16 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable) -> Dict
 		page.add_child(label("%s · %s" % [term.term, term.definition]))
 	var evidence := evidence_panel(encounter)
 	if evidence != null:
+		if show_page_cue:
+			page.add_child(label(cue.audio_caption, &"PaperCaption"))
 		page.add_child(evidence)
 	var first_choice: Button
 	for choice: Dictionary in encounter.actions:
 		var preview := run.preview_action(choice.id, snapshot.token)
 		var button := action(choice.label, submit.bind(choice.id, snapshot.token))
 		button.disabled = not preview.ok
+		if button.disabled:
+			button.accessibility_description = preview.reason
 		if first_choice == null and not button.disabled:
 			first_choice = button
 		page.add_child(button)
@@ -121,6 +128,7 @@ static func trip_page(snapshot: Dictionary, run: RunState, submit: Callable) -> 
 	send_outside.disabled = not send_preview.ok
 	page.add_child(send_outside)
 	if send_outside.disabled:
+		send_outside.accessibility_description = send_preview.reason
 		page.add_child(label(send_preview.reason, &"PaperCaption"))
 	return {"body": page, "first_choice": keep_inside, "account_context": panel}
 
@@ -198,6 +206,7 @@ static func evidence_panel(encounter: Dictionary) -> Control:
 		figure_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(figure_label)
 		var value := label(figure.value)
+		value.autowrap_mode = TextServer.AUTOWRAP_OFF
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(value)
 		content.add_child(row)

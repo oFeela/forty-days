@@ -1,10 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/app/app_window.gd" id="1_window"]
 [ext_resource type="Script" path="res://scenes/app/app_root.gd" id="2_root"]
 [ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="3_eb_semibold"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/sfx02_two_knocks.wav" id="4_return_knock"]
-[ext_resource type="AudioStream" path="res://assets/audio/effects/sfx06_door_bolt.wav" id="5_release_bolt"]
+[ext_resource type="Script" path="res://scenes/app/watch_audio.gd" id="4_watch_audio"]
 
 [node name="AppWindow" type="Control"]
 layout_mode = 3
@@ -94,12 +93,17 @@ text = "TURN 2"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ReturnKnock" type="AudioStreamPlayer" parent="GameCanvas/GameViewport/AppRoot"]
-stream = ExtResource("4_return_knock")
-volume_db = -6.0
+[node name="WatchAudio" type="Node" parent="GameCanvas/GameViewport/AppRoot"]
+script = ExtResource("4_watch_audio")
+
+[node name="Effects" type="AudioStreamPlayer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
 bus = &"Effects"
 
-[node name="ReleaseBolt" type="AudioStreamPlayer" parent="GameCanvas/GameViewport/AppRoot"]
-stream = ExtResource("5_release_bolt")
-volume_db = -6.0
-bus = &"Effects"
+[node name="Ambience" type="AudioStreamPlayer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
+volume_db = -13.0
+bus = &"Ambience"
+
+[node name="CueTimer" type="Timer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
+one_shot = true
+
+[connection signal="timeout" from="GameCanvas/GameViewport/AppRoot/WatchAudio/CueTimer" to="GameCanvas/GameViewport/AppRoot/WatchAudio" method="_play_next"]

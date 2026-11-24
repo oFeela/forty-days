@@ -59,6 +59,15 @@ func _set_final_door(cleared: bool, reduce_motion: bool) -> void:
 		_tint_transition.finished.connect(_tint.hide)
 
 
+func finish_motion() -> void:
+	if _tint_transition != null and _tint_transition.is_running():
+		_tint_transition.kill()
+	_previous_tint.hide()
+	_doorway.modulate.a = 1.0
+	_tint.modulate.a = 1.0
+	_tint.visible = not (_doorway.visible and _doorway.texture == DOOR_RELEASE)
+
+
 func _set_tint(path: String, reduce_motion: bool) -> void:
 	if _tint.texture.resource_path == path:
 		return

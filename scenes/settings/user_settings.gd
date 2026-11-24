@@ -1,5 +1,7 @@
 extends Node
 
+signal motion_changed(reduced: bool)
+
 const SAVE_PATH := "user://settings.cfg"
 const DEFAULT_EFFECTS := 70
 const DEFAULT_AMBIENCE := 45
@@ -31,6 +33,7 @@ func _ready() -> void:
 func update(effects: int, ambience: int, use_large_text: bool, use_reduce_motion: bool,
 		use_fullscreen: bool) -> Error:
 	var text_changed := large_text != use_large_text
+	var reduce_motion_changed := reduce_motion != use_reduce_motion
 	var fullscreen_changed := fullscreen != use_fullscreen
 	effects_volume = clampi(effects, 0, 100)
 	ambience_volume = clampi(ambience, 0, 100)
@@ -40,6 +43,8 @@ func update(effects: int, ambience: int, use_large_text: bool, use_reduce_motion
 	_apply_audio()
 	if text_changed:
 		_apply_text_size()
+	if reduce_motion_changed:
+		motion_changed.emit(reduce_motion)
 	if fullscreen_changed:
 		_apply_fullscreen()
 	return _save()
@@ -92,12 +97,12 @@ func _apply_volume(bus: StringName, percent: int) -> void:
 func _apply_text_size() -> void:
 	var size := 27 if large_text else 22
 	GAME_THEME.set_default_font_size(size)
-	for type in [&"Label", &"Button", &"PaperButton", &"RationCheck"]:
+	for type in [&"Label", &"Button", &"CheckBox", &"PaperButton", &"RationCheck"]:
 		GAME_THEME.set_font_size(&"font_size", type, size)
 	GAME_THEME.set_type_variation(&"Caption", &"Label")
-	GAME_THEME.set_font_size(&"font_size", &"Caption", 22 if large_text else 18)
 	GAME_THEME.set_type_variation(&"PaperCaption", &"PaperLabel")
-	GAME_THEME.set_font_size(&"font_size", &"PaperCaption", 22 if large_text else 18)
+	for type in [&"Caption", &"PaperCaption", &"StationLabel", &"NextBadge", &"NeedsHelpBadge"]:
+		GAME_THEME.set_font_size(&"font_size", type, 22 if large_text else 18)
 
 
 func _apply_fullscreen() -> void:

@@ -24,6 +24,7 @@
   "clearance": {
     "released": {
       "status": "Cleared",
+      "audio_id": "SFX06",
       "caption": "[The bolt slides back.]",
       "text": "The examiner has cleared this house. The watch is done."
     },

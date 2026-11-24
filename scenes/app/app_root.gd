@@ -13,6 +13,7 @@ const MODAL_PANEL := preload("res://scenes/house/modal_panel.gd")
 const INSPECTION := preload("res://scenes/house/inspection_page.gd")
 const FINAL_ENTRY := preload("res://scenes/ledger/final_entry.gd")
 const REFLECTION_CONTENT := preload("res://game/reflection_content.gd")
+const WATCH_AUDIO := preload("res://scenes/app/watch_audio.gd")
 const TURN_FADE_SECONDS := 0.2
 const TURN_CARD_HOLD_SECONDS := 2.0
 
@@ -29,12 +30,13 @@ var _reflection: Dictionary
 @onready var overlay_host: Control = $OverlayHost
 @onready var transition_fade: ColorRect = $TransitionFade
 @onready var transition_label: Label = $TransitionFade/TurnLabel
-@onready var return_knock: AudioStreamPlayer = $ReturnKnock
-@onready var release_bolt: AudioStreamPlayer = $ReleaseBolt
+@onready var watch_audio: WATCH_AUDIO = $WatchAudio
 
 
 func _ready() -> void:
 	_reflection = REFLECTION_CONTENT.load_data()
+	watch_audio.caption_changed.connect(_update_room_caption)
+	UserSettings.motion_changed.connect(_apply_motion_preference)
 	_show_screen(MAIN_MENU)
 
 
@@ -65,6 +67,10 @@ func _show_screen(scene: PackedScene) -> void:
 		if scene == INTRO:
 			_screen.begin_requested.connect(_begin_watch)
 	screen_host.add_child(_screen)
+	if scene == HOUSE:
+		watch_audio.start_watch(_run.snapshot())
+	else:
+		watch_audio.stop_watch()
 
 
 func _begin_watch() -> void:
@@ -88,6 +94,7 @@ func _open_ledger(_phase: RunState.Phase) -> void:
 		_present_ledger(snapshot)
 	_screen.set_ledger_open(true)
 	_ledger.open(UserSettings.reduce_motion)
+	_update_room_caption()
 
 
 func _present_ledger(snapshot: Dictionary) -> void:
@@ -96,7 +103,11 @@ func _present_ledger(snapshot: Dictionary) -> void:
 	var advance := _submit_ledger.bind(RunState.CONTINUE, snapshot.token)
 	match snapshot.phase:
 		RunState.Phase.ENCOUNTER:
-			var entry := WATCH_ENTRY.build(snapshot, _run, _submit_ledger)
+			var room_cue: Dictionary = snapshot.turn.get("room_cue", {})
+			var entry := WATCH_ENTRY.build(snapshot, _run, _submit_ledger,
+				watch_audio.has_effect(room_cue.get("audio_id", "")),
+				watch_audio.read_encounter(snapshot.encounter)
+			)
 			var footer: Button
 			if entry.read_only:
 				footer = WATCH_ENTRY.action("Continue", advance)
@@ -158,6 +169,7 @@ func _transition_to_next_turn(token: String) -> void:
 	await _animate_turn_fade(1.0)
 	var result := _run.commit_action(RunState.CONTINUE, token)
 	if result.ok:
+		watch_audio.leave_turn()
 		var next_snapshot := _run.snapshot()
 		transition_label.text = "TURN %d" % int(next_snapshot.turn.id.substr(1))
 		transition_label.show()
@@ -168,7 +180,7 @@ func _transition_to_next_turn(token: String) -> void:
 	transition_fade.hide()
 	_turn_transition_active = false
 	if result.ok:
-		_play_return_knock(_run.snapshot())
+		watch_audio.enter_turn(_run.snapshot())
 
 
 func _animate_turn_fade(alpha: float) -> void:
@@ -183,18 +195,25 @@ func _show_committed_result(_result: Dictionary, close_immediately := false) -> 
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
 		_close_ledger(close_immediately)
 		if not _turn_transition_active:
-			_play_return_knock(snapshot)
+			watch_audio.enter_turn(snapshot)
 	else:
 		_present_ledger(snapshot)
-		if snapshot.phase == RunState.Phase.ENDING and snapshot.result.cleared:
-			release_bolt.play()
+		if snapshot.phase == RunState.Phase.ENDING:
+			var clearance: Dictionary = _reflection.clearance.released if snapshot.result.cleared else _reflection.clearance.held
+			watch_audio.show_ending(snapshot.result, clearance)
 
 
-func _play_return_knock(snapshot: Dictionary) -> void:
-	for entry: Dictionary in snapshot.entry_events:
-		if entry.source_id == "X06":
-			return_knock.play()
-			return
+func _update_room_caption() -> void:
+	if _screen_scene == HOUSE:
+		var room_visible := _modals.is_empty() and (_ledger == null or not _ledger.visible)
+		_screen.set_room_caption(watch_audio.caption if room_visible else "")
+
+
+func _apply_motion_preference(reduced: bool) -> void:
+	if reduced and _screen_scene == HOUSE:
+		_screen.finish_motion()
+		if _ledger != null:
+			_ledger.finish_motion()
 
 
 func _close_ledger(immediate := false) -> void:
@@ -203,6 +222,7 @@ func _close_ledger(immediate := false) -> void:
 
 func _restore_room_focus() -> void:
 	_screen.set_ledger_open(false)
+	_update_room_caption()
 
 
 func _can_open_gameplay_view() -> bool:
@@ -271,8 +291,6 @@ func _open_credits() -> void:
 func _leave_ending(destination: PackedScene) -> void:
 	if not _can_open_gameplay_view():
 		return
-	return_knock.stop()
-	release_bolt.stop()
 	_run = null
 	_show_screen(destination)
 
@@ -312,8 +330,6 @@ func _confirm_leave(restart: bool) -> void:
 func _leave_run(restart: bool) -> void:
 	while not _modals.is_empty():
 		_pop_modal()
-	return_knock.stop()
-	release_bolt.stop()
 	if restart:
 		_begin_watch()
 	else:
@@ -334,6 +350,7 @@ func _push_modal(view: Control, kind: StringName, first_focus: Control = null) -
 	if behind is LedgerShell:
 		frame["scroll"] = behind.scroll_position()
 	_modals.append(frame)
+	_update_room_caption()
 	behind.process_mode = Node.PROCESS_MODE_DISABLED
 	overlay_host.add_child(view)
 	if first_focus != null:
@@ -352,6 +369,7 @@ func _pop_modal() -> void:
 		focus.grab_focus()
 	if frame.has("scroll"):
 		frame.behind.restore_scroll(frame.scroll)
+	_update_room_caption()
 
 
 func _go_back() -> void:
