@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dhnrg118ubf8o" path="res://scenes/house/house.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/house/ward_room.tscn" id="2_room"]
 [ext_resource type="Theme" uid="uid://tee0xkjmk1iy" path="res://assets/ui/ui01_forty_days_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" uid="uid://dfc6jwfm6bitn" path="res://assets/ui/ui06_ledger_closed.png" id="4_closed_ledger"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_caption"]
 content_margin_left = 12.0
@@ -284,13 +285,23 @@ custom_minimum_size = Vector2(96, 44)
 layout_mode = 2
 text = "Pause"
 
-[node name="OpenLedger" type="Button" parent="." unique_id=1926454718]
+[node name="OpenLedger" type="TextureButton" parent="." unique_id=1926454718]
+custom_minimum_size = Vector2(128, 80)
 layout_mode = 0
 offset_left = 24.0
-offset_top = 642.0
-offset_right = 340.0
-offset_bottom = 686.0
-text = "Open today’s ledger"
+offset_top = 616.0
+offset_right = 152.0
+offset_bottom = 696.0
+texture_normal = ExtResource("4_closed_ledger")
+texture_hover = ExtResource("4_closed_ledger")
+texture_pressed = ExtResource("4_closed_ledger")
+texture_focused = ExtResource("4_closed_ledger")
+texture_disabled = ExtResource("4_closed_ledger")
+ignore_texture_size = true
+stretch_mode = 0
+mouse_default_cursor_shape = 2
+accessibility_name = "Open today’s ledger"
+tooltip_text = "Open today’s ledger"
 
 [node name="RoomCaption" type="PanelContainer" parent="."]
 visible = false

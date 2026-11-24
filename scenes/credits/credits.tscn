@@ -56,10 +56,10 @@ script = ExtResource("3_reading")
 [node name="Margin" type="MarginContainer" parent="Panel/Content/Reading"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_bottom = 14
 
 [node name="Entries" type="VBoxContainer" parent="Panel/Content/Reading/Margin"]
 unique_name_in_owner = true

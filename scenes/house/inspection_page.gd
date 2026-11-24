@@ -2,12 +2,12 @@ extends RefCounted
 
 const PANEL := preload("res://scenes/house/modal_panel.gd")
 const STOCK := {
-	"IT01": [preload("res://assets/ui/icons/ui02_food.png"), "portions", "One portion feeds one person for a turn."],
-	"IT02": [preload("res://assets/ui/icons/ui02_coin.png"), "units", "For a gift or a message. Two coins can provide a working reserve."],
-	"IT03": [preload("res://assets/ui/icons/ui02_lamp_oil.png"), "uses", "One use shared by all lamp choices."],
-	"IT04": [preload("res://assets/ui/icons/ui02_vinegar.png"), "uses", "One use for reassurance."],
-	"IT05": [preload("res://assets/ui/icons/ui02_wool_blanket.png"), "", "Reusable for warmth."],
-	"IT06": [preload("res://assets/ui/icons/ui02_mending_kit.png"), "", "Reusable to prepare work when an order is available."],
+	"IT01": [preload("res://assets/ui/icons/ui02_food.png"), "portions"],
+	"IT02": [preload("res://assets/ui/icons/ui02_coin.png"), "units"],
+	"IT03": [preload("res://assets/ui/icons/ui02_lamp_oil.png"), "uses"],
+	"IT04": [preload("res://assets/ui/icons/ui02_vinegar.png"), "uses"],
+	"IT05": [preload("res://assets/ui/icons/ui02_wool_blanket.png"), ""],
+	"IT06": [preload("res://assets/ui/icons/ui02_mending_kit.png"), ""],
 }
 
 
@@ -51,7 +51,6 @@ static func _bed_copy(snapshot: Dictionary) -> String:
 static func _supplies(stock: Dictionary) -> Control:
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 9)
-	body.add_child(PANEL.label("You know what you have."))
 	for id: String in RunContent.ITEM_IDS:
 		var item: Array = STOCK[id]
 		var row := HBoxContainer.new()
@@ -74,7 +73,6 @@ static func _supplies(stock: Dictionary) -> Control:
 			unit = unit.trim_suffix("s")
 		var amount := ("%d %s" % [stock[id], unit]).strip_edges()
 		prose.add_child(PANEL.label("%s · %s" % [RunState.ITEM_NAMES[id], amount]))
-		prose.add_child(PANEL.label(item[2], &"Caption"))
 	return body
 
 
