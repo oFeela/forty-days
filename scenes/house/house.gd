@@ -27,6 +27,8 @@ var _ledger_seen := false
 @onready var _ledger_button: Button = $OpenLedger
 @onready var _history_button: Button = $TopActions/PastEntries
 @onready var _pause_button: Button = $TopActions/Pause
+@onready var _caption: PanelContainer = $RoomCaption
+@onready var _caption_text: Label = $RoomCaption/Text
 
 
 func _ready() -> void:
@@ -40,10 +42,14 @@ func _ready() -> void:
 		var id: String = button.get_meta("target_id")
 		_spots[id] = button
 		_labels[id] = button.accessibility_name
+		if id == "ST05":
+			button.tooltip_text = "Customers’ names used to fill this book."
+			button.accessibility_description = button.tooltip_text
 		for style: String in ["normal", "disabled"]:
 			button.add_theme_stylebox_override(style, empty)
-		for style: String in ["hover", "pressed", "focus", "hover_pressed"]:
+		for style: String in ["hover", "pressed", "hover_pressed"]:
 			button.add_theme_stylebox_override(style, outline)
+		button.add_theme_stylebox_override("focus", outline)
 		button.pressed.connect(_on_hotspot_pressed.bind(id))
 		button.mouse_entered.connect(_refresh_tag_visibility.bind(id))
 		button.mouse_exited.connect(_refresh_tag_visibility.bind(id))
@@ -78,6 +84,11 @@ func _render() -> void:
 	_date.text = "Days %d–%d  ·  %s" % [
 		_snapshot.turn.start_day, _snapshot.turn.end_day, _snapshot.turn.date_label,
 	]
+	if _snapshot.phase == RunState.Phase.ENDING:
+		_date.text = _snapshot.result.date_label
+		if _snapshot.result.id == "END01":
+			_spots["CH02"].position = Vector2(1072, 400)
+			_spots["CH02"].size = Vector2(120, 220)
 	_refresh_ledger_label()
 	_active_station = ""
 	if _snapshot.phase == RunState.Phase.ENCOUNTER:
@@ -130,6 +141,15 @@ func _request_ledger() -> void:
 		ledger_requested.emit(_snapshot.phase)
 
 
+func set_room_caption(text: String) -> void:
+	_caption_text.text = text
+	_caption.visible = not text.is_empty()
+
+
+func finish_motion() -> void:
+	_room.finish_motion()
+
+
 func set_ledger_open(is_open: bool) -> void:
 	if is_open:
 		_ledger_caller = get_viewport().gui_get_focus_owner()
@@ -147,6 +167,9 @@ func set_ledger_open(is_open: bool) -> void:
 
 
 func _refresh_ledger_label() -> void:
+	if _snapshot.phase == RunState.Phase.ENDING:
+		_ledger_button.text = "Read the final ledger"
+		return
 	var seen: bool = _ledger_seen or _snapshot.phase != RunState.Phase.ENCOUNTER
 	_ledger_button.text = "Return to ledger" if seen else "Open today’s ledger"
 

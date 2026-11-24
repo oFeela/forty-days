@@ -3,30 +3,46 @@ extends Control
 const MAIN_MENU := preload("res://scenes/main_menu/main_menu.tscn")
 const SETTINGS := preload("res://scenes/settings/settings.tscn")
 const INTRO := preload("res://scenes/intro/intro.tscn")
-const CREDITS := preload("res://scenes/credits/credits_placeholder.tscn")
+const CREDITS := preload("res://scenes/credits/credits.tscn")
 const HOUSE := preload("res://scenes/house/house.tscn")
 const LEDGER := preload("res://scenes/ledger/ledger_shell.tscn")
 const WATCH_ENTRY := preload("res://scenes/ledger/watch_entry.gd")
 const RATION_PAGE := preload("res://scenes/ledger/ration_page.gd")
+const PAST_ENTRIES := preload("res://scenes/ledger/past_entries.gd")
+const MODAL_PANEL := preload("res://scenes/house/modal_panel.gd")
+const INSPECTION := preload("res://scenes/house/inspection_page.gd")
+const FINAL_ENTRY := preload("res://scenes/ledger/final_entry.gd")
+const REFLECTION_CONTENT := preload("res://game/reflection_content.gd")
+const WATCH_AUDIO := preload("res://scenes/app/watch_audio.gd")
+const TURN_FADE_SECONDS := 0.2
+const TURN_CARD_HOLD_SECONDS := 2.0
 
 var _screen: Control
-var _overlay: Control
+var _modals: Array[Dictionary] = []
 var _screen_scene: PackedScene
 var _run: RunState
 var _ledger: LedgerShell
 var _ledger_token := ""
+var _turn_transition_active := false
+var _reflection: Dictionary
 
 @onready var screen_host: Control = $ScreenHost
 @onready var overlay_host: Control = $OverlayHost
+@onready var transition_fade: ColorRect = $TransitionFade
+@onready var transition_label: Label = $TransitionFade/TurnLabel
+@onready var watch_audio: WATCH_AUDIO = $WatchAudio
 
 
 func _ready() -> void:
+	_reflection = REFLECTION_CONTENT.load_data()
+	watch_audio.caption_changed.connect(_update_room_caption)
+	UserSettings.motion_changed.connect(_apply_motion_preference)
 	_show_screen(MAIN_MENU)
 
 
 func _show_screen(scene: PackedScene) -> void:
 	if _ledger != null:
-		_ledger.hide()
+		overlay_host.remove_child(_ledger)
 		_ledger.queue_free()
 		_ledger = null
 		_ledger_token = ""
@@ -37,17 +53,24 @@ func _show_screen(scene: PackedScene) -> void:
 	_screen = scene.instantiate()
 	if scene == MAIN_MENU:
 		_screen.start_requested.connect(_show_screen.bind(INTRO))
-		_screen.credits_requested.connect(_show_screen.bind(CREDITS))
+		_screen.credits_requested.connect(_open_credits)
 		_screen.settings_requested.connect(_open_settings)
 		_screen.quit_requested.connect(_quit)
 	elif scene == HOUSE:
 		_screen.present(_run.snapshot(), UserSettings.reduce_motion)
 		_screen.ledger_requested.connect(_open_ledger)
+		_screen.inspection_requested.connect(_open_inspection)
+		_screen.history_requested.connect(_open_history)
+		_screen.pause_requested.connect(_open_pause)
 	else:
 		_screen.back_requested.connect(_go_back)
 		if scene == INTRO:
 			_screen.begin_requested.connect(_begin_watch)
 	screen_host.add_child(_screen)
+	if scene == HOUSE:
+		watch_audio.start_watch(_run.snapshot())
+	else:
+		watch_audio.stop_watch()
 
 
 func _begin_watch() -> void:
@@ -57,18 +80,21 @@ func _begin_watch() -> void:
 
 
 func _open_ledger(_phase: RunState.Phase) -> void:
-	if _ledger != null and _ledger.visible:
+	if not _can_open_gameplay_view() or (_ledger != null and _ledger.visible):
 		return
 	if _ledger == null:
 		_ledger = LEDGER.instantiate()
 		_ledger.look_around_requested.connect(_close_ledger)
+		_ledger.history_requested.connect(_open_history)
 		_ledger.closed.connect(_restore_room_focus)
 		overlay_host.add_child(_ledger)
+		_ledger.enable_history_navigation()
 	var snapshot := _run.snapshot()
 	if _ledger_token != snapshot.token:
 		_present_ledger(snapshot)
 	_screen.set_ledger_open(true)
 	_ledger.open(UserSettings.reduce_motion)
+	_update_room_caption()
 
 
 func _present_ledger(snapshot: Dictionary) -> void:
@@ -77,74 +103,304 @@ func _present_ledger(snapshot: Dictionary) -> void:
 	var advance := _submit_ledger.bind(RunState.CONTINUE, snapshot.token)
 	match snapshot.phase:
 		RunState.Phase.ENCOUNTER:
-			var entry := WATCH_ENTRY.build(snapshot, _run, _submit_ledger)
+			var room_cue: Dictionary = snapshot.turn.get("room_cue", {})
+			var entry := WATCH_ENTRY.build(snapshot, _run, _submit_ledger,
+				watch_audio.has_effect(room_cue.get("audio_id", "")),
+				watch_audio.read_encounter(snapshot.encounter)
+			)
 			var footer: Button
-			if entry.first_choice != null:
+			if entry.read_only:
+				footer = WATCH_ENTRY.action("Continue", advance)
+			elif entry.first_choice != null:
 				footer = WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(entry.first_choice))
 			_ledger.set_page(entry.body, footer)
-		RunState.Phase.ENCOUNTER_RESULT:
+		RunState.Phase.TRIP_CHOICE:
+			var trip := WATCH_ENTRY.trip_page(snapshot, _run, _submit_ledger)
+			var footer := WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(trip.first_choice))
+			_ledger.set_page(trip.body, footer, trip.account_context, true)
+		RunState.Phase.ENCOUNTER_RESULT, RunState.Phase.TRIP_RESULT:
 			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action("Continue", advance))
 		RunState.Phase.RATIONS:
 			var rations := RATION_PAGE.new()
-			var page := rations.build(_run, snapshot, _submit_ledger)
+			var page := rations.build(_run, snapshot, _submit_ledger, _open_ration_help)
 			_ledger.set_page(rations, page.confirmation, page.account_context)
 		RunState.Phase.TURN_CLOSE:
 			var page: Control = WATCH_ENTRY.turn_close(snapshot)
+			if snapshot.turn.id == "T08":
+				var morning := WATCH_ENTRY.action("See the morning after", _submit_ledger.bind(RunState.SEE_MORNING, snapshot.token))
+				_ledger.set_page(page, morning)
+				return
 			var next := WATCH_ENTRY.action("Next turn", advance)
 			var preview := _run.preview_action(RunState.CONTINUE, snapshot.token)
 			next.disabled = not preview.ok
 			if next.disabled:
 				page.add_child(WATCH_ENTRY.label(preview.reason, &"PaperCaption"))
 			_ledger.set_page(page, next)
+		RunState.Phase.ENDING:
+			var page := FINAL_ENTRY.ending(snapshot.result, _reflection,
+				_leave_ending.bind(INTRO), _leave_ending.bind(MAIN_MENU)
+			)
+			_ledger.set_page(page, WATCH_ENTRY.action("Historical notes", _open_household_notes),
+				FINAL_ENTRY.remaining_stock(snapshot.result.stock)
+			)
 
 
 func _submit_ledger(action_id: String, token: String, recipient_ids: Array = []) -> void:
-	if _ledger == null or not _ledger.can_submit() or token != _ledger_token:
+	if not _can_open_gameplay_view() or _ledger == null or not _ledger.can_submit() or token != _ledger_token:
+		return
+	if action_id == RunState.CONTINUE and _run.snapshot().phase == RunState.Phase.TURN_CLOSE:
+		if UserSettings.reduce_motion:
+			var reduced_motion_result := _run.commit_action(action_id, token, recipient_ids)
+			if reduced_motion_result.ok:
+				_show_committed_result(reduced_motion_result, true)
+		else:
+			_transition_to_next_turn(token)
 		return
 	var result := _run.commit_action(action_id, token, recipient_ids)
 	if not result.ok:
 		return
+	_show_committed_result(result)
+
+
+func _transition_to_next_turn(token: String) -> void:
+	_turn_transition_active = true
+	transition_fade.modulate.a = 0.0
+	transition_fade.show()
+	await _animate_turn_fade(1.0)
+	var result := _run.commit_action(RunState.CONTINUE, token)
+	if result.ok:
+		watch_audio.leave_turn()
+		var next_snapshot := _run.snapshot()
+		transition_label.text = "TURN %d" % int(next_snapshot.turn.id.substr(1))
+		transition_label.show()
+		_show_committed_result(result, true)
+		await get_tree().create_timer(TURN_CARD_HOLD_SECONDS).timeout
+		transition_label.hide()
+	await _animate_turn_fade(0.0)
+	transition_fade.hide()
+	_turn_transition_active = false
+	if result.ok:
+		watch_audio.enter_turn(_run.snapshot())
+
+
+func _animate_turn_fade(alpha: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(transition_fade, "modulate:a", alpha, TURN_FADE_SECONDS)
+	await tween.finished
+
+
+func _show_committed_result(_result: Dictionary, close_immediately := false) -> void:
 	var snapshot := _run.snapshot()
 	_screen.present(snapshot, UserSettings.reduce_motion)
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
-		_close_ledger()
+		_close_ledger(close_immediately)
+		if not _turn_transition_active:
+			watch_audio.enter_turn(snapshot)
 	else:
 		_present_ledger(snapshot)
+		if snapshot.phase == RunState.Phase.ENDING:
+			var clearance: Dictionary = _reflection.clearance.released if snapshot.result.cleared else _reflection.clearance.held
+			watch_audio.show_ending(snapshot.result, clearance)
 
 
-func _close_ledger() -> void:
-	_ledger.close(UserSettings.reduce_motion)
+func _update_room_caption() -> void:
+	if _screen_scene == HOUSE:
+		var room_visible := _modals.is_empty() and (_ledger == null or not _ledger.visible)
+		_screen.set_room_caption(watch_audio.caption if room_visible else "")
+
+
+func _apply_motion_preference(reduced: bool) -> void:
+	if reduced and _screen_scene == HOUSE:
+		_screen.finish_motion()
+		if _ledger != null:
+			_ledger.finish_motion()
+
+
+func _close_ledger(immediate := false) -> void:
+	_ledger.close(immediate or UserSettings.reduce_motion)
 
 
 func _restore_room_focus() -> void:
 	_screen.set_ledger_open(false)
+	_update_room_caption()
+
+
+func _can_open_gameplay_view() -> bool:
+	return (
+		_screen_scene == HOUSE and not _turn_transition_active and _modals.is_empty()
+		and (_ledger == null or not _ledger.visible or _ledger.can_submit())
+	)
+
+
+func _open_inspection(target_id: String) -> void:
+	if not _can_open_gameplay_view():
+		return
+	var detail := INSPECTION.build(target_id, _run.snapshot())
+	if detail.is_empty():
+		return
+	var panel := MODAL_PANEL.new()
+	panel.build(detail.title, detail.body, {"Close": _pop_modal}, detail.reading_height)
+	_push_modal(panel, &"inspection", panel.initial_focus)
+
+
+func _open_ration_help() -> void:
+	if not _can_open_gameplay_view():
+		return
+	var panel := MODAL_PANEL.new()
+	panel.build("Ration help", MODAL_PANEL.label(RATION_PAGE.RULES), {"Close": _pop_modal})
+	_push_modal(panel, &"inspection", panel.initial_focus)
+
+
+func _open_history() -> void:
+	if not _can_open_gameplay_view():
+		return
+	var snapshot := _run.snapshot()
+	_open_book_modal(&"history", snapshot, PAST_ENTRIES.build(snapshot.history))
+
+
+func _open_household_notes() -> void:
+	var snapshot := _run.snapshot()
+	var body := FINAL_ENTRY.household_notes(snapshot.result, _reflection.notes.household)
+	_open_book_modal(&"notes", snapshot, body, WATCH_ENTRY.action("Next", _open_source_notes))
+
+
+func _open_source_notes() -> void:
+	var body := FINAL_ENTRY.source_notes(_reflection.notes.sources)
+	_open_book_modal(&"notes", _run.snapshot(), body, WATCH_ENTRY.action("Sources and Credits", _open_credits))
+
+
+func _open_book_modal(kind: StringName, snapshot: Dictionary, body: Control, footer: Control = null) -> void:
+	var overlay: LedgerShell = LEDGER.instantiate()
+	overlay.look_around_requested.connect(_pop_modal)
+	_push_modal(overlay, kind)
+	overlay.use_back_label()
+	overlay.present_account(snapshot)
+	overlay.set_page(body, footer)
+	var over_book := _ledger != null and _ledger.visible
+	overlay.get_node("Scrim").visible = not over_book
+	overlay.open(UserSettings.reduce_motion or over_book)
+
+
+func _open_credits() -> void:
+	var credits := CREDITS.instantiate()
+	credits.back_requested.connect(_pop_modal)
+	_push_modal(credits, &"credits")
+	credits.present(_reflection)
+
+
+func _leave_ending(destination: PackedScene) -> void:
+	if not _can_open_gameplay_view():
+		return
+	_run = null
+	_show_screen(destination)
+
+
+func _open_pause() -> void:
+	if not _can_open_gameplay_view():
+		return
+	var panel := MODAL_PANEL.new()
+	panel.build("Paused", null, {
+		"Resume": _pop_modal,
+		"Settings": _open_settings,
+		"Restart run": _confirm_leave.bind(true),
+		"Main menu": _confirm_leave.bind(false),
+	})
+	_push_modal(panel, &"pause", panel.initial_focus)
 
 
 func _open_settings() -> void:
-	if _overlay != null:
-		return
-	_screen.set_settings_open(true)
-	_overlay = SETTINGS.instantiate()
-	_overlay.back_requested.connect(_go_back)
-	overlay_host.add_child(_overlay)
+	var settings := SETTINGS.instantiate()
+	settings.back_requested.connect(_pop_modal)
+	_push_modal(settings, &"settings")
+	if _screen_scene == MAIN_MENU:
+		_screen.set_settings_open(true)
+
+
+func _confirm_leave(restart: bool) -> void:
+	var action := "Restart run" if restart else "Main menu"
+	var title := "Confirm restart" if restart else "Return to main menu"
+	var panel := MODAL_PANEL.new()
+	panel.build(title, MODAL_PANEL.label("Leave this run? Its progress will be lost."), {
+		"Cancel": _pop_modal,
+		action: _leave_run.bind(restart),
+	})
+	_push_modal(panel, &"confirm", panel.initial_focus)
+
+
+func _leave_run(restart: bool) -> void:
+	while not _modals.is_empty():
+		_pop_modal()
+	if restart:
+		_begin_watch()
+	else:
+		_run = null
+		_show_screen(MAIN_MENU)
+
+
+func _push_modal(view: Control, kind: StringName, first_focus: Control = null) -> void:
+	var behind := _screen
+	if not _modals.is_empty():
+		behind = _modals.back().view
+	elif _ledger != null and _ledger.visible:
+		behind = _ledger
+	var frame := {
+		"view": view, "kind": kind, "behind": behind, "process_mode": behind.process_mode,
+		"focus": get_viewport().gui_get_focus_owner(),
+	}
+	if behind is LedgerShell:
+		frame["scroll"] = behind.scroll_position()
+	_modals.append(frame)
+	_update_room_caption()
+	behind.process_mode = Node.PROCESS_MODE_DISABLED
+	overlay_host.add_child(view)
+	if first_focus != null:
+		first_focus.grab_focus()
+
+
+func _pop_modal() -> void:
+	var frame: Dictionary = _modals.pop_back()
+	overlay_host.remove_child(frame.view)
+	frame.view.queue_free()
+	frame.behind.process_mode = frame.process_mode
+	if _screen_scene == MAIN_MENU and frame.kind == &"settings":
+		_screen.set_settings_open(false)
+	var focus: Control = frame.focus
+	if is_instance_valid(focus) and focus.is_visible_in_tree():
+		focus.grab_focus()
+	if frame.has("scroll"):
+		frame.behind.restore_scroll(frame.scroll)
+	_update_room_caption()
 
 
 func _go_back() -> void:
-	if _overlay != null:
-		_overlay.queue_free()
-		overlay_host.remove_child(_overlay)
-		_overlay = null
-		_screen.set_settings_open(false)
+	if not _modals.is_empty():
+		_pop_modal()
 	elif _screen_scene == HOUSE:
-		_screen.request_pause()
+		_open_pause()
 	elif _screen_scene != MAIN_MENU:
 		_show_screen(MAIN_MENU)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and (_overlay != null or _screen_scene != MAIN_MENU):
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	if event.is_echo() and event.is_action_pressed("ui_accept", true):
 		get_viewport().set_input_as_handled()
-		_go_back()
+		return
+	if event.is_action_pressed("ui_cancel", true) and (not _modals.is_empty() or _screen_scene != MAIN_MENU):
+		get_viewport().set_input_as_handled()
+		if not event.is_echo() and not _turn_transition_active:
+			_go_back()
+	elif event.pressed and event.keycode == KEY_L and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed:
+		if _screen_scene != HOUSE:
+			return
+		get_viewport().set_input_as_handled()
+		if event.is_echo() or _turn_transition_active:
+			return
+		if _modals.is_empty():
+			_open_history()
+		elif _modals.back().kind == &"history":
+			_pop_modal()
 
 
 func _quit() -> void:

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/settings/settings.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="2_theme"]
-[ext_resource type="FontFile" path="res://assets/ui/fonts/source_sans_3_semibold.ttf" id="3_semibold"]
+[ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="3_eb_semibold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
 content_margin_top = 4.0
@@ -87,7 +87,7 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_semibold")
+theme_override_fonts/font = ExtResource("3_eb_semibold")
 theme_override_font_sizes/font_size = 36
 text = "Settings"
 

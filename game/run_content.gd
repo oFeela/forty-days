@@ -15,6 +15,8 @@ const SECONDS_PER_DAY := 86400
 
 var _turns: Array
 var _encounters: Dictionary
+var _follow_ups: Dictionary
+var _trip: Dictionary
 
 
 static func load_file(path: String = DEFAULT_PATH) -> RunContent:
@@ -35,6 +37,9 @@ static func load_file(path: String = DEFAULT_PATH) -> RunContent:
 	content._turns = json.data.turns
 	for encounter: Dictionary in json.data.encounters:
 		content._encounters[encounter.id] = encounter
+	for follow_up: Dictionary in json.data.get("follow_ups", []):
+		content._follow_ups[follow_up.id] = follow_up
+	content._trip = json.data.get("trip", {})
 	return content
 
 
@@ -47,6 +52,15 @@ func turn(number: int) -> Dictionary:
 func encounter(id: String) -> Dictionary:
 	var record: Dictionary = _encounters.get(id, {})
 	return record.duplicate(true)
+
+
+func follow_up(id: String) -> Dictionary:
+	var record: Dictionary = _follow_ups.get(id, {})
+	return record.duplicate(true)
+
+
+func trip() -> Dictionary:
+	return _trip.duplicate(true)
 
 
 ## The calendar can reference encounters that will be authored in a later task.
@@ -78,6 +92,10 @@ static func validate(data: Variant) -> String:
 		if not _text(turn_data.get("title")) or not _text(turn_data.get("opening_line")) \
 				or not _text(turn_data.get("date_label")) or not _text(turn_data.get("tint")):
 			return "Turn %d is missing presentation fields." % turn_number
+		if turn_data.has("room_cue"):
+			var cue: Variant = turn_data.room_cue
+			if not cue is Dictionary or not _text(cue.get("audio_id")) or not _text(cue.get("caption")):
+				return "Turn %d has an invalid room cue." % turn_number
 		stations[encounter_id] = turn_data.station_id
 
 	var seen: Dictionary = {}
@@ -87,17 +105,82 @@ static func validate(data: Variant) -> String:
 		var id: String = record.id
 		if record.get("station_id") != stations[id] or not _valid_dialogue(record.get("dialogue")):
 			return "%s has an invalid station or dialogue." % id
-		var issue := _validate_actions(id, record.get("actions"))
+		if not _valid_conditional_dialogue(record.get("conditional_dialogue", [])):
+			return "%s has invalid conditional dialogue." % id
+		var issue := _validate_actions(id, record.get("actions"), record.get("read_only", false))
 		if not issue.is_empty():
 			return issue
 		seen[id] = true
+	var follow_ups: Variant = data.get("follow_ups", [])
+	if not follow_ups is Array:
+		return "Expected a follow_ups array."
+	var seen_follow_ups: Dictionary = {}
+	for record: Variant in follow_ups:
+		if not record is Dictionary:
+			return "Expected a complete follow-up record."
+		var id: Variant = record.get("id")
+		var turn_number: Variant = record.get("turn_number")
+		if not id is String or seen_follow_ups.has(id) \
+				or not (turn_number is int or turn_number is float):
+			return "Follow-up has an invalid ID or turn number."
+		if turn_number != int(turn_number) or turn_number < 1 or turn_number > TURN_COUNT:
+			return "Follow-up has an invalid ID or turn number."
+		var scheduled_turn: Dictionary = turns[int(turn_number) - 1]
+		if id not in scheduled_turn.get("entry_ids", []):
+			return "%s is not scheduled on its declared turn." % id
+		if not _refs(record.get("requires_flags"), FLAG_IDS) \
+				or not _valid_line(record.get("line")) \
+				or not _text(record.get("record_label")) \
+				or not _counts(record.get("weariness_deltas"), HOUSEHOLD_IDS, -8, 8):
+			return "%s has invalid follow-up content or effects." % id
+		seen_follow_ups[id] = true
 	if not seen.has("E01"):
 		return "E01 is required to start the watch."
+	if not seen.has("E05") and not data.has("trip"):
+		return ""
+	return _validate_trip(data.get("trip"))
+
+
+static func _validate_trip(trip_data: Variant) -> String:
+	if not trip_data is Dictionary:
+		return "Expected a trip record."
+	var decision: Variant = trip_data.get("decision")
+	if not decision is Dictionary or decision.get("id") != "X05" \
+			or not _text(decision.get("title")) or not _valid_dialogue(decision.get("dialogue")) \
+			or not _text(decision.get("note")):
+		return "X05 has an invalid decision record."
+	var choices: Variant = decision.get("choices")
+	if not choices is Array or choices.size() != 2:
+		return "X05 requires a Stay choice and a Send choice."
+	for i in range(choices.size()):
+		var choice: Variant = choices[i]
+		var id := "X05.%s" % String.chr(65 + i)
+		if not choice is Dictionary or choice.get("id") != id \
+				or not _text(choice.get("label")) or not _valid_line(choice.get("reaction")):
+			return "Expected a complete choice record for %s." % id
+	var outcomes: Variant = trip_data.get("outcomes")
+	var bands := {"safe": 55, "caught": 80, "illness": 95, "fatal": 100}
+	if not outcomes is Array or outcomes.size() != bands.size():
+		return "Expected all four X05 outcome bands."
+	for i in range(outcomes.size()):
+		var band: Variant = outcomes[i]
+		var id: String = bands.keys()[i]
+		if not band is Dictionary or band.get("id") != id or band.get("max_roll") != bands[id] \
+				or not _text(band.get("label")):
+			return "Invalid X05 band for %s." % id
+	for key: String in ["return_food", "return_caught", "new_fever", "death", "held_alive", "held_deceased"]:
+		var record: Variant = trip_data.get(key)
+		if not record is Dictionary or not _text(record.get("record_label")) \
+				or not _valid_dialogue(record.get("dialogue")):
+			return "Invalid trip entry for %s." % key
 	return ""
 
 
-static func _validate_actions(encounter_id: String, actions: Variant) -> String:
-	if not actions is Array or (encounter_id == "E01" and actions.size() != 2):
+static func _validate_actions(encounter_id: String, actions: Variant, read_only: Variant) -> String:
+	if not read_only is bool:
+		return "%s has an invalid read_only setting." % encounter_id
+	if not actions is Array or (encounter_id == "E01" and actions.size() != 2) \
+			or (read_only and not actions.is_empty()) or (not read_only and actions.is_empty()):
 		return "%s has an invalid actions array." % encounter_id
 	for i in range(actions.size()):
 		var action: Variant = actions[i]
@@ -109,6 +192,7 @@ static func _validate_actions(encounter_id: String, actions: Variant) -> String:
 			return "%s references an unknown or duplicate flag." % id
 		if not _counts(action.get("requires_stock"), ITEM_IDS, 1, 21) \
 				or not _counts(action.get("stock_costs"), ITEM_IDS, 1, 21) \
+				or not _counts(action.get("requires_weariness_below", {}), HOUSEHOLD_IDS, 1, 8) \
 				or not _counts(action.get("weariness_deltas"), HOUSEHOLD_IDS, -8, 8):
 			return "%s has invalid stock or Weariness effects." % id
 	return ""
@@ -120,6 +204,21 @@ static func _valid_dialogue(lines: Variant) -> bool:
 	for line: Variant in lines:
 		if not _valid_line(line):
 			return false
+	return true
+
+
+static func _valid_conditional_dialogue(lines: Variant) -> bool:
+	if not lines is Array:
+		return false
+	var seen: Dictionary = {}
+	for entry: Variant in lines:
+		if not entry is Dictionary or entry.get("flag") not in FLAG_IDS \
+				or not entry.get("when_set") is bool or not _valid_line(entry.get("line")):
+			return false
+		var key := "%s:%s" % [entry.flag, entry.when_set]
+		if seen.has(key):
+			return false
+		seen[key] = true
 	return true
 
 

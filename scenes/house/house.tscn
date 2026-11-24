@@ -4,6 +4,13 @@
 [ext_resource type="PackedScene" path="res://scenes/house/ward_room.tscn" id="2_room"]
 [ext_resource type="Theme" uid="uid://tee0xkjmk1iy" path="res://assets/ui/ui01_forty_days_theme.tres" id="3_theme"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_caption"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.153, 0.137, 0.165, 1)
+
 [node name="House" type="Control" unique_id=1541442622]
 layout_mode = 3
 anchors_preset = 15
@@ -37,9 +44,13 @@ accessibility_name = "Examine the door"
 metadata/target_id = "ST01"
 
 [node name="Tags" type="HBoxContainer" parent="Hotspots/Door" unique_id=1827105099]
-layout_mode = 0
-offset_left = 6.0
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -190.0
 offset_top = 20.0
+offset_right = -8.0
+grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 4
 
@@ -280,6 +291,30 @@ offset_top = 642.0
 offset_right = 340.0
 offset_bottom = 686.0
 text = "Open today’s ledger"
+
+[node name="RoomCaption" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -440.0
+offset_top = -126.0
+offset_right = -24.0
+offset_bottom = -80.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Text" type="Label" parent="RoomCaption"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Caption"
+autowrap_mode = 3
+max_lines_visible = 2
 
 [connection signal="pressed" from="TopActions/PastEntries" to="." method="_request_history"]
 [connection signal="pressed" from="TopActions/Pause" to="." method="request_pause"]

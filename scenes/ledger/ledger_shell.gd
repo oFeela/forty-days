@@ -2,6 +2,7 @@ class_name LedgerShell
 extends Control
 
 signal look_around_requested
+signal history_requested
 signal closed
 
 const MOTION_SECONDS := 0.18
@@ -13,6 +14,7 @@ var _closing := false
 var _previous_focus: Control
 
 @onready var _book: Control = $Book
+@onready var _account_scroll: ScrollContainer = $Book/Account/Scroll
 @onready var _date: Label = $Book/Account/Scroll/Entries/Date
 @onready var _food: Label = $Book/Account/Scroll/Entries/Food
 @onready var _people: VBoxContainer = $Book/Account/Scroll/Entries/People
@@ -20,11 +22,12 @@ var _previous_focus: Control
 @onready var _reading: ScrollContainer = $Book/Reading
 @onready var _page: VBoxContainer = $Book/Reading/PageMargin/Page
 @onready var _footer: HBoxContainer = $Book/Footer
-@onready var _return_button: Button = $Book/Account/LookAround
+@onready var _return_button: Button = $Book/Account/Navigation/LookAround
+@onready var _history_button: Button = $Book/Account/Navigation/PastEntries
 
 
 func present_account(snapshot: Dictionary) -> void:
-	_date.text = snapshot.turn.date_label
+	_date.text = snapshot.result.date_label if snapshot.phase == RunState.Phase.ENDING else snapshot.turn.date_label
 	_food.text = "Food  %d portions" % snapshot.stock[RunState.FOOD]
 	_clear(_people)
 	for person: Dictionary in snapshot.people:
@@ -55,17 +58,37 @@ func present_intro(stock: Dictionary) -> void:
 	_return_button.text = "Back"
 
 
+func enable_history_navigation() -> void:
+	_history_button.show()
+
+
+func use_back_label() -> void:
+	_return_button.text = "Back"
+
+
+func scroll_position() -> Vector2i:
+	return Vector2i(_account_scroll.scroll_vertical, _reading.scroll_vertical)
+
+
+func restore_scroll(position: Vector2i) -> void:
+	_account_scroll.scroll_vertical = position.x
+	_reading.scroll_vertical = position.y
+
+
 ## Replace the contents for a new page. Hide and reopen the shell to retain them.
-func set_page(body: Control, footer: Control = null, account_context: Control = null) -> void:
+func set_page(body: Control, footer: Control = null, account_context: Control = null,
+		context_before_roster := false) -> void:
 	_previous_focus = null
 	_clear(_page)
 	_clear(_footer)
 	_clear(_account_context)
+	_account_context.get_parent().move_child(_account_context, _food.get_index() if context_before_roster else -1)
 	_page.add_child(body)
 	if footer != null:
 		_footer.add_child(footer)
 	if account_context != null:
 		_account_context.add_child(account_context)
+	_account_scroll.scroll_vertical = 0
 	_reading.scroll_vertical = 0
 	if visible:
 		_reading.grab_focus()
@@ -83,6 +106,7 @@ func open(reduce_motion: bool) -> void:
 		_transition.kill()
 	_set_progress(1.0 if reduce_motion else 0.0)
 	show()
+	_refresh_focus_loop()
 	if is_instance_valid(_previous_focus) and _previous_focus.is_visible_in_tree():
 		_previous_focus.grab_focus()
 	else:
@@ -98,7 +122,7 @@ func close(reduce_motion: bool) -> void:
 	_closing = true
 	var focused := get_viewport().gui_get_focus_owner()
 	# Reopen at the reading region when the player closed with Look around.
-	if focused != $Book/Account/LookAround and focused != null and is_ancestor_of(focused):
+	if focused != _return_button and focused != null and is_ancestor_of(focused):
 		_previous_focus = focused
 	else:
 		_previous_focus = _reading
@@ -117,6 +141,12 @@ func can_submit() -> bool:
 	return visible and not _closing
 
 
+func finish_motion() -> void:
+	if _transition != null and _transition.is_running() and can_submit():
+		_transition.kill()
+		_set_progress(1.0)
+
+
 func _finish_close() -> void:
 	hide()
 	closed.emit()
@@ -132,19 +162,34 @@ func _on_look_around_pressed() -> void:
 		look_around_requested.emit()
 
 
-func _on_reading_gui_input(event: InputEvent) -> void:
-	var step := 0
-	if event.is_action_pressed("ui_page_down", true):
-		step = roundi(_reading.size.y)
-	elif event.is_action_pressed("ui_page_up", true):
-		step = -roundi(_reading.size.y)
-	elif event.is_action_pressed("ui_down", true):
-		step = 32
-	elif event.is_action_pressed("ui_up", true):
-		step = -32
-	if step != 0:
-		_reading.scroll_vertical += step
-		_reading.accept_event()
+func _on_past_entries_pressed() -> void:
+	if can_submit():
+		history_requested.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if not can_submit():
+		return
+	# Ration buttons can become enabled as selection changes.
+	if event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
+		_refresh_focus_loop()
+
+
+func _refresh_focus_loop() -> void:
+	var order: Array[Control] = [_reading]
+	for area in [_page, _footer, _account_context]:
+		if area == _account_context:
+			order.append(_account_scroll)
+		for child in area.find_children("*", "BaseButton", true, false):
+			var button := child as BaseButton
+			if button.is_visible_in_tree() and not button.disabled:
+				order.append(button)
+	if _history_button.visible:
+		order.append(_history_button)
+	order.append(_return_button)
+	for i in range(order.size()):
+		order[i].focus_next = order[i].get_path_to(order[(i + 1) % order.size()])
+		order[i].focus_previous = order[i].get_path_to(order[i - 1])
 
 
 func _clear(container: Control) -> void:

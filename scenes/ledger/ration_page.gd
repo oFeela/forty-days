@@ -1,6 +1,8 @@
 extends VBoxContainer
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
+const RULES := "Select up to one portion per person. A served person eases by 1 Weariness. " + \
+	"An unserved person gains 2. At 8, they need help. You have fewer portions than places at the table."
 
 var _run: RunState
 var _token: String
@@ -11,11 +13,12 @@ var _checks: Dictionary = {}
 var _projections: Dictionary = {}
 var _food_summary: Label
 var _serve_everyone: Button
+var _serve_reason: Label
 var _clear_selection: Button
 var _confirmation: Button
 
 
-func build(run: RunState, snapshot: Dictionary, submit: Callable) -> Dictionary:
+func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Callable) -> Dictionary:
 	_run = run
 	_token = snapshot.token
 	_submit = submit
@@ -26,18 +29,18 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable) -> Dictionary:
 	var tools := VBoxContainer.new()
 	tools.add_theme_constant_override(&"separation", 10)
 	if snapshot.turn.id == "T01":
-		tools.add_child(ENTRY.label(
-			"Select up to one portion per person. A served person eases by 1 Weariness. " +
-			"An unserved person gains 2. At 8, they need help. You have fewer portions than places at the table.",
-			&"PaperCaption"
-		))
+		tools.add_child(ENTRY.label(RULES, &"PaperCaption"))
 	for person: Dictionary in snapshot.people:
 		_add_person(person)
 
 	_serve_everyone = ENTRY.action("Serve everyone here", _select_everyone)
 	_clear_selection = ENTRY.action("Clear selection", _clear_picks)
 	tools.add_child(_serve_everyone)
+	_serve_reason = ENTRY.label("There are fewer portions than people here.", &"PaperCaption")
+	tools.add_child(_serve_reason)
 	tools.add_child(_clear_selection)
+	if snapshot.turn.id != "T01":
+		tools.add_child(ENTRY.action("Ration help", open_help))
 	_confirmation = ENTRY.action("", _confirm)
 	_refresh()
 	return {"confirmation": _confirmation, "account_context": tools}
@@ -83,6 +86,11 @@ func _select_everyone() -> void:
 func _clear_picks() -> void:
 	_picked.clear()
 	_refresh()
+	if _clear_selection.has_focus():
+		if not _serve_everyone.disabled:
+			_serve_everyone.grab_focus()
+		else:
+			_checks[_eligible[0]].grab_focus()
 
 
 func _refresh() -> void:
@@ -105,7 +113,10 @@ func _refresh() -> void:
 		projection.text = "Weariness  %d → %d" % [row.weariness_before, row.weariness_after]
 		if checkbox.disabled:
 			projection.text += " · No portions available"
+		checkbox.accessibility_description = projection.text
 	_serve_everyone.disabled = _eligible.is_empty() or food < _eligible.size()
+	_serve_reason.visible = food < _eligible.size()
+	_serve_everyone.accessibility_description = _serve_reason.text if _serve_reason.visible else ""
 	_clear_selection.disabled = _picked.is_empty()
 	_confirmation.disabled = false
 	if food == 0:

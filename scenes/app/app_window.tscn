@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/app/app_window.gd" id="1_window"]
 [ext_resource type="Script" path="res://scenes/app/app_root.gd" id="2_root"]
+[ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="3_eb_semibold"]
+[ext_resource type="Script" path="res://scenes/app/watch_audio.gd" id="4_watch_audio"]
 
 [node name="AppWindow" type="Control"]
 layout_mode = 3
@@ -64,3 +66,44 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="TransitionFade" type="ColorRect" parent="GameCanvas/GameViewport/AppRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 1)
+
+[node name="TurnLabel" type="Label" parent="GameCanvas/GameViewport/AppRoot/TransitionFade"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_eb_semibold")
+theme_override_font_sizes/font_size = 180
+text = "TURN 2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WatchAudio" type="Node" parent="GameCanvas/GameViewport/AppRoot"]
+script = ExtResource("4_watch_audio")
+
+[node name="Effects" type="AudioStreamPlayer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
+bus = &"Effects"
+
+[node name="Ambience" type="AudioStreamPlayer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
+volume_db = -13.0
+bus = &"Ambience"
+
+[node name="CueTimer" type="Timer" parent="GameCanvas/GameViewport/AppRoot/WatchAudio"]
+one_shot = true
+
+[connection signal="timeout" from="GameCanvas/GameViewport/AppRoot/WatchAudio/CueTimer" to="GameCanvas/GameViewport/AppRoot/WatchAudio" method="_play_next"]

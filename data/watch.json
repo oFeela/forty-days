@@ -102,6 +102,10 @@
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t07_weekly_bill.png",
       "encounter_id": "E07",
+      "room_cue": {
+        "audio_id": "SFX07",
+        "caption": "[A bell sounds somewhere beyond the lane.]"
+      },
       "entry_ids": [
         "X07"
       ]
@@ -265,6 +269,478 @@
         "H03",
         "H09"
       ]
+    },
+    {
+      "id": "E03",
+      "station_id": "ST01",
+      "portrait_id": "POR05",
+      "cue": {
+        "audio_id": "SFX02",
+        "caption": "[Two soft knocks.]"
+      },
+      "dialogue": [
+        {
+          "speaker_id": "CH05",
+          "text": "There is no washing from the house down the lane since they shut it. I’ve little to put in the pot. Pike says he’ll pass along anything you can spare."
+        }
+      ],
+      "actions": [
+        {
+          "id": "E03.A",
+          "label": "Send one food portion",
+          "requires_flags": [],
+          "requires_stock": { "IT01": 1 },
+          "stock_costs": { "IT01": 1 },
+          "weariness_deltas": {},
+          "set_flags": [ "joan_helped" ],
+          "preview": "Joan may come back to talk with Nell.",
+          "reaction": {
+            "speaker_id": "CH05",
+            "text": "That will help tonight. If I can spare the time, I’ll come and talk to Nell."
+          }
+        },
+        {
+          "id": "E03.B",
+          "label": "Send one coin",
+          "requires_flags": [],
+          "requires_stock": { "IT02": 1 },
+          "stock_costs": { "IT02": 1 },
+          "weariness_deltas": {},
+          "set_flags": [ "joan_helped" ],
+          "preview": "Joan may come back to talk with Nell.",
+          "reaction": {
+            "speaker_id": "CH05",
+            "text": "I know where I might still buy a little. Tell Nell I’ll come if I can."
+          }
+        },
+        {
+          "id": "E03.C",
+          "label": "Keep the household’s supplies",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {},
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH05",
+            "text": "I know. The lane is full of people counting what they’ve got."
+          }
+        }
+      ],
+      "evidence_ids": [ "H01", "H13" ]
+    },
+    {
+      "id": "E04",
+      "station_id": "ST03",
+      "cue": {
+        "caption": "[Pike calls through the boards.]"
+      },
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "The fever has gone. Is the watch finished?"
+        },
+        {
+          "speaker_id": "CH04",
+          "text": "The examiner counts the last visible sign on the thirtieth of September. The watch counts four weeks from the first of October."
+        },
+        {
+          "speaker_id": "CH01",
+          "text": "Then the twenty-eighth is the last day in the book. I’ll keep counting."
+        }
+      ],
+      "read_only": true,
+      "actions": [],
+      "note": "Last observed sign · 30 September. Remaining watch · 1–28 October.",
+      "record_label": "Recorded four weeks of watch.",
+      "evidence_ids": [ "H01", "H05" ]
+    },
+    {
+      "id": "E05",
+      "station_id": "ST04",
+      "cue": {
+        "audio_id": "SFX04",
+        "caption": "[Wheels pass without stopping.]"
+      },
+      "dialogue": [
+        {
+          "speaker_id": "CH03",
+          "text": "Joan says the King left London. Could we have done that?"
+        },
+        {
+          "speaker_id": "CH01",
+          "text": "Before they locked the door I thought of my cousin. She has one room and six at her table. I could have asked her. I couldn’t have found us another house."
+        }
+      ],
+      "actions": [
+        {
+          "id": "E05.A",
+          "label": "Burn the oil and sit together",
+          "requires_flags": [],
+          "requires_stock": { "IT03": 1 },
+          "stock_costs": { "IT03": 1 },
+          "weariness_deltas": { "CH03": -2 },
+          "set_flags": [],
+          "preview": "",
+          "reaction": { "speaker_id": "CH03", "text": "Can we keep it lit a little longer?" }
+        },
+        {
+          "id": "E05.B",
+          "label": "Pay to send your cousin a word",
+          "requires_flags": [],
+          "requires_stock": { "IT02": 1 },
+          "stock_costs": { "IT02": 1 },
+          "weariness_deltas": { "CH03": -2 },
+          "set_flags": [],
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "Pike knows a messenger. We can at least tell her we are still here." }
+        },
+        {
+          "id": "E05.C",
+          "label": "Put your work aside and listen",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": { "CH01": 1, "CH03": -1 },
+          "set_flags": [],
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "Nell tells me how she used to recognise each cart by its wheels." }
+        },
+        {
+          "id": "E05.D",
+          "label": "Save your supplies and energy",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {},
+          "set_flags": [],
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "We sit where the light lasts longest." }
+        }
+      ],
+      "evidence_ids": [ "H06", "H07" ]
+    },
+    {
+      "id": "E06",
+      "station_id": "ST03",
+      "cue": {
+        "audio_id": "SFX03",
+        "caption": "[A blanket drags across the boards.]"
+      },
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "Leave the blanket with the child. I can manage a little longer."
+        },
+        {
+          "speaker_id": "CH03",
+          "text": "You said that last time."
+        }
+      ],
+      "actions": [
+        {
+          "id": "E06.A",
+          "label": "Put the blanket over Thomas",
+          "requires_flags": [],
+          "requires_stock": { "IT05": 1 },
+          "stock_costs": {},
+          "weariness_deltas": { "CH02": -2, "CH03": 1 },
+          "set_flags": [],
+          "preview": "The blanket is reusable.",
+          "reaction": { "speaker_id": "CH02", "text": "Give me a while. Then we’ll shift it back." }
+        },
+        {
+          "id": "E06.B",
+          "label": "Leave the blanket with Nell",
+          "requires_flags": [],
+          "requires_stock": { "IT05": 1 },
+          "stock_costs": {},
+          "weariness_deltas": { "CH03": -2, "CH02": 1 },
+          "set_flags": [],
+          "preview": "The blanket is reusable.",
+          "reaction": { "speaker_id": "CH03", "text": "I can fold my feet under it." }
+        },
+        {
+          "id": "E06.C",
+          "label": "Spend the oil and keep them company",
+          "requires_flags": [],
+          "requires_stock": { "IT03": 1 },
+          "stock_costs": { "IT03": 1 },
+          "weariness_deltas": { "CH02": -1, "CH03": -1 },
+          "set_flags": [],
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "We sit close to the light and talk until they settle." }
+        }
+      ],
+      "evidence_ids": [ "H15" ]
+    },
+    {
+      "id": "E07",
+      "station_id": "ST01",
+      "cue": {
+        "audio_id": "SFX05",
+        "caption": "[Pike calls from the door.]",
+        "audio_caption": "[Margaret turns a page.]"
+      },
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "There was a bill from the worst week in September. Plague, seven thousand one hundred and sixty-five. Spotted fever, a hundred and one."
+        },
+        {
+          "speaker_id": "CH03",
+          "text": "How could they know which it was?"
+        },
+        {
+          "speaker_id": "CH01",
+          "text": "People called searchers judged the likely cause. The parish clerks made up the lists from what they were told."
+        }
+      ],
+      "evidence_panel": {
+        "title": "London Bills of Mortality · 19–26 September 1665",
+        "figures": [
+          { "label": "Deaths listed as plague", "value": "7,165" },
+          { "label": "Deaths listed as spotted fever", "value": "101" }
+        ],
+        "attribution": "Selected figures in modern wording · London Museum 42.39/143a"
+      },
+      "actions": [
+        {
+          "id": "E07.A",
+          "label": "Use the lamp and finish the account",
+          "requires_flags": [],
+          "requires_stock": { "IT03": 1 },
+          "stock_costs": { "IT03": 1 },
+          "weariness_deltas": { "CH01": -2 },
+          "set_flags": [],
+          "preview": "The figures are recorded whichever choice you make.",
+          "reaction": { "speaker_id": "CH01", "text": "I can read the count again when I need to. I can stop repeating it to myself." }
+        },
+        {
+          "id": "E07.B",
+          "label": "Use the vinegar to comfort Nell",
+          "requires_flags": [],
+          "requires_stock": { "IT04": 1 },
+          "stock_costs": { "IT04": 1 },
+          "weariness_deltas": { "CH03": -2 },
+          "set_flags": [],
+          "preview": "The figures are recorded whichever choice you make.",
+          "reaction": { "speaker_id": "CH03", "text": "I know that smell. Stay a little longer." }
+        },
+        {
+          "id": "E07.C",
+          "label": "Close the account for the night",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {},
+          "set_flags": [],
+          "preview": "The figures are recorded whichever choice you make.",
+          "reaction": { "speaker_id": "CH01", "text": "I have the two numbers. We can put them down for tonight." }
+        }
+      ],
+      "evidence_ids": [ "H01", "H04" ]
+    },
+    {
+      "id": "E08",
+      "station_id": "ST01",
+      "cue": {
+        "audio_id": "SFX01",
+        "caption": "[A key scrapes softly against the door.]"
+      },
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "The examiner expects the last counted day to be the twenty-eighth. I’ll bring the key the morning after."
+        }
+      ],
+      "conditional_dialogue": [
+        {
+          "flag": "word_sent_to_baker",
+          "when_set": true,
+          "line": {
+            "speaker_id": "CH04",
+            "text": "The baker has two aprons. He’ll bring them after release if you can start when the door opens."
+          }
+        },
+        {
+          "flag": "word_sent_to_baker",
+          "when_set": false,
+          "line": {
+            "speaker_id": "CH04",
+            "text": "The baker still has his shop. I haven’t asked him for a place on his list."
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "E08.A",
+          "label": "Ready the kit and accept the order",
+          "requires_flags": [ "word_sent_to_baker" ],
+          "requires_stock": { "IT06": 1 },
+          "requires_weariness_below": { "CH01": 8 },
+          "stock_costs": {},
+          "weariness_deltas": { "CH01": 2 },
+          "set_flags": [ "work_booked" ],
+          "preview": "The work begins after release. No pay arrives during the watch.",
+          "reaction": { "speaker_id": "CH01", "text": "Tell him I’ll be ready. I’ll set the needles and thread out before tonight." }
+        },
+        {
+          "id": "E08.B",
+          "label": "Leave the work until after the watch",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": { "CH01": -1 },
+          "set_flags": [],
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "There are five days left. I’ll give us these five first." }
+        }
+      ],
+      "evidence_ids": [ "H01", "H07" ]
+    }
+  ],
+  "trip": {
+    "decision": {
+      "id": "X05",
+      "title": "A Chance for Food",
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "I can stand again. There may be someone who can spare food. I could go and ask."
+        },
+        {
+          "speaker_id": "CH01",
+          "text": "If the officers find you, they’ll bring you back. And I don’t know what you might bring home besides bread."
+        }
+      ],
+      "note": "The supplies and encounter are fictional. The 1665 return order is documented.",
+      "evidence_ids": [
+        "H01"
+      ],
+      "choices": [
+        {
+          "id": "X05.A",
+          "label": "Keep Thomas inside",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "You stay. We’ll count what we have."
+          }
+        },
+        {
+          "id": "X05.B",
+          "label": "Send Thomas to look for food",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "He means to be back by the fourteenth. I set his bowl aside."
+          }
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "id": "safe",
+        "max_roll": 55,
+        "label": "Food and no further incident"
+      },
+      {
+        "id": "caught",
+        "max_roll": 80,
+        "label": "Caught and brought home empty-handed"
+      },
+      {
+        "id": "illness",
+        "max_roll": 95,
+        "label": "Food, followed by suspected plague and survival"
+      },
+      {
+        "id": "fatal",
+        "max_roll": 100,
+        "label": "Food, followed by suspected plague and death"
+      }
+    ],
+    "return_food": {
+      "record_label": "Thomas returned with food.",
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "I managed to get a bundle of provisions. Put them away before you serve anything."
+        }
+      ]
+    },
+    "return_caught": {
+      "record_label": "Thomas was caught and brought home.",
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "The parish officers found him. They brought him back before dawn. There’s no parcel. I’ll have to report where he was."
+        }
+      ]
+    },
+    "new_fever": {
+      "record_label": "New fever reported. Clearance held.",
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "I was warm before dawn. I thought it was the blanket."
+        },
+        {
+          "speaker_id": "CH04",
+          "text": "I’ve sent word to the examiner. You will have to wait for his judgement before that door can open."
+        }
+      ]
+    },
+    "death": {
+      "record_label": "Thomas died after a new illness was reported as suspected plague.",
+      "dialogue": [
+        {
+          "speaker_id": "CH01",
+          "text": "Thomas died in the night. Pike has gone to tell the parish."
+        }
+      ]
+    },
+    "held_alive": {
+      "record_label": "The first release date is withdrawn.",
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "The examiner cannot clear the house on the date we counted. He will review Thomas’s condition again."
+        }
+      ]
+    },
+    "held_deceased": {
+      "record_label": "The household remains under watch after Thomas’s death.",
+      "dialogue": [
+        {
+          "speaker_id": "CH04",
+          "text": "The parish has been told. The examiner has given no word to open the house."
+        }
+      ]
+    }
+  },
+  "follow_ups": [
+    {
+      "id": "F05",
+      "turn_number": 5,
+      "requires_flags": [ "parish_follow_up_requested" ],
+      "line": {
+        "speaker_id": "CH04",
+        "text": "The parish has heard your concern. I can put you down for another enquiry if you need it."
+      },
+      "weariness_deltas": { "CH01": -2 },
+      "record_label": "The parish heard our request."
+    },
+    {
+      "id": "F06",
+      "turn_number": 6,
+      "requires_flags": [ "joan_helped" ],
+      "line": {
+        "speaker_id": "CH05",
+        "text": "Nell, I have a little while. Tell me what you used to see from the window."
+      },
+      "weariness_deltas": { "CH03": -2 },
+      "record_label": "Joan returned to talk with Nell."
     }
   ]
 }

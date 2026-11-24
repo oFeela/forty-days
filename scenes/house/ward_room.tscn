@@ -28,6 +28,10 @@ position = Vector2(0, 0)
 texture = ExtResource("Background")
 centered = false
 
+[node name="Doorway" type="Sprite2D" parent="Art"]
+visible = false
+centered = false
+
 [node name="Pantry" type="Sprite2D" parent="Art"]
 position = Vector2(41, 82)
 texture = ExtResource("Pantry")

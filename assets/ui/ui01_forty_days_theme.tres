@@ -2,6 +2,7 @@
 
 [ext_resource type="FontFile" uid="uid://cisip06ksvu0b" path="res://assets/ui/fonts/source_sans_3_regular.ttf" id="1_regular"]
 [ext_resource type="FontFile" uid="uid://btwf7nx08kr8a" path="res://assets/ui/fonts/source_sans_3_semibold.ttf" id="2_semibold"]
+[ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="3_eb_semibold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_disabled"]
 content_margin_left = 14.0
@@ -236,7 +237,7 @@ Label/colors/font_color = Color(0.9373, 0.8863, 0.8, 1)
 Label/font_sizes/font_size = 22
 LedgerHeading/base_type = &"PaperLabel"
 LedgerHeading/font_sizes/font_size = 34
-LedgerHeading/fonts/font = ExtResource("2_semibold")
+LedgerHeading/fonts/font = ExtResource("3_eb_semibold")
 NeedsHelpBadge/base_type = &"Label"
 NeedsHelpBadge/font_sizes/font_size = 18
 NeedsHelpBadge/fonts/font = ExtResource("2_semibold")
@@ -282,5 +283,5 @@ RationCheck/styles/normal = SubResource("StyleBoxFlat_paper_button")
 RationCheck/styles/pressed = SubResource("StyleBoxFlat_paper_pressed")
 StationLabel/base_type = &"Label"
 StationLabel/font_sizes/font_size = 18
-StationLabel/fonts/font = ExtResource("2_semibold")
+StationLabel/fonts/font = ExtResource("3_eb_semibold")
 StationLabel/styles/normal = SubResource("StyleBoxFlat_station")
