@@ -110,8 +110,10 @@ static func validate(data: Variant) -> String:
 			return "Expected a complete follow-up record."
 		var id: Variant = record.get("id")
 		var turn_number: Variant = record.get("turn_number")
-		if not id is String or seen_follow_ups.has(id) or not turn_number is int \
-				or turn_number < 1 or turn_number > TURN_COUNT:
+		if not id is String or seen_follow_ups.has(id) \
+				or not (turn_number is int or turn_number is float):
+			return "Follow-up has an invalid ID or turn number."
+		if turn_number != int(turn_number) or turn_number < 1 or turn_number > TURN_COUNT:
 			return "Follow-up has an invalid ID or turn number."
 		var scheduled_turn: Dictionary = turns[int(turn_number) - 1]
 		if id not in scheduled_turn.get("entry_ids", []):

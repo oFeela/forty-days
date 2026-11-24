@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg02_marked_door.png" id="2_background"]
 [ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="3_theme"]
-[ext_resource type="FontFile" path="res://assets/ui/fonts/source_sans_3_semibold.ttf" id="4_semibold"]
+[ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="4_eb_semibold"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -53,7 +53,7 @@ theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="Layout/Columns/MenuColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9372549, 0.8862745, 0.8, 1)
-theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_fonts/font = ExtResource("4_eb_semibold")
 theme_override_font_sizes/font_size = 64
 text = "Forty Days"
 

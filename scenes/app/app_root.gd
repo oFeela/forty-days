@@ -8,6 +8,8 @@ const HOUSE := preload("res://scenes/house/house.tscn")
 const LEDGER := preload("res://scenes/ledger/ledger_shell.tscn")
 const WATCH_ENTRY := preload("res://scenes/ledger/watch_entry.gd")
 const RATION_PAGE := preload("res://scenes/ledger/ration_page.gd")
+const TURN_FADE_SECONDS := 0.2
+const TURN_CARD_HOLD_SECONDS := 2.0
 
 var _screen: Control
 var _overlay: Control
@@ -15,9 +17,12 @@ var _screen_scene: PackedScene
 var _run: RunState
 var _ledger: LedgerShell
 var _ledger_token := ""
+var _turn_transition_active := false
 
 @onready var screen_host: Control = $ScreenHost
 @onready var overlay_host: Control = $OverlayHost
+@onready var transition_fade: ColorRect = $TransitionFade
+@onready var transition_label: Label = $TransitionFade/TurnLabel
 
 
 func _ready() -> void:
@@ -105,21 +110,57 @@ func _present_ledger(snapshot: Dictionary) -> void:
 
 
 func _submit_ledger(action_id: String, token: String, recipient_ids: Array = []) -> void:
-	if _ledger == null or not _ledger.can_submit() or token != _ledger_token:
+	if _turn_transition_active or _ledger == null or not _ledger.can_submit() or token != _ledger_token:
+		return
+	if action_id == RunState.CONTINUE and _run.snapshot().phase == RunState.Phase.TURN_CLOSE:
+		if UserSettings.reduce_motion:
+			var reduced_motion_result := _run.commit_action(action_id, token, recipient_ids)
+			if reduced_motion_result.ok:
+				_show_committed_result(reduced_motion_result, true)
+		else:
+			_transition_to_next_turn(token)
 		return
 	var result := _run.commit_action(action_id, token, recipient_ids)
 	if not result.ok:
 		return
+	_show_committed_result(result)
+
+
+func _transition_to_next_turn(token: String) -> void:
+	_turn_transition_active = true
+	transition_fade.modulate.a = 0.0
+	transition_fade.show()
+	await _animate_turn_fade(1.0)
+	var result := _run.commit_action(RunState.CONTINUE, token)
+	if result.ok:
+		var next_snapshot := _run.snapshot()
+		transition_label.text = "TURN %d" % int(next_snapshot.turn.id.substr(1))
+		transition_label.show()
+		_show_committed_result(result, true)
+		await get_tree().create_timer(TURN_CARD_HOLD_SECONDS).timeout
+		transition_label.hide()
+	await _animate_turn_fade(0.0)
+	transition_fade.hide()
+	_turn_transition_active = false
+
+
+func _animate_turn_fade(alpha: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(transition_fade, "modulate:a", alpha, TURN_FADE_SECONDS)
+	await tween.finished
+
+
+func _show_committed_result(_result: Dictionary, close_immediately := false) -> void:
 	var snapshot := _run.snapshot()
 	_screen.present(snapshot, UserSettings.reduce_motion)
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
-		_close_ledger()
+		_close_ledger(close_immediately)
 	else:
 		_present_ledger(snapshot)
 
 
-func _close_ledger() -> void:
-	_ledger.close(UserSettings.reduce_motion)
+func _close_ledger(immediate := false) -> void:
+	_ledger.close(immediate or UserSettings.reduce_motion)
 
 
 func _restore_room_focus() -> void:
@@ -148,6 +189,9 @@ func _go_back() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _turn_transition_active:
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") and (_overlay != null or _screen_scene != MAIN_MENU):
 		get_viewport().set_input_as_handled()
 		_go_back()

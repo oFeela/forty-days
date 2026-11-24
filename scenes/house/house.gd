@@ -40,10 +40,9 @@ func _ready() -> void:
 		var id: String = button.get_meta("target_id")
 		_spots[id] = button
 		_labels[id] = button.accessibility_name
-		for style: String in ["normal", "disabled"]:
+		for style: String in ["normal", "disabled", "hover", "pressed", "hover_pressed"]:
 			button.add_theme_stylebox_override(style, empty)
-		for style: String in ["hover", "pressed", "focus", "hover_pressed"]:
-			button.add_theme_stylebox_override(style, outline)
+		button.add_theme_stylebox_override("focus", outline)
 		button.pressed.connect(_on_hotspot_pressed.bind(id))
 		button.mouse_entered.connect(_refresh_tag_visibility.bind(id))
 		button.mouse_exited.connect(_refresh_tag_visibility.bind(id))
