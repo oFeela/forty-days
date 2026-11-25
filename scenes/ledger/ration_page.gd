@@ -1,8 +1,8 @@
 extends VBoxContainer
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
-const RULES := "Select up to one portion per person. A served person eases by 1 Weariness. " + \
-	"An unserved person gains 2. At 8, they need help. You have fewer portions than places at the table."
+const RULES := "Choose who gets a portion. Eating lowers Weariness by 1; going without adds 2. " + \
+	"At 8, a person needs help. There isn't enough food for everyone."
 
 var _run: RunState
 var _token: String
@@ -124,9 +124,9 @@ func _refresh() -> void:
 	_clear_selection.disabled = _picked.is_empty()
 	_confirmation.disabled = false
 	if food == 0:
-		_confirmation.text = "Close turn with no food left"
+		_confirmation.text = "Finish this stretch without food"
 	elif _picked.is_empty():
-		_confirmation.text = "Save all food and close turn"
+		_confirmation.text = "Save the food and finish this stretch"
 	else:
 		_confirmation.text = "Serve selected portions"
 

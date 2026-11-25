@@ -3,7 +3,7 @@ extends RefCounted
 const PANEL := preload("res://scenes/house/modal_panel.gd")
 const STOCK := preload("res://scenes/shared/stock_view.gd")
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
-const WATCH_DATES := "His visible signs passed on 30 September. The examiner counts 1–28 October as the rest of the watch."
+const WATCH_DATES := "Thomas's last visible signs ended on 30 September. The watch runs through 28 October."
 
 
 static func build(target: String, snapshot: Dictionary) -> Dictionary:
@@ -11,13 +11,13 @@ static func build(target: String, snapshot: Dictionary) -> Dictionary:
 		"ST01":
 			if snapshot.phase == RunState.Phase.ENDING:
 				return _detail("Door", "The door is open. The watch is done." if snapshot.result.cleared else "Clearance pending.")
-			return _detail("Door", "Pike keeps the key. He says a red cross and a printed plea face the street.")
+			return _detail("Door", "Pike keeps the key. Outside, a red cross and a printed plea mark the house.")
 		"ST02":
 			return {"title": "Cupboard", "body": _supplies(snapshot.stock), "reading_height": 440}
 		"ST03":
 			return _detail("Bed", _bed_copy(snapshot))
 		"ST04":
-			return _detail("Window", "One roof, a strip of sky, and whatever noise reaches the glass.")
+			return _detail("Window", "The roofs nearly touch. A narrow strip of sky shows between them.")
 	for person: Dictionary in snapshot.people:
 		if person.id == target:
 			return {"title": person.name, "body": _person(person), "reading_height": 0}
@@ -39,7 +39,7 @@ static func _bed_copy(snapshot: Dictionary) -> String:
 	if snapshot.clearance_held:
 		return "Thomas has a new fever. Pike has told the examiner."
 	if thomas.symptom == "Fever reported":
-		return "The fever is still on your mind."
+		return "The fever has passed, but you still watch him."
 	return WATCH_DATES
 
 

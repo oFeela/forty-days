@@ -1,12 +1,12 @@
 extends RefCounted
 
 const ITEMS := {
-	"IT01": ["food", "portion", "Feed one person per portion each turn or give one to Joan. A supply return can add three."],
-	"IT02": ["coin", "unit", "Spend one on a gift or a message. Keeping both leaves a working reserve."],
-	"IT03": ["lamp_oil", "use", "One use shared between lighting the lamp, keeping company, and finishing the account."],
-	"IT04": ["vinegar", "use", "One use to reassure Nell at the bed or while reading the bill."],
-	"IT05": ["wool_blanket", "", "Reusable. Put it over Thomas or leave it with Nell."],
-	"IT06": ["mending_kit", "", "Reusable to prepare an order when work is available."],
+	"IT01": ["food", "portion", "One portion feeds one person. Joan may ask for one."],
+	"IT02": ["coin", "unit", "Use one for a gift or message. Keeping both saves a reserve."],
+	"IT03": ["lamp_oil", "use", "Light the lamp or sit with the family."],
+	"IT04": ["vinegar", "use", "Offer it to Nell when she needs comfort."],
+	"IT05": ["wool_blanket", "", "Move it between Thomas and Nell."],
+	"IT06": ["mending_kit", "", "Prepare the baker's order when it comes."],
 }
 
 
