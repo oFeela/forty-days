@@ -7,7 +7,7 @@
 |---|---|
 | Team and duration | Four students, seven working days |
 | Format | Original 2D point-and-click household survival game with historical horror |
-| Scope | One room, eight five-day turns, eight original encounters, six preset supply entries, three individual household conditions, one optional supply trip, five endings |
+| Scope | One room, eight five-day turns, eight original encounters, six preset supply entries, three individual household conditions, one optional supply trip, four survivor-based endings |
 | Platform | Godot 4.7.2 Standard, Compatibility renderer, offline Windows x86-64 |
 | Design rule | Every run opens on the same household and stock. A single optional trip can replenish the existing Food entry. |
 
@@ -57,11 +57,11 @@ Robot Gentleman’s original *60 Seconds!* describes a survival phase where a fa
 | Element | Decision |
 |---|---|
 | Audience | University students outside history and other young adults with no prior knowledge of seventeenth-century London. |
-| Loop | See the date and each person’s condition. Resolve one encounter. Make the optional trip decision on Turn 5. Allocate food among household members who are present and alive. Read the consequences and advance five days. |
+| Loop | See the date and each person’s condition. Resolve one encounter, tend Thomas’s recurring fever when it flares, and allocate food among household members who are present. Read the consequences and advance five days. Make the optional trip decision on Turn 5. |
 | Hook | Eighteen portions cover up to twenty-four servings. A single five-day absence can yield three more portions. An unauthorised trip can also bring Thomas home under guard or be followed by an illness that changes the ending. |
 | Playtime and difficulty | 14–20 minutes on a first run including notes, 9–14 on replay. Moderate pressure, no real-time response timer, visible resource effects and one optional decision with disclosed risks. |
 | Goal and stakes | Keep the household alive and get through confinement. How people recover, whether their watch continues and what they can do afterwards shape the outcome. |
-| Endings | **Enough to Begin**, **At the Threshold**, **We Needed Help**, **Still Under Watch**, and **One Less at the Table**. The first three use the baseline release date. The new illness and fatal branches end the game at Day 40 with the house still shut. |
+| Endings | **Enough to Begin** (all three remain), **Not All of Us** (Thomas and one other remain), **Only Thomas**, and **Thomas Is Gone** (immediate game over). Clearance is shown separately from survivor count. |
 | Atmosphere | A gloomy plague-shut house with scarce hearth light, shuttered neighbours, the watchman at the door and a quiet street. Hand-placed cartoon pixel art gives the Ward household expressive faces and readable silhouettes. The dated ledger and the changing room keep the ongoing epidemic present. |
 | Learning | Explain the four-week wait after symptoms ease, name how means or support changed a choice, and explain what the weekly death count can establish. Recognise the distinction between documented practice and the invented household. |
 
@@ -110,7 +110,7 @@ London had experienced repeated plague epidemics before 1665. The 1665 outbreak 
 | 7 June 1665 | Samuel Pepys recorded marked doors in Drury Lane and described using tobacco after seeing them. His diary represents a literate official’s perceptions. | Historical verification of the mark and fear. Pepys never appears or narrates the Wards’ life. |
 | Summer to early autumn 1665 | The City’s Lord Mayor and aldermen issued plague orders during 1665. Households were watched, and some Londoners with means left. Charles II’s court eventually moved to Oxford. | E01 applies City duties. E05 compares the family’s options to a household with the means to leave. |
 | 19–26 September 1665 | The weekly bill recorded 7,165 deaths attributed to plague, the highest weekly figure in the 1665 series. | In E07 the watchman reads selected figures from that earlier bill through the door. The reading is invented. |
-| 19 September–28 October 1665 | **Fictional household timeline**. The last visible sign of Thomas’s first fever is on 30 September. If the examiner records no further suspected case, the household waits 1–28 October inclusive and opens on 29 October. The optional trip, later illness and revised clearance are fictional branches. | Eight five-day turns. The timeline belongs to this household. |
+| 19 September–28 October 1665 | **Fictional household timeline**. Thomas begins with a fever that can return or worsen during the watch. The examiner may withhold clearance when symptoms persist. The optional trip, care choices and fatal outcome are fictional branches. | Eight five-day turns. The timeline belongs to this household. |
 | Late 1665 into 1666 | Mortality declined, and Charles II returned by February 1666. A separate Crown proclamation dated 11 May 1666 ordered forty-day house closures after removal of the sick under its stated provisions. Plague deaths declined substantially before the September 1666 Fire and continued afterwards. | Debrief can situate household release within a much longer outbreak. There is no Fire sequence. |
 
 Chronology sources. [H01, H03, H04, H05, H06, H08]
@@ -132,7 +132,7 @@ Sources for roles and the context of relief. [H01, H04, H06, H07, H09, H13]
 ### 3.3 Medical knowledge, records and interpretation
 
 - **Disease and transmission.** Modern archaeological evidence at Liverpool Street identified DNA of *Yersinia pestis* in remains associated with the outbreak. The contributions of different transmission routes in historical epidemics remain debated. Dean and colleagues modelled human ectoparasites in several outbreaks, and a published response questioned how strongly the models distinguish explanations. Excavation evidence identifies an organism. It cannot reconstruct transmission in this fictional room. The game models the family’s ability to cope with confinement. [H10, H11, H12]
-- **Contemporary understandings.** Explanations and practices included fear of corrupted air, concern about contagion from people or goods, and appeals to Providence. The Royal College and contemporary publications recommended measures involving smells, among other advice. Pepys describes his own precaution, which gives evidence of conviction or fear. In E02 and E07, vinegar already in the house can be used for reassurance. The change to Weariness represents reassurance alone. Thomas’s first fever follows a fixed timeline. The optional trip can be followed by another suspected case. Comfort choices affect Weariness alone. [H01, H03, H09]
+- **Contemporary understandings.** Explanations and practices included fear of corrupted air, concern about contagion from people or goods, and appeals to Providence. The Royal College and contemporary publications recommended measures involving smells, among other advice. Pepys describes his own precaution, which gives evidence of conviction or fear. Vinegar and household care are shown through the Wards’ beliefs and choices. The illness progression, crisis threshold, departures and possible death are fictional game rules, not historical diagnoses or guaranteed effects of treatment. [H01, H03, H09]
 - **Counting the dead.** The game uses 7,165 attributed to plague and 101 listed as spotted fever in the 19–26 September bill. The numbers are assigned causes in a specific record. There is uncertainty over misclassification and a difference between recorded totals and estimated mortality. The Folger gives 68,596 recorded plague burials for the year. The London Museum weekly-object description gives a conflicting annual figure while its collection story shows a contemporary commemorative figure of 68,596. Keep annual totals out of game text. The weekly figure is the evidence the player handles. [H04, H06, H08]
 - **Policy and variation.** The game follows the City clause calling for four weeks after all are well. The text’s watch clause reads “four Weeks after all be whole.” Separate passages cover sequestration of the sick, the airing of goods and limited exceptions for transfers. The 1666 Crown order in H05 supplies a separate formulation, including forty-day closures with stated conditions. The baseline Wards spend twelve days under the initial closure and twenty-eight more under watch. The City orders provided for the return of a person who left an infected house without permission and left punishment to local authority. In the game, Thomas can be brought back by parish officers. The parcel, Weariness effect, later illness, death and exact course of any renewed watch are reconstructions. The illness branches leave the date of clearance pending another decision by the examiner. [H01, H13] [H01, H05]
 - **Consequences and significance.** At household scale the immediate costs include interrupted work, shortage, reliance on neighbours and lasting obligations. At city scale officials coordinated relief and controls while compiling an imperfect statistical record. The decline preceded the Fire. The game has no basis for calculating how many deaths the City policy prevented or what caused the epidemic’s decline. These limits belong in the report and the debrief. [H04, H05, H06, H07, H13, H14]
@@ -212,18 +212,18 @@ There are six known stock entries from the start. Counts compress several days o
 | ID | State | Implementation rule |
 |---|---|---|
 | M01 | Stock | Starts at §5.2 values. Commit costs and the optional +3 Food exactly once. Revalidate action eligibility before committing. |
-| M02 | Weariness | Three independent 0–8 values, starting Margaret 1, Thomas 3, Nell 1. Clamp after each transaction. 0–2 Managing, 3–5 Tired, 6–7 Worn down, 8 Exhausted. Represents accumulated hunger, fatigue and distress. Symptoms and death are story states. |
+| M02 | Weariness | Three independent 0–8 values, starting Margaret 1, Thomas 3, Nell 1. Served ration −1, unserved +1; worsening Thomas fever adds 1–2 at ration close. 0–2 Managing, 3–5 Tired, 6–7 Worn down, 8 Exhausted. Symptoms and death are separate story states. |
 | M03 | Parish follow-up requested | E01.A triggers F05 once on Turn 5 entry, Margaret −2 Weariness. |
 | M04 | Word sent to baker | E01.B may unlock E08.A on the baseline clearance route. |
 | M05 | Joan helped | E03.A or B triggers F06 once on Turn 6 entry, Nell −2 Weariness. |
 | M06 | Work booked | E08.A sets it. No payment during the watch. |
-| M07 | Needed help | The first close at 8 for a present living person creates a permanent dated ledger note. If a later close is also 8, show the current condition again, without a duplicate first-help entry. Recovery can improve the ending. |
+| M07 | Weariness crisis | The first close at 8 records the date and warns the player. If a person remains at 8 through the next ration close, Thomas dies; Margaret or Nell leaves the household. On the final close, resolve a new crisis immediately because no recovery turn remains. |
 | M08 | Record | Record committed event choices, follow-ups, trip choices, observed trip outcomes, ration results and first-help notes. Store actual effects and dates. |
 | M09 | Progress and selection | Turn, phase and transient ration picks. Pause preserves the active card and picks. |
-| M10 | Thomas’s presence and illness | Presence is Home, Away or Deceased. Separate symptom labels follow §5.5 and §7. He starts Home. |
+| M10 | Thomas’s presence and illness | Presence is Home, Away, Left or Deceased. Illness stages run from eased through fever and worsening to critical. Care choices can improve or worsen the stage; a critical fever ignored at the next fever decision kills Thomas and ends play immediately. He starts Home with a fever. |
 | M11 | Trip and clearance | Starts Unoffered. After X05 store Stayed or a locked result. Run records expose only observed effects. With renewed suspected illness or death, set Clearance held and suppress the baseline opening. |
 
-**Transaction order.** On turn entry resolve the trip beat due that day (X06, X07 or X08), then an eligible F05/F06, then show the room and make those observed changes available in the dated entry. Use a unique key for each beat. After each eligible event choice show the reaction and actual effects. E04 and the illness/death variants of E08 are reading-only. After E05 closes, X05 is mandatory to answer. For all other turns proceed to the ration card after resolving the encounter. After ration commit show the turn close, then move forward. The Turn 8 close offers **See the morning after**, which evaluates the ending on 29 October.
+**Transaction order.** On turn entry resolve the trip beat due that day (X06, X07 or X08), then an eligible F05/F06, then show the room and make those observed changes available in the dated entry. Use a unique key for each beat. After each eligible event choice show the reaction and actual effects. E02, E04, E06, E07 and E08 include fever-care decisions. After E05 closes, X05 is mandatory to answer. For all other turns proceed to the ration card after resolving the encounter. After ration commit show the turn close, then move forward. Thomas’s death ends play immediately. If he survives, the Turn 8 close offers **See the morning after**, which evaluates who remains on 29 October.
 
 ### 5.4 Assigning rations
 
@@ -231,17 +231,17 @@ Food is assigned to present living household members. Everyone keeps a roster ro
 
 | Ration state | Food change | Weariness and display |
 |---|---|---|
-| Present and served | −1 Food for that person | −1 Weariness, display Served. |
-| Present and unserved | 0 | +2 Weariness, display Unserved. |
+| Present and served | −1 Food for that person | −1 Weariness, plus Thomas’s fever strain if stage 2 or 3; display Served. |
+| Present and unserved | 0 | +1 Weariness, plus Thomas’s illness strain if stage 2 or 3; display Unserved. |
 | Thomas away on Turn 5 | 0 | No ration effects. Display “Away · ration unavailable.” Travel cost covers his condition for this interval. |
-| Thomas deceased, fatal Turn 8 | 0 | No ration effects or Weariness number. Display Deceased. |
+| Person left or deceased | 0 | No ration effects or Weariness number. Display Left or Deceased distinctly. |
 | No Food | 0 | All present living members count as unserved. Use **Close turn with no food left**. |
 
-Start with everyone unselected. **Serve everyone here** selects all eligible people if enough Food remains. **Clear selection** resets picks. At zero picks with food available, show **Save all food and close turn**. With at least one pick show **Serve selected portions**. Disabled rows explain absence or insufficient stock. Show projected Weariness before confirmation. A first close at 8 shows “{Name} needs help getting up.” A later close at 8 shows “{Name} still needs help getting up.” Badge reads “Needed help during the watch,” even after recovery.
+Start with everyone unselected. **Serve everyone here** selects all eligible people if enough Food remains. **Clear selection** resets picks. At zero picks with food available, show **Save all food and close turn**. With at least one pick show **Serve selected portions**. Disabled rows explain absence or insufficient stock. Show projected Weariness, including Thomas’s fever strain, before confirmation. A first close at 8 opens a crisis warning; remaining at 8 through the next close causes death or departure as described in M07.
 
 ### 5.5 The single supply trip
 
-**X05 opens on Day 21, 9 October, after E05.** Thomas can go if he is home, his first symptoms have passed and his current Weariness is at most 5. Margaret remains the viewpoint and Nell stays with her. Stay is always available. Leaving immediately gives Thomas +2 Weariness and sets him Away until the start of Turn 6. The trip itself happens offscreen. In particular, only Margaret and Nell can be fed at Turn 5 close. There is no second trip.
+**X05 opens on Day 21, 9 October, after E05.** Thomas can go if he is home, not in critical fever and his current Weariness is at most 5. Margaret remains the viewpoint and Nell stays with her. Stay is always available. Leaving immediately gives Thomas +2 Weariness and sets him Away until the start of Turn 6. The trip itself happens offscreen. In particular, only Margaret and Nell can be fed at Turn 5 close. There is no second trip.
 
 **Randomness.** Roll once on an accepted Send action, using a run-local uniform integer 1–100 and the bands below. Keep the result private until its dated consequences play. Inspecting, pausing, reopening the UI or advancing cannot resample it. The game’s own numbers are visible before the choice and are invented for balance. Stay takes no draw. The two illness outcomes share the same initial observation until the fever returns and its course plays out.
 
@@ -249,22 +249,21 @@ Start with everyone unselected. **Serve everyone here** selects all eligible peo
 |---|---|---|---|---|
 | 1–55 | 55% · Food and no further incident | Thomas returns, +3 Food. | Baseline. | Baseline. |
 | 56–80 | 25% · Caught and brought home empty-handed | Parish officers bring Thomas back. No Food. Thomas +2 additional Weariness. | Baseline. | Baseline clearance conversation. |
-| 81–95 | 15% · Food, followed by suspected plague and survival | Thomas returns, +3 Food. | New fever. Pike reports it to the examiner. Thomas +2 Weariness. Clearance held. | He is still in bed. He is alive on Day 41, and clearance remains pending. |
-| 96–100 | 5% · Food, followed by suspected plague and death | Thomas returns, +3 Food. | Same new fever report and +2 Weariness. Clearance held. | Thomas’s death is reported offscreen. Change presence to Deceased before E08 and rations. |
+| 81–95 | 15% · Food, followed by a returning fever | Thomas returns, +3 Food. | Fever returns. Pike reports it to the examiner. Thomas +2 Weariness. Clearance held. | Fever care can ease or worsen his condition. |
+| 96–100 | 5% · Food, followed by a critical fever | Thomas returns, +3 Food. | Severe fever. Pike reports it to the examiner. Thomas +2 Weariness. Clearance held. | A fever-care decision can save him; ignoring it ends the run with his death. |
 
-On every return set Thomas Home. Pending illness stays hidden at Day 26 and both illness outcomes receive the same X07. A caught return is a complete official consequence for that branch, with the incident recorded and baseline clearance still possible. No play action equates high Weariness with infection, or certifies that the trip caused the renewed illness. The household sees symptoms and a period judgement. Treatments, food and comfort still change Weariness on illness routes, while the survival outcome follows the trip result.
+On every return set Thomas Home. Pending illness stays hidden at Day 26 and both illness outcomes receive the same X07. A caught return is a complete official consequence for that branch, with the incident recorded. The trip’s illness result sets a fever stage, not an automatic death. Care choices, food and Weariness can change the course; those rules are fictional gameplay, not a claim that a historical household could reliably cure plague.
 
 ### 5.6 Ending conditions
 
-First matching row wins after Turn 8 rations. The playable record ends on 29 October in every route.
+The first three endings describe who remains if Thomas survives. Thomas’s death is an immediate game over and uses END04.
 
 | Order | Ending | Condition | What the final scene shows |
 |---:|---|---|---|
-| 1 | END05 · One Less at the Table | Thomas has died | Family bereaved, original release withdrawn, door remains shut. |
-| 2 | END04 · Still Under Watch | Clearance held and Thomas alive | The family is still confined while Thomas is ill or recovering. |
-| 3 | END03 · We Needed Help | Any living person closes Turn 8 at 8 Weariness | Baseline clearance. Someone still needs assistance and the household cannot return to ordinary work that morning. |
-| 4 | END01 · Enough to Begin | Everyone at Weariness ≤3 and either Coin = 2 or Work booked | Baseline clearance. The household has the strength and a route back to work. |
-| 5 | END02 · At the Threshold | Otherwise | Baseline clearance. The household still faces fatigue or insufficient means. |
+| 1 | END04 · Thomas Is Gone | Thomas dies from critical fever or a persistent maximum-Weariness crisis | Immediate game over. The household roster records whether Margaret or Nell stayed or left. |
+| 2 | END01 · Enough to Begin | Thomas, Margaret and Nell all remain | Three family members survive; clearance is shown separately. |
+| 3 | END02 · Not All of Us | Thomas and exactly one other remain | Two family members survive; the roster identifies who left. |
+| 4 | END03 · Only Thomas | Thomas remains; Margaret and Nell have left | Thomas is the only one left in the house. |
 
 Earlier exhaustion remains in the record and can coexist with a better ending after recovery. The examiner’s decision follows the story’s illness events. High Weariness changes the ability to act and the outcome after release.
 
@@ -294,12 +293,12 @@ Each turn first reveals the room. Focus starts on **Open today’s ledger**. The
 |---:|---|---|---|
 | 1 · Turn of the Key | Days 1–5 · 19–23 Sep. “The key turns before you have put the bread away.” | E01, ST01. Pike and Margaret. | Ask for a parish follow-up or for word to be sent to the baker. First ration tutorial. One guard enforces and also carries requests. |
 | 2 · A Sharp Smell | Days 6–10 · 24–28 Sep. “Nell tries to make two jobs out of counting the bowls.” | E02, ST03. Nell and Thomas. | Use the household’s vinegar or spend time and energy to help. Understand fear of unhealthy air and the limits of a witnessed improvement. |
-| 3 · Across the Boards | Days 11–15 · 29 Sep–3 Oct. “Someone knocks softly, as if another door ought to open first.” | E03, ST01. Joan. | Share Food or Coin, or conserve both. Informal help is constrained by your own stock. The last observed sign of Thomas’s first fever falls on 30 Sep during this turn. |
+| 3 · Across the Boards | Days 11–15 · 29 Sep–3 Oct. “Someone knocks softly, as if another door ought to open first.” | E03, ST01. Joan. | Share Food or Coin, or conserve both. Informal help is constrained by your own stock. Thomas’s fever can ease or worsen as the watch continues. |
 | 4 · Four Weeks More | Days 16–20 · 4–8 Oct. “Thomas asks for his shirt. You can still hear the guard’s feet.” | E04, ST03. Thomas, Pike and Margaret. | Listen to the clearance calculation, then ration as before. How people feel and when they can leave are separate. |
 | 5 · An Empty Lane | Days 21–25 · 9–13 Oct. “There is a rut where the carts used to turn.” | E05, ST04. Margaret and Nell. Pike speaks in the entry follow-up if requested. | Consider the court’s departure and the family's limited lodging options. Spend oil, coin or energy on Nell, or conserve. Before rations, X05 asks whether Thomas should go out for food. If sent, only Margaret and Nell can eat from the pantry this turn. |
 | 6 · The Cold Between Them | Days 26–30 · 14–18 Oct. “The floor takes the warmth from the room before dusk.” | E06, ST03. Margaret, Thomas and Nell. X06 reveals the trip return first. Joan then speaks if helped. | Warm Thomas, warm Nell or spend oil to keep them company. An existing object meets more than one person’s need. |
 | 7 · The Weekly Bill | Days 31–35 · 19–23 Oct. “Pike calls you over to hear something he has been reading.” | E07, ST01. Pike, Nell and Margaret. X07 first reports new fever on the two illness paths. | Learn the September counts. Spend oil to finish your notes, use saved vinegar to settle Nell, or close the book. Printed categories leave uncertainty. |
-| 8 · The Last Watch | Days 36–40 · 24–28 Oct. “The street is still there. You try to remember what you did first on a working morning.” | E08, ST01. Pike and Margaret. X08 first reveals a death on the fatal route. | On baseline clearance prepare the kit or rest. If clearance is held, hear Pike’s account instead. Plan the last five days of food for those present and alive. |
+| 8 · The Last Watch | Days 36–40 · 24–28 Oct. “The street is still there. You try to remember what you did first on a working morning.” | E08, ST01. Pike, Margaret and Thomas. | Choose whether to prepare future work or stay with Thomas. Resolve final fever and Weariness crises before the ending. |
 | Outcome and debrief | Morning of 29 Oct. Same room. | Baseline routes show the bolt and doorway light. On illness or death branches the door remains shut. | Read who survived, whether the family is released, and what condition they are in. |
 
 **Title and intro.** The menu has a quiet shot of a marked exterior door. The intro shows the house and its six entries before the first turn. Press **Begin the watch** after reading. **Back** returns to title. The opening line and any observed turn effects appear at the top of the first ledger page. After Turn 1’s first encounter, the ration page supplies its one-time tutorial. The player can consult the same rules from help at any later allocation.
@@ -313,7 +312,7 @@ Every speaking character is fictional. Charles II and historical institutions ar
 | ID | Character | Motivation, role and relationships | Visual and performance direction |
 |---|---|---|---|
 | CH01 | Margaret Ward, 34 | The player’s viewpoint. Paid mending usually brings in coin. Wants everyone to eat and to have a livelihood when the door opens. Listens closely to the watchman but asks him to act. Wife to Thomas and mother to Nell. | Linen coif, russet wool bodice, faded indigo skirt, plain apron. Upright by the worktable. Measured, practical speech. |
-| CH02 | Thomas Ward, 36 | Margaret’s husband and Nell’s father. Helps with the work. Frustrated when he cannot contribute. His first fever eases on the scripted date. He can be sent to look for food, and a later illness can change his fate. | Cropped hair, plain linen shirt, wool blanket. Reclines by bed, optional second pose. Speaks more clearly as the fever passes. |
+| CH02 | Thomas Ward, 36 | Margaret’s husband and Nell’s father. Helps with the work. Frustrated when he cannot contribute. His fever has a changing course; his Weariness rises faster when it worsens. He can be sent to look for food, and neglected critical illness can end the run. | Cropped hair, plain linen shirt, wool blanket. Reclines by bed, optional second pose. Speaks more clearly as the fever eases. |
 | CH03 | Eleanor “Nell” Ward, 11 | Notices whose bowl is missing. Counts portions and asks about a number she cannot picture. Believes adults may know more than they say. | Faded olive wool and plain cap, seated with folded scrap. Direct and curious. |
 | CH04 | Elias Pike, 45 | Day watchman, answerable to a constable. Carries orders and can relay a request. Takes his duties seriously, with limited time and discretion. | Portrait only, slate-brown coat, worn felt hat, short beard. Plain delivery through the door. |
 | CH05 | Joan Bell, 38 | Neighbour and laundress. Lost customers after closures, seeks a small gift and can spare time to comfort Nell later. | Portrait only, linen cap and faded ochre shawl. Speaks softly so the lane need not hear the request. |
@@ -328,7 +327,7 @@ Every speaking character is fictional. Charles II and historical institutions ar
 >
 > **Content note.** Illness, confinement, hunger, severe exhaustion and a possible offscreen death of a family member.
 
-Show inventory quantities under the intro and use **Begin the watch** and **Back**. First ration tutorial reads “Select up to one portion per person. A served person eases by 1 Weariness. An unserved person gains 2. At 8, they need help. You have fewer portions than places at the table.”
+Show inventory quantities under the intro and use **Begin the watch** and **Back**. First ration tutorial reads “Select up to one portion per person. A served person eases by 1 Weariness. An unserved person gains 1. Thomas’s worsening fever adds strain. At 8, a crisis begins; if it lasts, someone may be lost. You have fewer portions than places at the table.”
 
 **Inspection copy**
 
@@ -374,11 +373,11 @@ Cue **[Cloth shifts on the bed.]**
 
 | Choice | Effect | Reaction |
 |---|---|---|
-| A · Use the vinegar to reassure Nell | Requires 1 Vinegar, spends it. Nell −2 Weariness. | Margaret says, “The sharp smell gives her something she can recognise.” |
-| B · Sit with Nell | Always. Margaret +1 and Nell −1 Weariness. | Margaret says, “I count the folds of the sheet with her until she grows quiet.” |
-| C · Keep the vinegar and rest | Always. No change. | Margaret says, “I tell her we have enough to do today without opening the bottle.” |
+| A · Use the vinegar to reassure Nell | Requires 1 Vinegar, spends it. Nell −2 Weariness; Thomas’s fever worsens. | Margaret says, “Here, Nell. Smell it if you like. It’s only vinegar.” |
+| B · Sit with Nell | Always. Margaret +1 and Nell −1 Weariness; Thomas’s fever worsens. | Margaret says, “I count the folds of the sheet with her until she grows quiet.” |
+| C · Sit with Thomas and let him rest | Always. Margaret +1; Thomas’s fever eases. | Margaret says, “I sit by him until his breathing settles.” |
 
-Persistent note under choices. “Comfort affects Weariness. Thomas’s first fever follows its own course.” Keep unused vinegar available for E07.B. **Historical basis** [H03, H09].
+Persistent note under choices. “Comfort affects Weariness. Thomas’s fever may worsen when no one tends him.” Keep unused vinegar available for E07.B. **Historical basis** [H03, H09].
 
 #### E03 · Across the Boards · 29 September · ST01
 
@@ -396,15 +395,15 @@ A and B preview “Joan may come back to talk with Nell.” She does so on Turn 
 
 #### E04 · Four Weeks More · 4 October · ST03
 
-Cue **[Pike calls through the boards.]** Read-only, with **Continue**.
+Cue **[Pike calls through the boards.]** Thomas’s fever has returned. Choose whether to ask the examiner, stay beside Thomas, or save strength and let him rest.
 
-> **Thomas:** “The fever has gone. Is the watch finished?”
+> **Thomas:** “It eased for a few days. Now the heat is back.”
 >
-> **Pike:** “The examiner counts the last visible sign on the thirtieth of September. The watch counts four weeks from the first of October.”
+> **Pike:** “I can ask the examiner to return. He may only tell us to keep watching.”
 >
-> **Margaret:** “Then the twenty-eighth is the last day in the book. I’ll keep counting.”
+> **Margaret:** “Ask him. I cannot tell whether Thomas is worse or only tired.”
 
-Evidence line “Last observed sign · 30 September. Remaining watch · 1–28 October.” Ledger label “Recorded four weeks of watch.” This note is already visible on Thomas’s card at Turn 4 entry. **Historical basis** [H01, H05].
+Choices that attend to Thomas ease his fever but can tire Margaret. Leaving him to rest worsens it. Clearance remains separate from the family’s physical condition. **Historical basis** [H01, H05].
 
 #### F05 · Parish follow-up · Turn 5 entry
 
@@ -424,6 +423,7 @@ Cue **[Wheels pass without stopping.]**
 | B · Pay to send your cousin a word | Requires 1 Coin, spends it. Nell −2 Weariness. | Margaret says, “Pike knows a messenger. We can at least tell her we are still here.” |
 | C · Put your work aside and listen | Always. Margaret +1 and Nell −1 Weariness. | Margaret says, “Nell tells me how she used to recognise each cart by its wheels.” |
 | D · Save your supplies and energy | Always. No change. | Margaret says, “We sit where the light lasts longest.” |
+| E · Sit with Thomas before he sleeps | Requires Margaret below 8 Weariness. Margaret +1; Thomas’s fever eases. | Thomas says, “I can hear you there. That is enough for tonight.” |
 
 For B the act of sending reassurance is enough for the effect. No response or item later arrives. **Historical basis** [H06, H07].
 
@@ -438,9 +438,9 @@ Read this in the room. Do not show a route out or a way to evade the watch.
 | Choice | Effect | Reaction |
 |---|---|---|
 | X05.A · Keep Thomas inside | Always available. Set Stayed and make no draw. | Margaret says, “You stay. We’ll count what we have.” |
-| X05.B · Send Thomas to look for food | Requires Thomas home, first fever passed, and Weariness ≤5. Show all four odds in §5.5. Thomas +2 Weariness and Away until Day 26. | Margaret says, “He means to be back by the fourteenth. I set his bowl aside.” |
+| X05.B · Send Thomas to look for food | Requires Thomas home, not in critical fever, and Weariness ≤5. Show all four odds in §5.5. Thomas +2 Weariness and Away until Day 26. | Margaret says, “He means to be back by the fourteenth. I set his bowl aside.” |
 
-Eligibility message “Thomas needs Weariness 5 or below to go.” If the other predicates are false, use “Thomas must be home and past his first fever.” Keep the odds visible for comparison even if the option is unavailable. On the Turn 5 close when sent, show “Thomas is still outside. You will learn what happened next turn.” The supplies and encounter are fictional. The 1665 return order is documented. [H01]
+Eligibility message “Thomas needs Weariness 5 or below to go.” If the other predicates are false, explain that he needs to be home and able to stand. Keep the odds visible for comparison even if the option is unavailable. On the Turn 5 close when sent, show “Thomas is still outside. You will learn what happened next turn.” The supplies and encounter are fictional. The 1665 return order is documented. [H01]
 
 #### X06 · The Return · 14 October · Turn 6 entry
 
@@ -465,9 +465,9 @@ Cue **[A blanket drags across the boards.]**
 
 | Choice | Effect | Reaction |
 |---|---|---|
-| A · Put the blanket over Thomas | Requires Wool blanket. Reuse it. Thomas −2, Nell +1 Weariness. | Thomas says, “Give me a while. Then we’ll shift it back.” |
-| B · Leave the blanket with Nell | Requires Wool blanket. Reuse it. Nell −2, Thomas +1 Weariness. | Nell says, “I can fold my feet under it.” |
-| C · Spend the oil and keep them company | Requires 1 Lamp oil, spends it. Thomas −1 and Nell −1 Weariness. | Margaret says, “We sit close to the light and talk until they settle.” |
+| A · Put the blanket over Thomas | Requires Wool blanket. Reuse it. Thomas −2, Nell +1 Weariness; his fever eases. | Thomas says, “Give me a while. Then we’ll shift it back.” |
+| B · Leave the blanket with Nell | Requires Wool blanket. Reuse it. Nell −2, Thomas +1 Weariness; his fever worsens. | Nell says, “I can fold my feet under it.” |
+| C · Spend the oil and keep them company | Requires 1 Lamp oil, spends it. Thomas −1 and Nell −1 Weariness; his fever eases. | Margaret says, “We sit close to the light and talk until they settle.” |
 
 A and B remain available on every valid run. These are plausible household trade-offs. They are original scenes, with abstract effects on distress and fatigue.
 
@@ -494,24 +494,19 @@ Cue **[Pike calls from the door.]**
 
 | Choice | Effect | Reaction |
 |---|---|---|
-| A · Use the lamp and finish the account | Requires 1 Lamp oil, spends it. Margaret −2 Weariness. | Margaret says, “I can read the count again when I need to. I can stop repeating it to myself.” |
-| B · Use the vinegar to comfort Nell | Requires 1 Vinegar, spends it. Nell −2 Weariness. | Nell says, “I know that smell. Stay a little longer.” |
-| C · Close the account for the night | Always. No change. | Margaret says, “I have the two numbers. We can put them down for tonight.” |
+| A · Use the lamp and finish the account | Requires 1 Lamp oil, spends it. Margaret −2 Weariness; Thomas’s fever worsens. | Margaret says, “I can read the count again when I need to. I can stop repeating it to myself.” |
+| B · Use the vinegar to comfort Nell | Requires 1 Vinegar, spends it. Nell −2 Weariness; Thomas’s fever worsens. | Nell says, “I know that smell. Stay a little longer.” |
+| C · Close the account and sit with Thomas | Always. Margaret +1; Thomas’s fever eases. | Margaret says, “The figures can wait. I will sit beside him.” |
 
 Record the figures regardless of choice. In the ledger this entry shows the exact evidence panel beneath the reaction. Pike reads the bill from outside. It is an older report and does not become inventory. **Historical basis** [H01, H04].
 
-#### X08 · An Empty Bed · 24 October · Turn 8 entry
+#### X08 · Fever Worsens · 24 October · Turn 8 entry
 
-Use on the fatal path only. Margaret says, “Thomas died in the night. Pike has gone to tell the parish.” Ledger “Thomas died after a new illness was reported as suspected plague.” Set Deceased. Remove his cutout and disable his ration row. There is no death animation, visible body or disease-specific diagnosis. Record a separate closure status, which stays held. Historical basis for the distinction between observation and reported cause is H01 and H04.
+On the severe trip path, show that Thomas’s fever has become critical and the examiner keeps the house under watch. This is a warning before the final care choice, not an automatic death. If Thomas dies through critical illness or a persistent Weariness crisis, end play immediately, hide his figure, and show who remains in the household roster. Historical basis for the distinction between observation and reported cause is H01 and H04.
 
 #### E08 · The Last Watch · 24 October · ST01
 
-If clearance is held, use one read-only version with **Continue**. There is no work offer this turn.
-
-- **Thomas alive.** Pike says, “The examiner cannot clear the house on the date we counted. He will review Thomas’s condition again.” Ledger “The first release date is withdrawn.”
-- **Thomas deceased.** Pike says, “The parish has been told. The examiner has given no word to open the house.” Ledger “The household remains under watch after Thomas’s death.”
-
-Otherwise play the baseline E08 below. Cue **[A key scrapes softly against the door.]**
+If clearance is held, Pike says the examiner will review Thomas’s condition again, but the fever-care choices remain available. Cue **[A key scrapes softly against the door.]**
 
 > **Pike:** “The examiner expects the last counted day to be the twenty-eighth. I’ll bring the key the morning after.”
 
@@ -519,24 +514,23 @@ If Word sent to baker is true, add Pike’s line “The baker has two aprons. He
 
 | Choice | Effect | Reaction |
 |---|---|---|
-| A · Ready the kit and accept the order | Requires Word sent to baker, Mending kit and Margaret below 8 Weariness. Reuse the kit. Margaret +2 Weariness, set Work booked. At 8, explain “Margaret is too exhausted to prepare the work.” | Margaret says, “Tell him I’ll be ready. I’ll set the needles and thread out before tonight.” |
-| B · Leave the work until after the watch | Always. Margaret −1 Weariness. | Margaret says, “There are five days left. I’ll give us these five first.” |
+| A · Ready the kit and accept the order | Requires Word sent to baker, Mending kit and Margaret below 8 Weariness. Reuse the kit. Margaret +2 Weariness, set Work booked; Thomas’s fever worsens. | Margaret says, “Tell him I’ll be ready. I’ll set the needles and thread out before tonight.” |
+| B · Set the work aside and stay with Thomas | Always. Margaret −1 Weariness; Thomas’s fever eases. | Margaret says, “The order can wait. I will stay here tonight.” |
 
 The advance commitment is made now. No aprons or pay arrive before release. **Historical basis** [H01, H07]. The four-week watch clause is documented. The timing of this fictional release and the work order are reconstructed.
 
 ### 7.3 Morning after Day 40, ending scripts and debrief
 
-**Common date.** “29 October 1665 · Morning after Day 40.” END01–03 use **[The bolt slides back.]** and Pike’s line “The examiner has cleared this house. The watch is done.” Use release lighting. END04–05 use **[The street is quiet.]** and Pike’s line “I have no order to open the door.” Leave the seam dark. On all routes display the selected title, paragraph and frozen results.
+**Endings.** Thomas’s death ends play immediately. If he survives, the 29 October result groups by who remains. The bolt and clearance status are shown separately from the survivor category. Display the selected title, paragraph, household states, and frozen results.
 
 | Ending | Exact paragraph |
 |---|---|
-| END01 · Enough to Begin | “The light lies across the boards. Thomas stands by the threshold and Nell stacks the bowls. You put the mending kit where you can reach it. There is enough strength and enough of a beginning to work again.” |
-| END02 · At the Threshold | “The door is open. You have a list of what the house needs and a list of what you can do. They do not quite meet. Nell asks whether the market will sound the same. You tell her you will go and listen.” |
-| END03 · We Needed Help | “The door opens. Someone still cannot rise unaided. The street can wait while you work out who will help you through the next day.” |
-| END04 · Still Under Watch | “Thomas calls from the bed and you go to him. You had set aside this morning to open the door. The examiner will need to decide again when the watch can end.” |
-| END05 · One Less at the Table | “You reach for three bowls. Nell puts one back. Outside, the watch goes on. You take the two bowls to the table and sit with her.” |
+| END01 · Enough to Begin | “Three bowls sit on the table. We are all still here. The fever has taken its own time, and we will take ours.” |
+| END02 · Not All of Us | “Thomas is still here, and one of us beside him. There is an empty place at the table. I do not know if the one who left will ever come back.” |
+| END03 · Only Thomas | “Thomas is the only one left in the house. The others went looking for a life beyond these boards. I hear no answer when I call their names.” |
+| END04 · Thomas Is Gone | “Thomas died before the watch was over. The game ends here. Margaret and Nell are still accounted for below; I cannot know what comes to them now.” |
 
-Show remaining stock, each person’s current state (including Deceased if relevant), dated historical help markers and the observed trip results. Show any parish follow-up, Joan’s visit, mending order or saved reserve according to its flags. END03 names who still needs assistance. END04–05 display “Clearance pending” and no release date beyond the displayed record.
+Show remaining stock, each person’s current state (including Left or Deceased), dated historical help markers and the observed trip results. Show any parish follow-up, Joan’s visit, mending order or saved reserve according to its flags. Display clearance separately from the survivor-based ending.
 
 **Historical notes 1 · Your household**
 
@@ -549,7 +543,7 @@ Show remaining stock, each person’s current state (including Deceased if relev
 
 - **Evidence.** “The 1665 City order called for four weeks after everyone in the house was well. In the baseline story that adds twenty-eight days to twelve initial days. A renewed suspected case leaves the date undecided in this game. A separate 1666 Crown proclamation contained its own forty-day provision.” [H01, H05]
 - **Interpretation and uncertainty.** “In the 19–26 September bill, 7,165 deaths were listed as plague and 101 as spotted fever. These were reported categories. A later fever in the game is a suspected case, and Thomas’s fictional story supplies no proof of where it began.” [H04, H09]
-- **Reconstruction.** “This family, the trip and its odds are invented. Decisions about food and comfort affect Weariness. Real households could seek necessities and had different experiences of confinement.” [H01, H06, H07, H13]
+- **Reconstruction.** “This family, the trip and its odds are invented. Food changes Weariness; care choices change Thomas’s fever state. The crisis threshold, departures and death are game rules, not a record of what real families could control.” [H01, H06, H07, H13]
 - **Glossary.** “Parish · Local district and its officers. Watchman · Guard who also attended to necessities. Examiner · Officer who investigated suspected sickness. Searcher · In these orders, a woman appointed to assess the likely cause of a death. Mortality bill · Printed tally of deaths by reported cause.”
 
 **Sources and credits.** H01–H16 link to readable author, date, title and URL cards. List Robot Gentleman’s *60 Seconds!* with the links in §1, team names, fictionalisation, AI-assisted materials, media licences and actual borrowed files. Source entries are readable and copyable offline.
@@ -587,7 +581,7 @@ Use a fixed frontal stage with bold pixel silhouettes and large blocks of shadow
 | Exterior mark and rare warning accent | #AA5048 | Retain text or an icon shape alongside any warning. The cross is painted on the outside. |
 | Interactive focus | #F0BC75 on dark surfaces, #563825 on paper | Visible outlines over both palettes. Give focus a shape as well as a colour. |
 
-**Cues across the watch.** T1 weak hearth with pale light under the door; T2 narrowed warm pool; T3 cool daylight on the sill; T4 grey early light at the bed; T5 flat overcast glass and an empty lane; T6 colder shadows and the return knock if due; T7 the coolest room palette while the household reads the bill; T8 low, steady light with the door line still narrow. END01–03 add a pale strip of dawn. END04–05 keep the seam closed and the room cool. These are quiet shifts of the existing art. At Food 1–5 the shelf may show a few portions. At zero the food overlay disappears. When Thomas is Away or Deceased the bed and bowl remain visible. His location and status use text on the related surfaces.
+**Cues across the watch.** T1 weak hearth with pale light under the door; T2 narrowed warm pool; T3 cool daylight on the sill; T4 grey early light at the bed; T5 flat overcast glass and an empty lane; T6 colder shadows and the return knock if due; T7 the coolest room palette while the household reads the bill; T8 low, steady light with the door line still narrow. The room shows which family members remain; release lighting depends on clearance, separately from the survivor ending. At Food 1–5 the shelf may show a few portions. At zero the food overlay disappears. When a family member leaves or dies, their figure is removed and their status remains in the ledger.
 
 **Ambient direction.** Use quieter space between key, cloth, cart and knock cues. The closed opposite shutters, sparse traffic, recorded deaths and the watchman’s return make the ongoing epidemic felt. Optional quiet room tone already fits. If the team adds a distant bell, use one soft, offscreen accent on Turn 7 entry, captioned “[A bell sounds somewhere beyond the lane.]” It carries atmosphere and does not announce an outcome. No new gameplay information should depend on sound.
 
@@ -714,7 +708,7 @@ Use “Original, natural isolated Foley for a quiet 1665 timber house. Gentle le
 | Logical canvas | 1280 × 720, 16:9. Full-screen illustrated room. Room-edge controls and the left-offset ledger are placed using the bounds in §§6 and 12. |
 | Resizing | Fit the game inside the largest centred 16:9 rectangle whose dimensions are integer multiples of 320 × 180. At 960 × 540 use ×3 art and at 1280 × 720 use ×4 art. At in-between window sizes, letterbox to the largest fitting art scale. Map the 1280 × 720 logical controls into the same rectangle. Render fonts natively and snap artwork origins to the art grid. |
 | Input | Native GUI mouse and focus actions, custom ledger and pause/back actions. Reject held activation across steps. |
-| Audio | Master, Effects and Ambience buses. One event sound at a time. Reuse SFX02 for the Day 26 return. Reserve the opening bolt for END01–03. If supplied, play SFX07 once on Turn 7 entry with the §8 caption. Persistent ambience only if asset exists and only while in the house. Captions independent. |
+| Audio | Master, Effects and Ambience buses. One event sound at a time. Reuse SFX02 for the Day 26 return. Reserve the opening bolt for release. If supplied, play SFX07 once on Turn 7 entry with the §8 caption. Persistent ambience only if asset exists and only while in the house. Captions independent. |
 | Persistence | Settings only. Full session state remains in memory. No online service, runtime AI, game saves or account. |
 
 Official references. [4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/) · [Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html) · [Focus](https://docs.godotengine.org/en/stable/tutorials/ui/gui_navigation.html) · [Windows export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)
@@ -735,7 +729,7 @@ Official references. [4.7.2 Standard](https://godotengine.org/download/archive/4
 
 **RunState.** Single authority for invariants and rules. Expose snapshots, action eligibility, previews and transition results. Keep pure calculations independent from Control, playback and rendering. Initial stock is set once. A view can request inspection, event or trip commit, ration preview/toggle, ration commit and phase continuation. A view cannot mutate resources or draw randomness. RunState consumes one run-local roll after validating X05.B and before presenting its result. Allow passing a forced roll in development tests. Expose only observations due on the current turn to UI snapshots. Ledger open/close, inspection, focus and Past entries belong to presentation state, with no resource writes, scene event effects or random draws.
 
-**Content.** One small ordered human-readable content file for turn and event data, one for reflection and citations. Store dialogue and display outcomes as supplied in §7. Derive resource previews and ration results from RunState. Use JSON or typed Resources, with JSON as the team handoff default. Systems use identifiers IT01–IT06, ST01–ST05, E01–E08, F05/F06, X05–X08 and END01–END05. Distinguish date display from computation. Use scripted day ranges. Asset filenames include ID and use snake_case.
+**Content.** One small ordered human-readable content file for turn and event data, one for reflection and citations. Store dialogue and display outcomes as supplied in §7. Derive resource previews and ration results from RunState. Use JSON or typed Resources, with JSON as the team handoff default. Systems use identifiers IT01–IT06, ST01–ST05, E01–E08, F05/F06, X05–X08 and END01–END04. Distinguish date display from computation. Use scripted day ranges. Asset filenames include ID and use snake_case.
 
 | Record | Required fields |
 |---|---|
@@ -834,7 +828,7 @@ Development days below are distinct from the eight story turns.
 |---:|---|---|---|---|---|---|
 | 1 | Set boundaries and prove toolchain | Project/engine, version control, fixed state and phase contract. Coordinate scope request. | Recheck clause and bill, initialise structured text and report skeleton. | Greybox the full room, door and bed reveal area, ledger silhouette and gloomy pixel palette. | Trial same-version Windows release export, build 1280 × 720 shell and keyboard focus. | Agreement on state, geometry and content fields. Windows smoke export and focus check. |
 | 2 | Play the first turn | Resolve E01, ration toggles and commit, store distinct person results. | Enter all initial story records, check every resource command and date. | Deliver room draft and Margaret reference, start two other silhouettes. | Build the book-open flow, reusable ledger backing and encounter/ration pages. Record key/knock/bolt. | From title to Turn 1 close with correct preset counts, all three condition results and no repeat spend. |
-| 3 | Full greybox | Load eight events, the single trip, its dated outcomes, exhaustion records and endings. | Verify chronology, all source labels, outcome lines and report structure. | Place room art and three figures, title crop. | Wire pause, notes, ledger and settings into export. | Complete title-to-ending Windows greybox. Verify all five ending IDs and one muted keyboard run. |
+| 3 | Full greybox | Load eight events, the single trip, its dated outcomes, Weariness crises, recurring fever and endings. | Verify chronology, all source labels, outcome lines and report structure. | Place room art and three figures, title crop. | Wire pause, notes, ledger and settings into export. | Complete title-to-ending Windows greybox. Verify all four survivor ending IDs and one muted keyboard run. |
 | 4 | Replace placeholders and audit | Fix edge cases, verify single food addition and trip replay safety, freeze gameplay values. | Check public text against sources and all script variants. Verify object-count assumptions in debrief. | Final full-screen pixel room, cold turn tints, empty-bed read and original pixel-art title. Review art with B. | Accessibility, real evidence text, core Foley, all modal and focus paths. | Feature-complete build and provenance log. Check two window sizes, exhausted recipient and full ledgers. |
 | 5 | Audience test | Diagnose and fix gating, confusing preview or progression problems. | Obtain two or three playtests, collect anonymous answers and edit report. | Fix misread stations or art inconsistencies. Add portraits or icons only if core is stable. | Observe keyboard and muted runs, fix scroll and focus problems. | Document one observed issue, its change and any repeat check. Run all scripted traces after adjustments. |
 | 6 | Candidate and rehearsal | Verify every trip result and ending threshold again, tag candidate. | Finish report, sources, media credits and four contribution statements. | Audit filenames, original assets and credits. | Clean ZIP, offline smoke test on another Windows device if available, run rehearsal. | Release candidate, report and run guide. |
@@ -846,7 +840,7 @@ Development days below are distinct from the eight story turns.
 
 | Priority | Features |
 |---|---|
-| Must-have | Fixed household and exact six-entry stock. Eight turns, eight core events, one offscreen trip decision with four outcomes, named individual allocation and Weariness, reusable blanket and kit, five endings and two debrief pages. One original gloomy house rendered in cartoon pixel art, five stations, a visible closed book and one reusable working ledger with readable paper. Direct mouse and keyboard actions. Original dialogue, source/fiction labels, full keyboard and mouse flow, captions, pause, ledger and readable text. Key, knock and bolt Foley. Offline Windows package and course deliverables. |
+| Must-have | Fixed household and exact six-entry stock. Eight turns, eight core events, one offscreen trip decision with four outcomes, named individual allocation and Weariness, recurring fever care, reusable blanket and kit, four survivor-based endings and two debrief pages. One original gloomy house rendered in cartoon pixel art, five stations, a visible closed book and one reusable working ledger with readable paper. Direct mouse and keyboard actions. Original dialogue, source/fiction labels, full keyboard and mouse flow, captions, pause, ledger and readable text. Key, knock and bolt Foley. Offline Windows package and course deliverables. |
 | Should-have | Matching portraits, stock icons, two food-shelf overlays, cloth/cart effects and quiet room tone. |
 | Nice-to-have | Quick pose change, title notice, export icon, optional bell and paper sound, and subtle hearth animation. |
 
@@ -904,7 +898,7 @@ Ask two or three non-history students to reach the debrief without intervention.
 2. Why did you choose one person over another or save an item? Which alternative was limited by income, work or neighbourly help?
 3. What do the bill’s two categories tell us, and what remains uncertain?
 
-Ask whether they found the book and noticed the empty room, or Thomas’s absence when applicable. Aim for independent completion and two accurate answers out of three per participant. Record actual results, a change and any limits. Verify all five endings, a keyboard run and a muted run on the exact delivery package. Confirm the playable ZIP, run guide, report, bibliography, actual media credits and four contribution entries.
+Ask whether they found the book and noticed an empty place or a departed family member. Aim for independent completion and two accurate answers out of three per participant. Record actual results, a change and any limits. Verify the four survivor endings, a keyboard run and a muted run on the exact delivery package. Confirm the playable ZIP, run guide, report, bibliography, actual media credits and four contribution entries.
 
 ## 17. Development Agent Handoff Specification
 
@@ -916,15 +910,15 @@ Ask whether they found the book and noticed the empty room, or Thomas’s absenc
 | Existing items and costs | §5 stock limits, trip odds and dated effects, and §7 exact conditions and copy. Food is allocated individually to living people present. |
 | Historical accuracy and fiction | §3 research and §4 mapping. Thomas’s initial symptom timing is fixed. New suspected illness or death holds clearance. Label probabilities, transactions and case outcomes as reconstruction. |
 | Interface and assets | §§8–12. Use the full-screen cartoon pixel-art room, pixel-aligned object anchors, small edge controls and the left-offset LedgerShell. Keep the door and bed visible beside it. Complete all actions with mouse or keyboard. Use the approved fallbacks before spending time on optional art. |
-| Team, schedule and acceptance | §§13–16. Image prompts are provided for production, with inventory and fixed crop references. Check the stay and departure traces, exclusive food addition, and all five endings. |
+| Team, schedule and acceptance | §§13–16. Image prompts are provided for production, with inventory and fixed crop references. Check the stay and departure traces, exclusive food addition, and all four survivor endings. |
 
 **Implementation order**
 
 1. Pin engine/templates, lay out the full-screen room, hotspots, closed book, ledger leaves and menu with placeholder art.
 2. Implement the rule resolver, content schema and a complete Turn 1. Test rations at stock values 0, 1 and 3. Verify the transaction executes once.
-3. Connect the remaining turns, trip choice, one draw, dated consequences, conditional clearance and all five endings.
+3. Connect the remaining turns, trip choice, one draw, dated consequences, conditional clearance and all four survivor endings.
 4. Add LedgerShell, dated pages, read-only detail, Past entries, pause, settings and historical pages. Prove keyboard, mouse and mute routes.
 5. Replace placeholders with approved asset files. Check title and room-to-ledger silhouette, gloom, legibility, focus, captions, minimum size and credits. Add optional art only after a reliable export.
 6. Run acceptance traces, historical checks and audience test. Package the particular candidate that passed. Update the report with actual observations.
 
-**Settled choices.** The room-first presentation, on-table ledger, left-offset open spread and gloomy cartoon pixel-art direction are part of the target. Starting stock, Weariness, the single supply trip, authored dates, branch outcomes and all five ending rules use the existing game balance. Minor choices include internal script names, modal container layout, exact tint strength inside the approved gloomy palette, appropriate Foley and small sprite placement adjustments. Scope agreement with the instructor and access to a Windows test device are production dependencies.
+**Settled choices.** The room-first presentation, on-table ledger, left-offset open spread and gloomy cartoon pixel-art direction are part of the target. Starting stock, slower Weariness growth, recurring fever care, the single supply trip, authored dates, branch outcomes and four survivor endings use the current game balance. Minor choices include internal script names, modal container layout, exact tint strength inside the approved gloomy palette, appropriate Foley and small sprite placement adjustments. Scope agreement with the instructor and access to a Windows test device are production dependencies.

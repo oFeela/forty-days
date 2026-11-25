@@ -81,7 +81,8 @@ func _render() -> void:
 	]
 	if _snapshot.phase == RunState.Phase.ENDING:
 		_date.text = _snapshot.result.date_label
-		if _snapshot.result.id == "END01" and ResourceLoader.exists(WardRoom.THOMAS_AT_THRESHOLD):
+		if _snapshot.result.id == "END01" and _snapshot.result.cleared \
+				and ResourceLoader.exists(WardRoom.THOMAS_AT_THRESHOLD):
 			_spots["CH02"].position = Vector2(1072, 400)
 			_spots["CH02"].size = Vector2(120, 220)
 	_refresh_ledger_label()
@@ -100,9 +101,14 @@ func _render() -> void:
 		var style := &"StationLabel"
 		if person.presence != "Home":
 			status = person.presence
-		elif person.weariness == RunState.MAX_WEARINESS:
-			status = "Needs help"
+		elif person.id == RunState.THOMAS and person.illness_stage >= RunState.MAX_ILLNESS:
+			status = "Critical fever"
 			style = &"NeedsHelpBadge"
+		elif person.weariness == RunState.MAX_WEARINESS:
+			status = "In crisis"
+			style = &"NeedsHelpBadge"
+		elif person.weariness >= RunState.MAX_WEARINESS - 2:
+			status = "Close to crisis"
 		_set_tag(person.id, person.name, status, style)
 
 

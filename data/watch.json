@@ -159,7 +159,9 @@
       "actions": [
         {
           "id": "E01.A",
-          "tags": ["parish"],
+          "tags": [
+            "parish"
+          ],
           "label": "Ask for a parish follow-up",
           "requires_flags": [],
           "requires_stock": {},
@@ -176,7 +178,9 @@
         },
         {
           "id": "E01.B",
-          "tags": ["work"],
+          "tags": [
+            "work"
+          ],
           "label": "Send word to the baker",
           "requires_flags": [],
           "requires_stock": {},
@@ -206,17 +210,19 @@
       "dialogue": [
         {
           "speaker_id": "CH03",
-          "text": "Joan says vinegar keeps the bad air away. Shall I get some?"
+          "text": "Joan says vinegar keeps the bad air away. Shall I fetch it?"
         },
         {
           "speaker_id": "CH02",
-          "text": "Come sit a while. It's too quiet over there."
+          "text": "Nell, leave it. Sit with me a little while, Margaret. The fever comes and goes."
         }
       ],
       "actions": [
         {
           "id": "E02.A",
-          "tags": ["comfort"],
+          "tags": [
+            "comfort"
+          ],
           "label": "Use the vinegar to reassure Nell",
           "requires_flags": [],
           "requires_stock": {
@@ -233,11 +239,14 @@
           "reaction": {
             "speaker_id": "CH01",
             "text": "Here, Nell. Smell it if you like. It's only vinegar."
-          }
+          },
+          "illness_delta": 1
         },
         {
           "id": "E02.B",
-          "tags": ["comfort"],
+          "tags": [
+            "comfort"
+          ],
           "label": "Sit with Nell",
           "requires_flags": [],
           "requires_stock": {},
@@ -251,25 +260,31 @@
           "reaction": {
             "speaker_id": "CH01",
             "text": "I sit beside her and count the folds in the sheet."
-          }
+          },
+          "illness_delta": 1
         },
         {
           "id": "E02.C",
-          "tags": ["conserve"],
-          "label": "Keep the vinegar and rest",
+          "tags": [
+            "conserve"
+          ],
+          "label": "Sit with Thomas and let him rest",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
-          "weariness_deltas": {},
+          "weariness_deltas": {
+            "CH01": 1
+          },
           "set_flags": [],
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "Not tonight, Nell. Come sit by me."
-          }
+            "text": "I sit by him until his breathing settles."
+          },
+          "illness_delta": -1
         }
       ],
-      "note": "Thomas’s first fever follows its own course.",
+      "note": "Comfort can ease Weariness. Thomas's fever may worsen when no one tends him.",
       "evidence_ids": [
         "H03",
         "H09"
@@ -292,13 +307,21 @@
       "actions": [
         {
           "id": "E03.A",
-          "tags": ["gift"],
+          "tags": [
+            "gift"
+          ],
           "label": "Send one food portion",
           "requires_flags": [],
-          "requires_stock": { "IT01": 1 },
-          "stock_costs": { "IT01": 1 },
+          "requires_stock": {
+            "IT01": 1
+          },
+          "stock_costs": {
+            "IT01": 1
+          },
           "weariness_deltas": {},
-          "set_flags": [ "joan_helped" ],
+          "set_flags": [
+            "joan_helped"
+          ],
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
@@ -307,13 +330,21 @@
         },
         {
           "id": "E03.B",
-          "tags": ["gift"],
+          "tags": [
+            "gift"
+          ],
           "label": "Send one coin",
           "requires_flags": [],
-          "requires_stock": { "IT02": 1 },
-          "stock_costs": { "IT02": 1 },
+          "requires_stock": {
+            "IT02": 1
+          },
+          "stock_costs": {
+            "IT02": 1
+          },
           "weariness_deltas": {},
-          "set_flags": [ "joan_helped" ],
+          "set_flags": [
+            "joan_helped"
+          ],
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
@@ -322,7 +353,9 @@
         },
         {
           "id": "E03.C",
-          "tags": ["conserve"],
+          "tags": [
+            "conserve"
+          ],
           "label": "Keep the household’s supplies",
           "requires_flags": [],
           "requires_stock": {},
@@ -336,7 +369,10 @@
           }
         }
       ],
-      "evidence_ids": [ "H01", "H13" ]
+      "evidence_ids": [
+        "H01",
+        "H13"
+      ]
     },
     {
       "id": "E04",
@@ -347,22 +383,84 @@
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "The fever has gone. Is the watch finished?"
+          "text": "It eased for a few days. Now the heat is back."
         },
         {
           "speaker_id": "CH04",
-          "text": "The last sign was 30 September. The examiner counts four weeks from 1 October."
+          "text": "I can ask the examiner to return. He may only tell us to keep watch."
         },
         {
           "speaker_id": "CH01",
-          "text": "Then the twenty-eighth. I'll mark it down."
+          "text": "Ask him. I cannot tell whether Thomas is worse or only tired."
         }
       ],
-      "read_only": true,
-      "actions": [],
-      "note": "Last observed sign · 30 September. Remaining watch · 1–28 October.",
-      "record_label": "Recorded four weeks of watch.",
-      "evidence_ids": [ "H01", "H05" ]
+      "actions": [
+        {
+          "id": "E04.A",
+          "tags": [
+            "parish"
+          ],
+          "label": "Ask Pike to call the examiner",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {},
+          "illness_delta": -1,
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH04",
+            "text": "I will send word. I cannot promise what he will say."
+          }
+        },
+        {
+          "id": "E04.B",
+          "tags": [
+            "comfort"
+          ],
+          "label": "Stay beside Thomas",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {
+            "CH01": 1
+          },
+          "illness_delta": -1,
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH02",
+            "text": "Stay a little longer. I will try to sleep."
+          },
+          "requires_weariness_below": {
+            "CH01": 8
+          }
+        },
+        {
+          "id": "E04.C",
+          "tags": [
+            "conserve"
+          ],
+          "label": "Let him sleep while I keep my strength",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {},
+          "illness_delta": 1,
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "I leave the lamp low and listen from the next room."
+          }
+        }
+      ],
+      "note": "The fever has returned. Its course is uncertain.",
+      "record_label": "The fever returned during the watch.",
+      "evidence_ids": [
+        "H01",
+        "H05"
+      ]
     },
     {
       "id": "E05",
@@ -384,43 +482,78 @@
       "actions": [
         {
           "id": "E05.A",
-          "tags": ["comfort"],
+          "tags": [
+            "comfort"
+          ],
           "label": "Burn the oil and sit together",
           "requires_flags": [],
-          "requires_stock": { "IT03": 1 },
-          "stock_costs": { "IT03": 1 },
-          "weariness_deltas": { "CH03": -2 },
+          "requires_stock": {
+            "IT03": 1
+          },
+          "stock_costs": {
+            "IT03": 1
+          },
+          "weariness_deltas": {
+            "CH03": -2
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH03", "text": "Can we keep it lit a little longer?" }
+          "reaction": {
+            "speaker_id": "CH03",
+            "text": "Can we keep it lit a little longer?"
+          }
         },
         {
           "id": "E05.B",
-          "tags": ["message"],
+          "tags": [
+            "message"
+          ],
           "label": "Pay to send your cousin a word",
           "requires_flags": [],
-          "requires_stock": { "IT02": 1 },
-          "stock_costs": { "IT02": 1 },
-          "weariness_deltas": { "CH03": -2 },
+          "requires_stock": {
+            "IT02": 1
+          },
+          "stock_costs": {
+            "IT02": 1
+          },
+          "weariness_deltas": {
+            "CH03": -2
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "Pike knows a messenger. At least she'll know we're here." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "Pike knows a messenger. At least she'll know we're here."
+          }
         },
         {
           "id": "E05.C",
-          "tags": ["comfort"],
+          "tags": [
+            "comfort"
+          ],
           "label": "Put your work aside and listen",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
-          "weariness_deltas": { "CH01": 1, "CH03": -1 },
+          "weariness_deltas": {
+            "CH01": 1,
+            "CH03": -1
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "Nell remembers the carts by their wheels." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "Nell remembers the carts by their wheels."
+          },
+          "requires_weariness_below": {
+            "CH03": 8
+          }
         },
         {
           "id": "E05.D",
-          "tags": ["conserve"],
+          "tags": [
+            "conserve"
+          ],
           "label": "Save your supplies and energy",
           "requires_flags": [],
           "requires_stock": {},
@@ -428,10 +561,44 @@
           "weariness_deltas": {},
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "We sit together until the room goes dim." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "We sit together until the room goes dim."
+          },
+          "illness_delta": 1
+        },
+        {
+          "id": "E05.E",
+          "tags": [
+            "comfort"
+          ],
+          "label": "Sit with Thomas before he sleeps",
+          "requires_flags": [],
+          "requires_stock": {},
+          "stock_costs": {},
+          "weariness_deltas": {
+            "CH01": 1
+          },
+          "illness_delta": -1,
+          "set_flags": [],
+          "preview": "",
+          "reaction": {
+            "speaker_id": "CH02",
+            "text": "I can hear you there. That is enough for tonight."
+          },
+          "requires_weariness_below": {
+            "CH01": 8
+          }
         }
       ],
-      "evidence_ids": [ "H06", "H07" ]
+      "evidence_ids": [
+        "H06",
+        "H07"
+      ],
+      "critical_line": {
+        "speaker_id": "CH02",
+        "text": "The room keeps turning. I cannot stand long enough to cross it."
+      }
     },
     {
       "id": "E06",
@@ -453,42 +620,83 @@
       "actions": [
         {
           "id": "E06.A",
-          "tags": ["reusable"],
+          "tags": [
+            "reusable"
+          ],
           "label": "Put the blanket over Thomas",
           "requires_flags": [],
-          "requires_stock": { "IT05": 1 },
+          "requires_stock": {
+            "IT05": 1
+          },
           "stock_costs": {},
-          "weariness_deltas": { "CH02": -2, "CH03": 1 },
+          "weariness_deltas": {
+            "CH02": -2,
+            "CH03": 1
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH02", "text": "Give me a while. Then we’ll shift it back." }
+          "reaction": {
+            "speaker_id": "CH02",
+            "text": "Give me a while. Then we’ll shift it back."
+          },
+          "illness_delta": -1
         },
         {
           "id": "E06.B",
-          "tags": ["reusable"],
+          "tags": [
+            "reusable"
+          ],
           "label": "Leave the blanket with Nell",
           "requires_flags": [],
-          "requires_stock": { "IT05": 1 },
+          "requires_stock": {
+            "IT05": 1
+          },
           "stock_costs": {},
-          "weariness_deltas": { "CH03": -2, "CH02": 1 },
+          "weariness_deltas": {
+            "CH03": -2,
+            "CH02": 1
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH03", "text": "I can fold my feet under it." }
+          "reaction": {
+            "speaker_id": "CH03",
+            "text": "I can fold my feet under it."
+          },
+          "illness_delta": 1
         },
         {
           "id": "E06.C",
-          "tags": ["comfort"],
+          "tags": [
+            "comfort"
+          ],
           "label": "Spend the oil and keep them company",
           "requires_flags": [],
-          "requires_stock": { "IT03": 1 },
-          "stock_costs": { "IT03": 1 },
-          "weariness_deltas": { "CH02": -1, "CH03": -1 },
+          "requires_stock": {
+            "IT03": 1
+          },
+          "stock_costs": {
+            "IT03": 1
+          },
+          "weariness_deltas": {
+            "CH02": -1,
+            "CH03": -1
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "We sit close to the light and talk until they settle." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "We sit close to the light and talk until they settle."
+          },
+          "illness_delta": -1
         }
       ],
-      "evidence_ids": [ "H15" ]
+      "evidence_ids": [
+        "H15"
+      ],
+      "critical_line": {
+        "speaker_id": "CH02",
+        "text": "I cannot keep the cup steady. Margaret, hold it for me."
+      }
     },
     {
       "id": "E07",
@@ -515,50 +723,95 @@
       "evidence_panel": {
         "title": "London Bills of Mortality · 19–26 September 1665",
         "figures": [
-          { "label": "Deaths listed as plague", "value": "7,165" },
-          { "label": "Deaths listed as spotted fever", "value": "101" }
+          {
+            "label": "Deaths listed as plague",
+            "value": "7,165"
+          },
+          {
+            "label": "Deaths listed as spotted fever",
+            "value": "101"
+          }
         ],
         "attribution": "Selected figures in modern wording · London Museum 42.39/143a"
       },
       "actions": [
         {
           "id": "E07.A",
-          "tags": ["evidence"],
+          "tags": [
+            "evidence"
+          ],
           "label": "Use the lamp and finish the account",
           "requires_flags": [],
-          "requires_stock": { "IT03": 1 },
-          "stock_costs": { "IT03": 1 },
-          "weariness_deltas": { "CH01": -2 },
+          "requires_stock": {
+            "IT03": 1
+          },
+          "stock_costs": {
+            "IT03": 1
+          },
+          "weariness_deltas": {
+            "CH01": -2
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "I'll leave the figures here. I needn't keep saying them aloud." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "I'll leave the figures here. I needn't keep saying them aloud."
+          },
+          "illness_delta": 1
         },
         {
           "id": "E07.B",
-          "tags": ["comfort"],
+          "tags": [
+            "comfort"
+          ],
           "label": "Use the vinegar to comfort Nell",
           "requires_flags": [],
-          "requires_stock": { "IT04": 1 },
-          "stock_costs": { "IT04": 1 },
-          "weariness_deltas": { "CH03": -2 },
+          "requires_stock": {
+            "IT04": 1
+          },
+          "stock_costs": {
+            "IT04": 1
+          },
+          "weariness_deltas": {
+            "CH03": -2
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH03", "text": "I know that smell. Sit with me a little longer." }
+          "reaction": {
+            "speaker_id": "CH03",
+            "text": "I know that smell. Sit with me a little longer."
+          },
+          "illness_delta": 1
         },
         {
           "id": "E07.C",
-          "tags": ["evidence"],
-          "label": "Close the account for the night",
+          "tags": [
+            "evidence"
+          ],
+          "label": "Close the account and sit with Thomas",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
-          "weariness_deltas": {},
+          "weariness_deltas": {
+            "CH01": 1
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "That's enough of the numbers for tonight." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "The figures can wait. I will sit beside him."
+          },
+          "illness_delta": -1
         }
       ],
-      "evidence_ids": [ "H01", "H04" ]
+      "evidence_ids": [
+        "H01",
+        "H04"
+      ],
+      "critical_line": {
+        "speaker_id": "CH02",
+        "text": "The heat is back. Do not let the door close before Pike hears me."
+      }
     },
     {
       "id": "E08",
@@ -570,7 +823,11 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The examiner says the twenty-eighth is the last day. I'll bring the key the next morning."
+          "text": "The examiner says the twenty-eighth is the last day. I will bring the key in the morning."
+        },
+        {
+          "speaker_id": "CH02",
+          "text": "If the fever turns again tonight, do not leave me by myself."
         }
       ],
       "conditional_dialogue": [
@@ -594,31 +851,62 @@
       "actions": [
         {
           "id": "E08.A",
-          "tags": ["work"],
+          "tags": [
+            "work"
+          ],
           "label": "Ready the kit and accept the order",
-          "requires_flags": [ "word_sent_to_baker" ],
-          "requires_stock": { "IT06": 1 },
-          "requires_weariness_below": { "CH01": 8 },
+          "requires_flags": [
+            "word_sent_to_baker"
+          ],
+          "requires_stock": {
+            "IT06": 1
+          },
+          "requires_weariness_below": {
+            "CH01": 8
+          },
           "stock_costs": {},
-          "weariness_deltas": { "CH01": 2 },
-          "set_flags": [ "work_booked" ],
+          "weariness_deltas": {
+            "CH01": 2
+          },
+          "set_flags": [
+            "work_booked"
+          ],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "Tell him I'll be ready. I'll lay out the needles tonight." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "Tell him I'll be ready. I'll lay out the needles tonight."
+          },
+          "illness_delta": 1
         },
         {
           "id": "E08.B",
-          "tags": ["conserve"],
-          "label": "Leave the work until after the watch",
+          "tags": [
+            "conserve"
+          ],
+          "label": "Set the work aside and stay with Thomas",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
-          "weariness_deltas": { "CH01": -1 },
+          "weariness_deltas": {
+            "CH01": -1
+          },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "Five days left. Let's take them one at a time." }
+          "reaction": {
+            "speaker_id": "CH01",
+            "text": "The order can wait. I will stay here tonight."
+          },
+          "illness_delta": -1
         }
       ],
-      "evidence_ids": [ "H01", "H07" ]
+      "evidence_ids": [
+        "H01",
+        "H07"
+      ],
+      "critical_line": {
+        "speaker_id": "CH01",
+        "text": "His hands are burning. I should stay with him."
+      }
     }
   ],
   "trip": {
@@ -672,16 +960,19 @@
       {
         "id": "illness",
         "max_roll": 95,
-        "label": "Food, followed by suspected plague and survival"
+        "label": "Fever returns; the danger continues"
       },
       {
-        "id": "fatal",
+        "id": "critical",
         "max_roll": 100,
-        "label": "Food, followed by suspected plague and death"
+        "label": "A severe fever; the danger is immediate"
       }
     ],
     "return_food": {
-      "evidence_ids": ["H01", "H13"],
+      "evidence_ids": [
+        "H01",
+        "H13"
+      ],
       "record_label": "Thomas returned with food.",
       "dialogue": [
         {
@@ -691,7 +982,10 @@
       ]
     },
     "return_caught": {
-      "evidence_ids": ["H01", "H13"],
+      "evidence_ids": [
+        "H01",
+        "H13"
+      ],
       "record_label": "Thomas was caught and brought home.",
       "dialogue": [
         {
@@ -701,7 +995,10 @@
       ]
     },
     "new_fever": {
-      "evidence_ids": ["H01", "H04"],
+      "evidence_ids": [
+        "H01",
+        "H04"
+      ],
       "record_label": "New fever reported. Clearance held.",
       "dialogue": [
         {
@@ -714,18 +1011,11 @@
         }
       ]
     },
-    "death": {
-      "evidence_ids": ["H01", "H04"],
-      "record_label": "Thomas died after a new illness was reported as suspected plague.",
-      "dialogue": [
-        {
-          "speaker_id": "CH01",
-          "text": "Thomas died in the night. Pike has gone to tell the parish."
-        }
-      ]
-    },
     "held_alive": {
-      "evidence_ids": ["H01", "H05"],
+      "evidence_ids": [
+        "H01",
+        "H05"
+      ],
       "record_label": "The first release date is withdrawn.",
       "dialogue": [
         {
@@ -735,12 +1025,28 @@
       ]
     },
     "held_deceased": {
-      "evidence_ids": ["H01", "H05"],
+      "evidence_ids": [
+        "H01",
+        "H05"
+      ],
       "record_label": "The household remains under watch after Thomas’s death.",
       "dialogue": [
         {
           "speaker_id": "CH04",
-        "text": "The parish knows. The examiner hasn't sent word to open the house."
+          "text": "The parish knows. The examiner hasn't sent word to open the house."
+        }
+      ]
+    },
+    "critical_fever": {
+      "evidence_ids": [
+        "H01",
+        "H04"
+      ],
+      "record_label": "Thomas fever became critical. The examiner keeps the house under watch.",
+      "dialogue": [
+        {
+          "speaker_id": "CH02",
+          "text": "The room will not stop turning, Margaret. Do not let them shut the door before you hear me."
         }
       ]
     }
@@ -749,23 +1055,31 @@
     {
       "id": "F05",
       "turn_number": 5,
-      "requires_flags": [ "parish_follow_up_requested" ],
+      "requires_flags": [
+        "parish_follow_up_requested"
+      ],
       "line": {
         "speaker_id": "CH04",
         "text": "The parish has heard your concern. I can put you down for another enquiry if you need it."
       },
-      "weariness_deltas": { "CH01": -2 },
+      "weariness_deltas": {
+        "CH01": -2
+      },
       "record_label": "The parish heard our request."
     },
     {
       "id": "F06",
       "turn_number": 6,
-      "requires_flags": [ "joan_helped" ],
+      "requires_flags": [
+        "joan_helped"
+      ],
       "line": {
         "speaker_id": "CH05",
         "text": "Nell, I have a little while. Tell me what you used to see from the window."
       },
-      "weariness_deltas": { "CH03": -2 },
+      "weariness_deltas": {
+        "CH03": -2
+      },
       "record_label": "Joan returned to talk with Nell."
     }
   ]

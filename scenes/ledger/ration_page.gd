@@ -1,8 +1,8 @@
 extends VBoxContainer
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
-const RULES := "Choose who gets a portion. Eating lowers Weariness by 1; going without adds 2. " + \
-	"At 8, a person needs help. There isn't enough food for everyone."
+const RULES := "Choose who gets a portion. Eating lowers Weariness by 1; going without adds 1. " + \
+	"Thomas's fever adds strain as it worsens. At 8, someone enters a crisis; if it lasts, they may be lost."
 
 var _run: RunState
 var _token: String
@@ -56,7 +56,7 @@ func _add_person(person: Dictionary) -> void:
 	var projection := ENTRY.label("", &"PaperCaption")
 	_projections[person.id] = projection
 	row.add_child(projection)
-	if not person.first_help_date.is_empty() and person.presence != "Deceased":
+	if not person.first_help_date.is_empty() and person.presence not in ["Deceased", "Left"]:
 		row.add_child(ENTRY.label("Needed help during the watch", &"PaperCaption"))
 	if person.presence == "Home":
 		_eligible.append(person.id)
@@ -117,6 +117,10 @@ func _refresh() -> void:
 		]
 		if checkbox.disabled:
 			projection.text += " · No portions available"
+		if row.get("illness_load", 0) > 0:
+			projection.text += " · Fever strain +%d" % row.illness_load
+		if row.weariness_after >= RunState.MAX_WEARINESS - 2 and row.weariness_after < RunState.MAX_WEARINESS:
+			projection.text += " · Close to crisis"
 		checkbox.accessibility_description = projection.text
 	_serve_everyone.disabled = _eligible.is_empty() or food < _eligible.size()
 	_serve_reason.visible = food < _eligible.size()

@@ -19,6 +19,7 @@ const ITEM_NAMES := {
 const HOUSEHOLD := {"CH01": "Margaret", "CH02": "Thomas", "CH03": "Nell"}
 const START_WEARINESS := {"CH01": 1, "CH02": 3, "CH03": 1}
 const MAX_WEARINESS := 8
+const MAX_ILLNESS := 3
 const KEEP_THOMAS := "X05.A"
 const SEND_THOMAS := "X05.B"
 const THOMAS := "CH02"
@@ -58,7 +59,9 @@ static func start_new(content_path: String = RunContent.DEFAULT_PATH, forced_tri
 	for id: String in RunContent.HOUSEHOLD_IDS:
 		run._people[id] = {
 			"id": id, "name": HOUSEHOLD[id], "presence": "Home",
-			"weariness": START_WEARINESS[id], "symptom": "Fever reported" if id == "CH02" else "",
+			"weariness": START_WEARINESS[id], "symptom": "Fever reported" if id == THOMAS else "",
+			"illness_stage": 1 if id == THOMAS else 0, "critical_since_turn": -1,
+			"crisis_since_turn": -1,
 			"last_ration": "", "portions_served": 0, "first_help_date": "",
 		}
 	run._open_turn(1)
@@ -88,7 +91,9 @@ func _public_people() -> Array[Dictionary]:
 	var people: Array[Dictionary] = []
 	for id: String in RunContent.HOUSEHOLD_IDS:
 		var person: Dictionary = _people[id].duplicate()
-		if person.presence == "Deceased":
+		person.erase("critical_since_turn")
+		person.erase("crisis_since_turn")
+		if person.presence in ["Deceased", "Left"]:
 			person.erase("weariness")
 			person.erase("last_ration")
 			person["condition"] = ""
@@ -142,6 +147,8 @@ func commit_action(action_id: String, token: String, recipient_ids: Array = []) 
 				_continue_read_only_encounter()
 			else:
 				_apply_choice(preview)
+				if _critical_illness_was_ignored(preview):
+					_end_watch_for_thomas(_turn.start_date)
 		Phase.ENCOUNTER_RESULT:
 			_phase = Phase.TRIP_CHOICE if _encounter.id == "E05" else Phase.RATIONS
 			_result = {}
@@ -162,18 +169,37 @@ func commit_action(action_id: String, token: String, recipient_ids: Array = []) 
 
 
 func _finish_watch() -> void:
+	if _people[THOMAS].illness_stage > 0:
+		_clearance_held = true
+	_finish_with_ending("1665-10-29", MORNING_LABEL)
+
+
+func _ending_id() -> String:
+	if _people[THOMAS].presence == "Deceased":
+		return "END04"
+	var present_count := 0
+	for person: Dictionary in _people.values():
+		if person.presence == "Home":
+			present_count += 1
+	if present_count == 3:
+		return "END01"
+	if present_count == 2:
+		return "END02"
+	return "END03"
+
+
+func _finish_with_ending(date: String, date_label: String) -> void:
 	var people := _public_people()
-	var exhausted: Array[Dictionary] = people.filter(
-		func(person: Dictionary) -> bool: return person.get("weariness", -1) == MAX_WEARINESS
-	)
-	var saved_reserve: bool = _stock[COIN] == START_STOCK[COIN]
-	var work_booked := _flags.has("work_booked")
-	var ending_id := _ending_id(people, not exhausted.is_empty(), saved_reserve or work_booked)
+	var exhausted: Array[String] = []
+	for person: Dictionary in people:
+		if person.get("weariness", -1) == MAX_WEARINESS:
+			exhausted.append(person.name)
+	var ending_id := _ending_id()
 	_result = {
-		"kind": "ending", "id": ending_id, "date": "1665-10-29", "date_label": MORNING_LABEL,
-		"cleared": ending_id not in ["END04", "END05"], "stock": _stock.duplicate(),
-		"people": people, "exhausted": exhausted.map(func(person: Dictionary): return person.name),
-		"saved_reserve": saved_reserve, "work_booked": work_booked,
+		"kind": "ending", "id": ending_id, "date": date, "date_label": date_label,
+		"cleared": ending_id != "END04" and not _clearance_held, "stock": _stock.duplicate(),
+		"people": people, "exhausted": exhausted,
+		"saved_reserve": _stock[COIN] == START_STOCK[COIN], "work_booked": _flags.has("work_booked"),
 		"first_request": _history_event("E01"),
 		"weekly_bill": _content.encounter("E07").evidence_panel,
 		"follow_ups": _history.filter(func(record: Dictionary) -> bool: return record.kind == "follow_up").duplicate(true),
@@ -184,16 +210,24 @@ func _finish_watch() -> void:
 	_phase = Phase.ENDING
 
 
-func _ending_id(people: Array[Dictionary], someone_exhausted: bool, can_return_to_work: bool) -> String:
-	if _people[THOMAS].presence == "Deceased":
-		return "END05"
-	if _clearance_held:
-		return "END04"
-	if someone_exhausted:
-		return "END03"
-	if can_return_to_work and people.all(func(person: Dictionary) -> bool: return person.weariness <= 3):
-		return "END01"
-	return "END02"
+func _end_watch_for_thomas(date: String) -> void:
+	var thomas: Dictionary = _people[THOMAS]
+	if thomas.presence == "Deceased":
+		return
+	thomas.presence = "Deceased"
+	thomas.symptom = ""
+	_clearance_held = true
+	_history.append({
+		"kind": "death", "source_id": "thomas_death", "date": date,
+		"record_label": "Thomas died after the fever worsened.",
+		"dialogue": [{"speaker_id": "CH01", "text": "Thomas died in the night. Pike has gone to tell the parish."}],
+	})
+	_finish_with_ending(date, "Thomas died · %s" % _date_label(date))
+
+
+func _date_label(date: String) -> String:
+	var month := "September" if date.substr(5, 2) == "09" else "October"
+	return "%d %s 1665" % [int(date.right(2)), month]
 
 
 func _open_turn(number: int) -> void:
@@ -203,19 +237,21 @@ func _open_turn(number: int) -> void:
 	_phase = Phase.ENCOUNTER
 	_result = {}
 	_entry_events.clear()
-	if number == 4:
-		_people["CH02"].symptom = "Visible signs passed"
+	var thomas: Dictionary = _people[THOMAS]
+	if number in [4, 6, 8] and thomas.presence == "Home":
+		if thomas.illness_stage == 0:
+			_set_illness_stage(1)
+		_clearance_held = true
 	_resolve_trip_entry()
 	_resolve_entry_follow_ups()
-	if number == 8 and _clearance_held:
+	if number == 8 and (_clearance_held or _people[THOMAS].illness_stage > 0):
 		var key := "held_deceased" if _people[THOMAS].presence == "Deceased" else "held_alive"
 		var entry: Dictionary = _trip_data[key]
-		_encounter = {
-			"id": _encounter.id, "station_id": _encounter.station_id, "portrait_id": "POR04",
-			"dialogue": entry.dialogue.duplicate(true), "actions": [], "read_only": true,
-			"record_label": entry.record_label, "note": entry.record_label,
-			"evidence_ids": entry.get("evidence_ids", []),
-		}
+		_encounter.dialogue = entry.dialogue.duplicate(true)
+	var thomas_now: Dictionary = _people[THOMAS]
+	var critical_line: Dictionary = _encounter.get("critical_line", {})
+	if thomas_now.presence == "Home" and thomas_now.illness_stage >= MAX_ILLNESS and not critical_line.is_empty():
+		_encounter.dialogue.append(critical_line.duplicate(true))
 
 
 func _preview_trip_choice(action_id: String) -> Dictionary:
@@ -224,8 +260,8 @@ func _preview_trip_choice(action_id: String) -> Dictionary:
 	if action_id != SEND_THOMAS:
 		return _blocked("invalid_action", "That action is unavailable on this page.")
 	var thomas: Dictionary = _people[THOMAS]
-	if thomas.presence != "Home" or thomas.symptom != "Visible signs passed":
-		return _blocked("trip_unavailable", "Thomas must be home and past his first fever.")
+	if thomas.presence != "Home" or thomas.illness_stage >= MAX_ILLNESS:
+		return _blocked("trip_unavailable", "Thomas needs to be home and able to stand before he can go.")
 	if thomas.weariness > 5:
 		return _blocked("weariness_too_high", "Thomas needs Weariness 5 or below to go.")
 	return {"ok": true}
@@ -271,7 +307,7 @@ func _resolve_trip_entry() -> void:
 		"X06":
 			title = "The Return"
 			thomas.presence = "Home"
-			thomas.symptom = "First fever passed"
+			_sync_thomas_symptom()
 			if _trip_outcome == "caught":
 				record = _trip_data.return_caught
 				weariness_deltas[THOMAS] = _change_weariness(THOMAS, 2)
@@ -280,20 +316,18 @@ func _resolve_trip_entry() -> void:
 				_stock[FOOD] += 3
 				stock_deltas[FOOD] = 3
 		"X07":
-			if _trip_outcome not in ["illness", "fatal"]:
+			if _trip_outcome not in ["illness", "critical"]:
 				return
 			title = "Fever Again"
 			record = _trip_data.new_fever
-			thomas.symptom = "New fever · suspected plague"
+			_set_illness_stage(MAX_ILLNESS if _trip_outcome == "critical" else maxi(thomas.illness_stage, 2))
 			weariness_deltas[THOMAS] = _change_weariness(THOMAS, 2)
 			_clearance_held = true
 		"X08":
-			if _trip_outcome != "fatal":
+			if _trip_outcome != "critical":
 				return
-			title = "An Empty Bed"
-			record = _trip_data.death
-			thomas.presence = "Deceased"
-			thomas.symptom = ""
+			title = "Fever Worsens"
+			record = _trip_data.critical_fever
 		_:
 			return
 	var event := {
@@ -312,6 +346,62 @@ func _change_weariness(id: String, delta: int) -> int:
 	var before: int = _people[id].weariness
 	_people[id].weariness = clampi(before + delta, 0, MAX_WEARINESS)
 	return _people[id].weariness - before
+
+
+func _set_illness_stage(stage: int) -> void:
+	var thomas: Dictionary = _people[THOMAS]
+	var previous: int = thomas.illness_stage
+	thomas.illness_stage = clampi(stage, 0, MAX_ILLNESS)
+	_clearance_held = thomas.illness_stage > 0
+	if thomas.illness_stage == MAX_ILLNESS and previous < MAX_ILLNESS:
+		thomas.critical_since_turn = _turn_number
+	elif thomas.illness_stage < MAX_ILLNESS:
+		thomas.critical_since_turn = -1
+	_sync_thomas_symptom()
+
+
+func _sync_thomas_symptom() -> void:
+	var thomas: Dictionary = _people[THOMAS]
+	match int(thomas.illness_stage):
+		0: thomas.symptom = "Fever eased"
+		1: thomas.symptom = "Fever reported"
+		2: thomas.symptom = "Fever worsening"
+		3: thomas.symptom = "Critical fever"
+
+
+func _critical_illness_was_ignored(preview: Dictionary) -> bool:
+	if _encounter.id not in ["E02", "E04", "E05", "E06", "E07", "E08"]:
+		return false
+	var thomas: Dictionary = _people[THOMAS]
+	return int(preview.get("illness_delta", 0)) >= 0 \
+		and int(preview.get("illness_stage_before", 0)) >= MAX_ILLNESS \
+		and int(thomas.critical_since_turn) < _turn_number
+
+
+func _resolve_weariness_crises(date: String) -> bool:
+	for id: String in RunContent.HOUSEHOLD_IDS:
+		var person: Dictionary = _people[id]
+		if person.presence != "Home":
+			continue
+		if person.weariness < MAX_WEARINESS:
+			person.crisis_since_turn = -1
+			continue
+		if person.crisis_since_turn < 0:
+			if _turn_number < RunContent.TURN_COUNT:
+				person.crisis_since_turn = _turn_number
+				continue
+		if _turn_number <= person.crisis_since_turn and _turn_number < RunContent.TURN_COUNT:
+			continue
+		if id == THOMAS:
+			_end_watch_for_thomas(date)
+			return true
+		person.presence = "Left"
+		person.symptom = ""
+		_history.append({
+			"kind": "departure", "source_id": "%s.departed" % id, "date": date,
+			"person_id": id, "record_label": "%s left to seek a life beyond the shut house." % person.name,
+		})
+	return false
 
 
 func _resolve_entry_follow_ups() -> void:
@@ -381,7 +471,7 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 		if _people[person_id].weariness >= threshold:
 			return _blocked(
 				"weariness_too_high",
-				"%s is too exhausted to prepare the work." % HOUSEHOLD[person_id]
+				"%s is too exhausted for this task." % HOUSEHOLD[person_id]
 			)
 	var stock_deltas: Dictionary = {}
 	for item_id: String in choice.stock_costs:
@@ -389,6 +479,8 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 		if _stock[item_id] < cost:
 			return _blocked("insufficient_stock", "There is not enough of the required supply.")
 		stock_deltas[item_id] = -cost
+	var illness_before: int = _people[THOMAS].illness_stage
+	var illness_delta := clampi(illness_before + int(choice.get("illness_delta", 0)), 0, MAX_ILLNESS) - illness_before
 	var weariness_deltas: Dictionary = {}
 	for id: String in choice.weariness_deltas:
 		var before: int = _people[id].weariness
@@ -396,6 +488,7 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 	return {
 		"ok": true, "action_id": choice.id, "label": choice.label, "preview_text": choice.preview,
 		"stock_deltas": stock_deltas, "weariness_deltas": weariness_deltas,
+		"illness_delta": illness_delta, "illness_stage_before": illness_before,
 		"set_flags": choice.set_flags.duplicate(), "reaction": choice.reaction.duplicate(),
 	}
 
@@ -407,10 +500,13 @@ func _apply_choice(preview: Dictionary) -> void:
 		_people[id].weariness += preview.weariness_deltas[id]
 	for flag: String in preview.set_flags:
 		_flags[flag] = true
+	if preview.illness_delta != 0:
+		_set_illness_stage(_people[THOMAS].illness_stage + int(preview.illness_delta))
 	_result = {
 		"kind": "encounter", "source_id": _encounter.id, "date": _turn.start_date,
 		"title": _turn.title, "action_id": preview.action_id, "response": preview.label,
 		"stock_deltas": preview.stock_deltas, "weariness_deltas": preview.weariness_deltas,
+		"illness_delta": preview.illness_delta,
 		"flags_set": preview.set_flags.duplicate(), "reaction": preview.reaction,
 		"evidence_ids": _encounter.get("evidence_ids", []).duplicate(),
 	}
@@ -438,10 +534,14 @@ func _preview_rations(recipient_ids: Array) -> Dictionary:
 		if person.presence == "Home":
 			var served := selected.has(id)
 			var before: int = person.weariness
-			var after := clampi(before + (-1 if served else 2), 0, MAX_WEARINESS)
+			var illness_load := 0
+			if id == THOMAS and person.illness_stage >= 2:
+				illness_load = 2 if person.illness_stage >= MAX_ILLNESS else 1
+			var after := clampi(before + (-1 if served else 1) + illness_load, 0, MAX_WEARINESS)
 			row.merge({
 				"status": "Served" if served else "Unserved", "weariness_before": before,
 				"weariness_after": after, "needs_help": after == MAX_WEARINESS,
+				"illness_load": illness_load,
 				"first_help": after == MAX_WEARINESS and person.first_help_date.is_empty(),
 			}, true)
 		rows.append(row)
@@ -470,7 +570,10 @@ func _apply_rations(preview: Dictionary) -> void:
 		"rows": preview.rows, "food_spent": preview.food_spent, "food_left": preview.food_left,
 	}
 	_history.append(_result)
-	_phase = Phase.TURN_CLOSE
+	if _turn_number == RunContent.TURN_COUNT and _people[THOMAS].illness_stage >= MAX_ILLNESS:
+		_end_watch_for_thomas(date)
+	elif not _resolve_weariness_crises(date):
+		_phase = Phase.TURN_CLOSE
 
 
 func _token() -> String:

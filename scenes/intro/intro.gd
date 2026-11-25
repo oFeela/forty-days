@@ -18,7 +18,7 @@ func _ready() -> void:
 	))
 	page.add_child(ENTRY.label(
 		"We have eighteen portions and a few things left in the house. We'll take the next five days as they come. " +
-		"Read what happens at the door or inside, then decide who eats."
+		"Read what happens at the door or inside, then decide who eats. Thomas's fever can worsen if left unattended."
 	))
 	_ledger.present_intro(RunState.START_STOCK)
 	_ledger.look_around_requested.connect(back_requested.emit)

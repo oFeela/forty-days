@@ -11,7 +11,7 @@ const SOURCE_IDS := ["H01", "H02", "H03", "H04", "H05", "H06", "H07", "H08",
 	"H09", "H10", "H11", "H12", "H13", "H14", "H15", "H16"]
 const ACTION_TAGS := ["parish", "work", "comfort", "conserve", "gift", "message", "reusable", "evidence"]
 const AUDIO_IDS := ["SFX01", "SFX02", "SFX03", "SFX04", "SFX05", "SFX06", "SFX07"]
-const FALLBACK_ACTIONS := {"E01": [0, 1], "E02": [2], "E03": [2], "E05": [3], "E06": [0, 1], "E07": [2], "E08": [1]}
+const FALLBACK_ACTIONS := {"E01": [0, 1], "E02": [2], "E03": [2], "E04": [2], "E05": [3], "E06": [0, 1], "E07": [2], "E08": [1]}
 const ENTRY_SCHEDULE := {5: ["F05"], 6: ["X06", "F06"], 7: ["X07"], 8: ["X08"]}
 const TURN_COUNT := 8
 const DAYS_PER_TURN := 5
@@ -111,6 +111,8 @@ static func validate(data: Variant) -> String:
 			return "%s has an invalid station or dialogue." % id
 		if not _valid_conditional_dialogue(record.get("conditional_dialogue", [])):
 			return "%s has invalid conditional dialogue." % id
+		if record.has("critical_line") and not _valid_line(record.critical_line):
+			return "%s has an invalid critical-fever line." % id
 		if not _valid_evidence_refs(record) or not _valid_pairs(record.get("glossary", []), "term", "definition"):
 			return "%s has invalid source references or glossary." % id
 		if record.has("cue") and not _valid_cue(record.cue):
@@ -175,7 +177,7 @@ static func _validate_trip(trip_data: Variant) -> String:
 				or not _text(choice.get("label")) or not _valid_line(choice.get("reaction")):
 			return "Expected a complete choice record for %s." % id
 	var outcomes: Variant = trip_data.get("outcomes")
-	var bands := {"safe": 55, "caught": 80, "illness": 95, "fatal": 100}
+	var bands := {"safe": 55, "caught": 80, "illness": 95, "critical": 100}
 	if not outcomes is Array or outcomes.size() != bands.size():
 		return "Expected all four X05 outcome bands."
 	for i in range(outcomes.size()):
@@ -184,7 +186,7 @@ static func _validate_trip(trip_data: Variant) -> String:
 		if not band is Dictionary or band.get("id") != id or band.get("max_roll") != bands[id] \
 				or not _text(band.get("label")):
 			return "Invalid X05 band for %s." % id
-	for key: String in ["return_food", "return_caught", "new_fever", "death", "held_alive", "held_deceased"]:
+	for key: String in ["return_food", "return_caught", "new_fever", "critical_fever", "held_alive", "held_deceased"]:
 		var record: Variant = trip_data.get(key)
 		if not record is Dictionary or not _text(record.get("record_label")) \
 				or not _valid_dialogue(record.get("dialogue")) or not _valid_evidence_refs(record):
@@ -193,7 +195,7 @@ static func _validate_trip(trip_data: Variant) -> String:
 
 
 static func _validate_actions(encounter_id: String, actions: Variant, read_only: Variant) -> String:
-	if not read_only is bool or read_only != (encounter_id == "E04"):
+	if not read_only is bool or read_only:
 		return "%s has an invalid read_only setting." % encounter_id
 	if not actions is Array or (encounter_id == "E01" and actions.size() != 2) \
 			or (read_only and not actions.is_empty()) or (not read_only and actions.is_empty()):
@@ -213,6 +215,14 @@ static func _validate_actions(encounter_id: String, actions: Variant, read_only:
 				or not _counts(action.get("requires_weariness_below", {}), HOUSEHOLD_IDS, 1, 8) \
 				or not _counts(action.get("weariness_deltas"), HOUSEHOLD_IDS, -8, 8):
 			return "%s has invalid stock or Weariness effects." % id
+		if action.has("illness_delta"):
+			var illness_delta: Variant = action.illness_delta
+			if not (illness_delta is int or illness_delta is float):
+				return "%s has an invalid illness effect." % id
+			var illness_value := float(illness_delta)
+			if not is_finite(illness_value) or illness_value < -1.0 or illness_value > 1.0 \
+					or illness_value != floor(illness_value):
+				return "%s has an invalid illness effect." % id
 		for reusable in ["IT05", "IT06"]:
 			if action.stock_costs.has(reusable):
 				return "%s cannot consume a reusable supply." % id

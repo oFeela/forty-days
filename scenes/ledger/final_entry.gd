@@ -25,8 +25,6 @@ static func ending(result: Dictionary, content: Dictionary, replay: Callable, me
 			page.add_child(ENTRY.label(
 				"Needed help during the watch · %s" % PAST_ENTRIES.date_label(person.first_help_date), &"PaperCaption"
 			))
-	if result.id == "END03":
-		page.add_child(ENTRY.label("Still needs assistance · %s" % ", ".join(result.exhausted)))
 	for record: Dictionary in result.follow_ups:
 		page.add_child(ENTRY.label(record.record_label))
 	if result.work_booked:
