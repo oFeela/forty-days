@@ -2,23 +2,19 @@
   "endings": {
     "END01": {
       "title": "Enough to Begin",
-      "paragraph": "Dawn reaches the boards. Thomas stands by the door while Nell stacks the bowls. I set the mending kit beside my chair. We have enough to make a start."
+      "paragraph": "Three bowls sit on the table. We are all still here. The fever has taken its own time, and we will take ours."
     },
     "END02": {
-      "title": "At the Threshold",
-      "paragraph": "The door is open. The house needs more than I can mend today. Nell asks if the market will sound the same. I tell her we'll go and listen."
+      "title": "Not All of Us",
+      "paragraph": "Thomas is still here, and one of us beside him. There is an empty place at the table. I do not know if the one who left will ever come back."
     },
     "END03": {
-      "title": "We Needed Help",
-      "paragraph": "The door is open, but one of us still cannot stand alone. I'll stay close and work out how we'll manage tomorrow."
+      "title": "Only Thomas",
+      "paragraph": "Thomas is the only one left in the house. The others went looking for a life beyond these boards. I hear no answer when I call their names."
     },
     "END04": {
-      "title": "Still Under Watch",
-      "paragraph": "Thomas calls from the bed. I had thought to open the door today. Pike says the examiner must decide again when the watch can end."
-    },
-    "END05": {
-      "title": "One Less at the Table",
-      "paragraph": "I take three bowls from the shelf. Nell puts one back. I carry the other two to the table."
+      "title": "Thomas Is Gone",
+      "paragraph": "Thomas died before the watch was over. The game ends here. Margaret and Nell are still accounted for below; I cannot know what comes to them now."
     }
   },
   "clearance": {
@@ -60,7 +56,7 @@
         },
         {
           "label": "Reconstruction",
-          "text": "The Wards and Thomas's trip are invented. Food and comfort change Weariness in the game. Real families faced different choices and different kinds of help. [H01, H06, H07, H13]"
+          "text": "The Wards, their illness, departures and endings are invented. Food changes Weariness; choices can change the course of Thomas's fever. These rules make a playable story, not a diagnosis or a record of what a real household could control. [H01, H06, H07, H13]"
         },
         {
           "label": "Glossary",

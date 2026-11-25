@@ -114,6 +114,10 @@ static func reaction(snapshot: Dictionary) -> Control:
 		page.add_child(label("%s  %+d" % [RunState.ITEM_NAMES[item_id], snapshot.result.stock_deltas[item_id]]))
 	for id: String in snapshot.result.weariness_deltas:
 		page.add_child(label("%s  %+d Weariness" % [RunState.HOUSEHOLD[id], snapshot.result.weariness_deltas[id]]))
+	if snapshot.result.get("illness_delta", 0) < 0:
+		page.add_child(label("Thomas's fever eased."))
+	elif snapshot.result.get("illness_delta", 0) > 0:
+		page.add_child(label("Thomas's fever worsened."))
 	var evidence := evidence_panel(snapshot.encounter)
 	if evidence != null:
 		page.add_child(evidence)
@@ -134,8 +138,11 @@ static func turn_close(snapshot: Dictionary) -> Control:
 		if row.has("weariness_after"):
 			page.add_child(label("Weariness  %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
 		if row.get("needs_help", false):
-			var message := "%s needs help getting up." if row.first_help else "%s still needs help getting up."
+			var message := "%s has reached the end of their strength." if row.first_help else "%s is still at the end of their strength."
 			page.add_child(label(message % row.name))
+			page.add_child(label("If their Weariness stays here through the next stretch, they may die or leave.", &"PaperCaption"))
+		if row.get("illness_load", 0) > 0:
+			page.add_child(label("Thomas's fever added %d Weariness." % row.illness_load, &"PaperCaption"))
 		if row.status == "Away":
 			page.add_child(label("Thomas is still outside. You'll hear what happened next."))
 	return page

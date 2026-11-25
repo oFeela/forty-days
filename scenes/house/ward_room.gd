@@ -16,6 +16,8 @@ var _tint_transition: Tween
 @onready var _pantry: Sprite2D = $Art/Pantry
 @onready var _doorway: Sprite2D = $Art/Doorway
 @onready var _thomas: Sprite2D = $Art/Thomas
+@onready var _margaret: Sprite2D = $Art/Margaret
+@onready var _nell: Sprite2D = $Art/Nell
 @onready var _tint: Sprite2D = $Art/Tint
 @onready var _previous_tint: Sprite2D = $Art/PreviousTint
 @onready var _hearth: AnimatedSprite2D = $Art/HearthFlame
@@ -43,16 +45,20 @@ func present(snapshot: Dictionary, reduce_motion := false) -> void:
 	_pantry.visible = food > 0
 	_pantry.texture = _texture(PANTRY_FULL if food >= 6 else PANTRY_LOW) if food > 0 else null
 	for person: Dictionary in snapshot.people:
-		if person.id == "CH02":
-			_thomas.visible = person.presence == "Home"
-			var fever_passed: bool = person.symptom in ["Visible signs passed", "First fever passed"]
-			var propped := _texture(THOMAS_PROPPED) if fever_passed else null
-			_thomas.texture = propped if propped != null else THOMAS_FEVER
-			var threshold := _texture(THOMAS_AT_THRESHOLD) if ending.get("id") == "END01" else null
-			if threshold != null:
-				_thomas.position = Vector2(268, 100)
-				_thomas.texture = threshold
-			break
+		match person.id:
+			"CH01":
+				_margaret.visible = person.presence == "Home"
+			"CH03":
+				_nell.visible = person.presence == "Home"
+			"CH02":
+				_thomas.visible = person.presence == "Home"
+				var fever_passed: bool = person.illness_stage == 0
+				var propped := _texture(THOMAS_PROPPED) if fever_passed else null
+				_thomas.texture = propped if propped != null else THOMAS_FEVER
+				var threshold := _texture(THOMAS_AT_THRESHOLD) if ending.get("id") == "END01" and ending.get("cleared", false) else null
+				if threshold != null:
+					_thomas.position = Vector2(268, 100)
+					_thomas.texture = threshold
 	if ending.is_empty():
 		_set_tint(snapshot.turn.tint, reduce_motion)
 	else:
