@@ -9,7 +9,7 @@
       "end_date": "1665-09-23",
       "date_label": "19–23 September 1665",
       "title": "Turn of the Key",
-      "opening_line": "The key turns before you have put the bread away.",
+      "opening_line": "I'm still putting the bread away when the key turns.",
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t01_key_turn.png",
       "encounter_id": "E01",
@@ -23,7 +23,7 @@
       "end_date": "1665-09-28",
       "date_label": "24–28 September 1665",
       "title": "A Sharp Smell",
-      "opening_line": "Nell tries to make two jobs out of counting the bowls.",
+      "opening_line": "Nell counts the bowls again, touching each rim.",
       "station_id": "ST03",
       "tint": "res://assets/lighting/bg03_t02_sharp_smell.png",
       "encounter_id": "E02",
@@ -37,7 +37,7 @@
       "end_date": "1665-10-03",
       "date_label": "29 September–3 October 1665",
       "title": "Across the Boards",
-      "opening_line": "Someone knocks softly, as if another door ought to open first.",
+      "opening_line": "A soft knock comes through the door. I don't know it.",
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t03_across_the_boards.png",
       "encounter_id": "E03",
@@ -51,7 +51,7 @@
       "end_date": "1665-10-08",
       "date_label": "4–8 October 1665",
       "title": "Four Weeks More",
-      "opening_line": "Thomas asks for his shirt. You can still hear the guard’s feet.",
+      "opening_line": "Thomas asks for his shirt. Pike's boots pass outside.",
       "station_id": "ST03",
       "tint": "res://assets/lighting/bg03_t04_four_weeks_more.png",
       "encounter_id": "E04",
@@ -65,7 +65,7 @@
       "end_date": "1665-10-13",
       "date_label": "9–13 October 1665",
       "title": "An Empty Lane",
-      "opening_line": "There is a rut where the carts used to turn.",
+      "opening_line": "The lane is quiet. The cart ruts are empty.",
       "station_id": "ST04",
       "tint": "res://assets/lighting/bg03_t05_empty_lane.png",
       "encounter_id": "E05",
@@ -81,7 +81,7 @@
       "end_date": "1665-10-18",
       "date_label": "14–18 October 1665",
       "title": "The Cold Between Them",
-      "opening_line": "The floor takes the warmth from the room before dusk.",
+      "opening_line": "By dusk, the boards are cold underfoot.",
       "station_id": "ST03",
       "tint": "res://assets/lighting/bg03_t06_cold_between_them.png",
       "encounter_id": "E06",
@@ -98,7 +98,7 @@
       "end_date": "1665-10-23",
       "date_label": "19–23 October 1665",
       "title": "The Weekly Bill",
-      "opening_line": "Pike calls you over to hear something he has been reading.",
+      "opening_line": "Pike has a paper at the door. He wants me to hear the figures.",
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t07_weekly_bill.png",
       "encounter_id": "E07",
@@ -118,7 +118,7 @@
       "end_date": "1665-10-28",
       "date_label": "24–28 October 1665",
       "title": "The Last Watch",
-      "opening_line": "The street is still there. You try to remember what you did first on a working morning.",
+      "opening_line": "I try to remember what I did first on an ordinary working morning.",
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t08_last_watch.png",
       "encounter_id": "E08",
@@ -153,7 +153,7 @@
         },
         {
           "speaker_id": "CH04",
-          "text": "Ask at the door. I am charged to see to what you need. Those who can pay are to pay, and those who cannot may ask the parish. I can carry a word before the next round. What would you have me say?"
+          "text": "Ask at the door. That's my charge: see what you need. If you can pay, you must; if you can't, the parish may help. I can carry a message on my next round. What shall I tell them?"
         }
       ],
       "actions": [
@@ -168,10 +168,10 @@
           "set_flags": [
             "parish_follow_up_requested"
           ],
-          "preview": "Pike will report back in Turn 5.",
+          "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I’ll tell the parish that this household is concerned about the wait."
+            "text": "I'll carry your request to the parish."
           }
         },
         {
@@ -185,10 +185,10 @@
           "set_flags": [
             "word_sent_to_baker"
           ],
-          "preview": "Opens a possible mending order before release.",
+          "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I’ll tell him you’re still taking work for when the watch is over."
+            "text": "I'll tell him you're ready to work when the door opens."
           }
         }
       ],
@@ -206,11 +206,11 @@
       "dialogue": [
         {
           "speaker_id": "CH03",
-          "text": "Joan says sharp smells drive bad air away. Shall I fetch our vinegar?"
+          "text": "Joan says vinegar keeps the bad air away. Shall I get some?"
         },
         {
           "speaker_id": "CH02",
-          "text": "Come here a little first. The room sounds bigger when you’re at the other end."
+          "text": "Come sit a while. It's too quiet over there."
         }
       ],
       "actions": [
@@ -232,7 +232,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "The sharp smell gives her something she can recognise."
+            "text": "Here, Nell. Smell it if you like. It's only vinegar."
           }
         },
         {
@@ -250,7 +250,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "I count the folds of the sheet with her until she grows quiet."
+            "text": "I sit beside her and count the folds in the sheet."
           }
         },
         {
@@ -265,11 +265,11 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "I tell her we have enough to do today without opening the bottle."
+            "text": "Not tonight, Nell. Come sit by me."
           }
         }
       ],
-      "note": "Comfort affects Weariness. Thomas’s first fever follows its own course.",
+      "note": "Thomas’s first fever follows its own course.",
       "evidence_ids": [
         "H03",
         "H09"
@@ -286,7 +286,7 @@
       "dialogue": [
         {
           "speaker_id": "CH05",
-          "text": "There is no washing from the house down the lane since they shut it. I’ve little to put in the pot. Pike says he’ll pass along anything you can spare."
+          "text": "Ever since they shut the house down the lane, I haven't had a day's washing. There's little for the pot. Pike says you might spare something."
         }
       ],
       "actions": [
@@ -299,10 +299,10 @@
           "stock_costs": { "IT01": 1 },
           "weariness_deltas": {},
           "set_flags": [ "joan_helped" ],
-          "preview": "Joan may come back to talk with Nell.",
+          "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "That will help tonight. If I can spare the time, I’ll come and talk to Nell."
+            "text": "That will go in the pot tonight. I'll come see Nell when I can."
           }
         },
         {
@@ -314,10 +314,10 @@
           "stock_costs": { "IT02": 1 },
           "weariness_deltas": {},
           "set_flags": [ "joan_helped" ],
-          "preview": "Joan may come back to talk with Nell.",
+          "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "I know where I might still buy a little. Tell Nell I’ll come if I can."
+            "text": "There's a shop still selling. Tell Nell I'll come see her if I can."
           }
         },
         {
@@ -332,7 +332,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "I know. The lane is full of people counting what they’ve got."
+            "text": "I know. We're all counting what's left."
           }
         }
       ],
@@ -351,11 +351,11 @@
         },
         {
           "speaker_id": "CH04",
-          "text": "The examiner counts the last visible sign on the thirtieth of September. The watch counts four weeks from the first of October."
+          "text": "The last sign was 30 September. The examiner counts four weeks from 1 October."
         },
         {
           "speaker_id": "CH01",
-          "text": "Then the twenty-eighth is the last day in the book. I’ll keep counting."
+          "text": "Then the twenty-eighth. I'll mark it down."
         }
       ],
       "read_only": true,
@@ -378,7 +378,7 @@
         },
         {
           "speaker_id": "CH01",
-          "text": "Before they locked the door I thought of my cousin. She has one room and six at her table. I could have asked her. I couldn’t have found us another house."
+          "text": "Before they locked us in, I thought of my cousin. One room, six at her table. I could have asked to stay, but not with all of us."
         }
       ],
       "actions": [
@@ -404,7 +404,7 @@
           "weariness_deltas": { "CH03": -2 },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "Pike knows a messenger. We can at least tell her we are still here." }
+          "reaction": { "speaker_id": "CH01", "text": "Pike knows a messenger. At least she'll know we're here." }
         },
         {
           "id": "E05.C",
@@ -416,7 +416,7 @@
           "weariness_deltas": { "CH01": 1, "CH03": -1 },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "Nell tells me how she used to recognise each cart by its wheels." }
+          "reaction": { "speaker_id": "CH01", "text": "Nell remembers the carts by their wheels." }
         },
         {
           "id": "E05.D",
@@ -428,7 +428,7 @@
           "weariness_deltas": {},
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "We sit where the light lasts longest." }
+          "reaction": { "speaker_id": "CH01", "text": "We sit together until the room goes dim." }
         }
       ],
       "evidence_ids": [ "H06", "H07" ]
@@ -460,7 +460,7 @@
           "stock_costs": {},
           "weariness_deltas": { "CH02": -2, "CH03": 1 },
           "set_flags": [],
-          "preview": "The blanket is reusable.",
+          "preview": "",
           "reaction": { "speaker_id": "CH02", "text": "Give me a while. Then we’ll shift it back." }
         },
         {
@@ -472,7 +472,7 @@
           "stock_costs": {},
           "weariness_deltas": { "CH03": -2, "CH02": 1 },
           "set_flags": [],
-          "preview": "The blanket is reusable.",
+          "preview": "",
           "reaction": { "speaker_id": "CH03", "text": "I can fold my feet under it." }
         },
         {
@@ -501,7 +501,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "There was a bill from the worst week in September. Plague, seven thousand one hundred and sixty-five. Spotted fever, a hundred and one."
+          "text": "Last week's bill. Seven thousand one hundred and sixty-five for plague; a hundred and one for spotted fever."
         },
         {
           "speaker_id": "CH03",
@@ -509,7 +509,7 @@
         },
         {
           "speaker_id": "CH01",
-          "text": "People called searchers judged the likely cause. The parish clerks made up the lists from what they were told."
+          "text": "The searchers judged the cause. Parish clerks wrote down what they were told."
         }
       ],
       "evidence_panel": {
@@ -530,8 +530,8 @@
           "stock_costs": { "IT03": 1 },
           "weariness_deltas": { "CH01": -2 },
           "set_flags": [],
-          "preview": "The figures are recorded whichever choice you make.",
-          "reaction": { "speaker_id": "CH01", "text": "I can read the count again when I need to. I can stop repeating it to myself." }
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "I'll leave the figures here. I needn't keep saying them aloud." }
         },
         {
           "id": "E07.B",
@@ -542,8 +542,8 @@
           "stock_costs": { "IT04": 1 },
           "weariness_deltas": { "CH03": -2 },
           "set_flags": [],
-          "preview": "The figures are recorded whichever choice you make.",
-          "reaction": { "speaker_id": "CH03", "text": "I know that smell. Stay a little longer." }
+          "preview": "",
+          "reaction": { "speaker_id": "CH03", "text": "I know that smell. Sit with me a little longer." }
         },
         {
           "id": "E07.C",
@@ -554,8 +554,8 @@
           "stock_costs": {},
           "weariness_deltas": {},
           "set_flags": [],
-          "preview": "The figures are recorded whichever choice you make.",
-          "reaction": { "speaker_id": "CH01", "text": "I have the two numbers. We can put them down for tonight." }
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "That's enough of the numbers for tonight." }
         }
       ],
       "evidence_ids": [ "H01", "H04" ]
@@ -570,7 +570,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The examiner expects the last counted day to be the twenty-eighth. I’ll bring the key the morning after."
+          "text": "The examiner says the twenty-eighth is the last day. I'll bring the key the next morning."
         }
       ],
       "conditional_dialogue": [
@@ -602,8 +602,8 @@
           "stock_costs": {},
           "weariness_deltas": { "CH01": 2 },
           "set_flags": [ "work_booked" ],
-          "preview": "The work begins after release. No pay arrives during the watch.",
-          "reaction": { "speaker_id": "CH01", "text": "Tell him I’ll be ready. I’ll set the needles and thread out before tonight." }
+          "preview": "",
+          "reaction": { "speaker_id": "CH01", "text": "Tell him I'll be ready. I'll lay out the needles tonight." }
         },
         {
           "id": "E08.B",
@@ -615,7 +615,7 @@
           "weariness_deltas": { "CH01": -1 },
           "set_flags": [],
           "preview": "",
-          "reaction": { "speaker_id": "CH01", "text": "There are five days left. I’ll give us these five first." }
+          "reaction": { "speaker_id": "CH01", "text": "Five days left. Let's take them one at a time." }
         }
       ],
       "evidence_ids": [ "H01", "H07" ]
@@ -628,11 +628,11 @@
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "I can stand again. There may be someone who can spare food. I could go and ask."
+          "text": "I'm standing again. Maybe someone will spare us food. Let me try."
         },
         {
           "speaker_id": "CH01",
-          "text": "If the officers find you, they’ll bring you back. And I don’t know what you might bring home besides bread."
+          "text": "If the officers catch you, they'll bring you back. If they don't, I still don't know what you'll bring home."
         }
       ],
       "note": "The supplies and encounter are fictional. The 1665 return order is documented.",
@@ -645,7 +645,7 @@
           "label": "Keep Thomas inside",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "You stay. We’ll count what we have."
+            "text": "Stay, then. We'll count what we have."
           }
         },
         {
@@ -653,7 +653,7 @@
           "label": "Send Thomas to look for food",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "He means to be back by the fourteenth. I set his bowl aside."
+            "text": "He says he'll be back by the fourteenth. I set his bowl aside."
           }
         }
       ]
@@ -686,7 +686,7 @@
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "I managed to get a bundle of provisions. Put them away before you serve anything."
+          "text": "I got some food. Put it away before you serve anything."
         }
       ]
     },
@@ -696,7 +696,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The parish officers found him. They brought him back before dawn. There’s no parcel. I’ll have to report where he was."
+          "text": "The parish officers found him and brought him back before dawn. No parcel. I'll have to report where he went."
         }
       ]
     },
@@ -710,7 +710,7 @@
         },
         {
           "speaker_id": "CH04",
-          "text": "I’ve sent word to the examiner. You will have to wait for his judgement before that door can open."
+          "text": "I've sent for the examiner. The door stays shut until he decides."
         }
       ]
     },
@@ -730,7 +730,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The examiner cannot clear the house on the date we counted. He will review Thomas’s condition again."
+          "text": "The examiner won't clear the house today. He'll look at Thomas again."
         }
       ]
     },
@@ -740,7 +740,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The parish has been told. The examiner has given no word to open the house."
+        "text": "The parish knows. The examiner hasn't sent word to open the house."
         }
       ]
     }

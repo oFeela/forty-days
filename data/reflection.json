@@ -2,23 +2,23 @@
   "endings": {
     "END01": {
       "title": "Enough to Begin",
-      "paragraph": "The light lies across the boards. Thomas stands by the threshold and Nell stacks the bowls. You put the mending kit where you can reach it. There is enough strength and enough of a beginning to work again."
+      "paragraph": "Dawn reaches the boards. Thomas stands by the door while Nell stacks the bowls. I set the mending kit beside my chair. We have enough to make a start."
     },
     "END02": {
       "title": "At the Threshold",
-      "paragraph": "The door is open. You have a list of what the house needs and a list of what you can do. They do not quite meet. Nell asks whether the market will sound the same. You tell her you will go and listen."
+      "paragraph": "The door is open. The house needs more than I can mend today. Nell asks if the market will sound the same. I tell her we'll go and listen."
     },
     "END03": {
       "title": "We Needed Help",
-      "paragraph": "The door opens. Someone still cannot rise unaided. The street can wait while you work out who will help you through the next day."
+      "paragraph": "The door is open, but one of us still cannot stand alone. I'll stay close and work out how we'll manage tomorrow."
     },
     "END04": {
       "title": "Still Under Watch",
-      "paragraph": "Thomas calls from the bed and you go to him. You had set aside this morning to open the door. The examiner will need to decide again when the watch can end."
+      "paragraph": "Thomas calls from the bed. I had thought to open the door today. Pike says the examiner must decide again when the watch can end."
     },
     "END05": {
       "title": "One Less at the Table",
-      "paragraph": "You reach for three bowls. Nell puts one back. Outside, the watch goes on. You take the two bowls to the table and sit with her."
+      "paragraph": "I take three bowls from the shelf. Nell puts one back. I carry the other two to the table."
     }
   },
   "clearance": {
@@ -38,29 +38,29 @@
     "household": {
       "title": "Your household",
       "rations": "You served %d portions to Margaret, %d to Thomas and %d to Nell.",
-      "stayed": "Thomas stayed inside. You divided the food you already had.",
+      "stayed": "Thomas stayed home. You shared the food already in the house.",
       "orders": "The 1665 City orders charged watchmen with keeping houses shut and attending to necessities. They provided for common expense where a household could not pay, and for bringing back people who had left an infected house. [H01]",
-      "question": "Why did you choose to feed one person before another? When, if ever, did leaving seem worth the risk? [H01, H06, H07]",
+      "question": "What did you weigh when deciding who ate? Would you have sent Thomas out, knowing he might be caught? [H01, H06, H07]",
       "starting_stock": "Starting supplies",
       "first_request": "What you asked Pike to do",
-      "parish_connection": "Your request drew on the parish’s duty to see to necessities. The orders describe who should pay when a household cannot. [H01]",
-      "baker_connection": "You used Pike to keep a working contact. The game’s baker is fictional. A household’s means and contacts shaped the choices it could make. [H01, H07]",
-      "missing_voices": "What did the parish owe a family that could not pay? Whose account would change this story if you could hear it? [H01, H06, H07]"
+      "parish_connection": "The City orders told watchmen to see to household needs. If a family could not pay, the parish could cover the cost. [H01]",
+      "baker_connection": "You asked Pike to keep your name before the baker. The baker here is fictional; a family's contacts shaped what work it could find. [H01, H07]",
+      "missing_voices": "What help did the parish owe a family who could not pay? Whose story is missing here? [H01, H06, H07]"
     },
     "sources": {
       "title": "Where the story comes from",
       "sections": [
         {
           "label": "Evidence",
-          "text": "The 1665 City order called for four weeks after everyone in the house was well. In the baseline story that adds twenty-eight days to twelve initial days. A renewed suspected case leaves the date undecided in this game. A separate 1666 Crown proclamation contained its own forty-day provision. [H01, H05]"
+          "text": "London's 1665 City order called for four weeks after everyone was well. Here, that follows twelve days of initial closure. If fever returns, the examiner must decide again. A separate Crown order in 1666 set out a forty-day rule. [H01, H05]"
         },
         {
           "label": "Interpretation and uncertainty",
-          "text": "In the 19–26 September bill, 7,165 deaths were listed as plague and 101 as spotted fever. These were reported categories. A later fever in the game is a suspected case, and Thomas’s fictional story supplies no proof of where it began. [H04, H09]"
+          "text": "The 19–26 September bill listed 7,165 deaths as plague and 101 as spotted fever. Those were the causes recorded at the time. Thomas's later fever is fictional and remains suspected; the story cannot say where it began. [H04, H09]"
         },
         {
           "label": "Reconstruction",
-          "text": "This family, the trip and its odds are invented. Decisions about food and comfort affect Weariness. Real households could seek necessities and had different experiences of confinement. [H01, H06, H07, H13]"
+          "text": "The Wards and Thomas's trip are invented. Food and comfort change Weariness in the game. Real families faced different choices and different kinds of help. [H01, H06, H07, H13]"
         },
         {
           "label": "Glossary",

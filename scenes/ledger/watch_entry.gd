@@ -65,21 +65,6 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 		if first_choice == null and not button.disabled:
 			first_choice = button
 		page.add_child(button)
-		for item_id: String in choice.stock_costs:
-			page.add_child(label("Spend %s · %d" % [RunState.ITEM_NAMES[item_id], choice.stock_costs[item_id]], &"PaperCaption"))
-		for item_id: String in choice.requires_stock:
-			if not choice.stock_costs.has(item_id):
-				page.add_child(label("Use %s · reusable" % RunState.ITEM_NAMES[item_id], &"PaperCaption"))
-		var weariness_deltas: Dictionary = preview.get("weariness_deltas", choice.weariness_deltas)
-		for person_id: String in weariness_deltas:
-			page.add_child(label("%s  %+d Weariness" % [
-				RunState.HOUSEHOLD[person_id], weariness_deltas[person_id],
-			], &"PaperCaption"))
-		var hint: String = choice.preview if not choice.preview.is_empty() else ""
-		if not preview.ok:
-			hint = preview.reason if hint.is_empty() else "%s %s" % [hint, preview.reason]
-		if not hint.is_empty():
-			page.add_child(label(hint, &"PaperCaption"))
 	if encounter.has("note"):
 		page.add_child(label(encounter.note, &"PaperCaption"))
 	add_sources(page, encounter)
@@ -152,7 +137,7 @@ static func turn_close(snapshot: Dictionary) -> Control:
 			var message := "%s needs help getting up." if row.first_help else "%s still needs help getting up."
 			page.add_child(label(message % row.name))
 		if row.status == "Away":
-			page.add_child(label("Thomas is still outside. You will learn what happened next turn."))
+			page.add_child(label("Thomas is still outside. You'll hear what happened next."))
 	return page
 
 

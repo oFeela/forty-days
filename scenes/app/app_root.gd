@@ -146,11 +146,11 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			if entry.read_only:
 				footer = WATCH_ENTRY.action("Continue", advance)
 			elif entry.first_choice != null:
-				footer = WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(entry.first_choice))
+				footer = WATCH_ENTRY.action("Choose an action", _ledger.focus_reading_control.bind(entry.first_choice))
 			_ledger.set_page(entry.body, footer)
 		RunState.Phase.TRIP_CHOICE:
 			var trip := WATCH_ENTRY.trip_page(snapshot, _run, _submit_ledger)
-			var footer := WATCH_ENTRY.action("Read choices", _ledger.focus_reading_control.bind(trip.first_choice))
+			var footer := WATCH_ENTRY.action("Choose an action", _ledger.focus_reading_control.bind(trip.first_choice))
 			_ledger.set_page(trip.body, footer, trip.account_context, true)
 		RunState.Phase.ENCOUNTER_RESULT, RunState.Phase.TRIP_RESULT:
 			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action("Continue", advance))
@@ -164,7 +164,7 @@ func _present_ledger(snapshot: Dictionary) -> void:
 				var morning := WATCH_ENTRY.action("See the morning after", _submit_ledger.bind(RunState.SEE_MORNING, snapshot.token))
 				_ledger.set_page(page, morning)
 				return
-			var next := WATCH_ENTRY.action("Next turn", advance)
+			var next := WATCH_ENTRY.action("Next five days", advance)
 			var preview := _run.preview_action(RunState.CONTINUE, snapshot.token)
 			next.disabled = not preview.ok
 			if next.disabled:
@@ -205,7 +205,8 @@ func _transition_to_next_turn(token: String) -> void:
 	if result.ok:
 		watch_audio.leave_turn()
 		var next_snapshot := _run.snapshot()
-		transition_label.text = "TURN %d" % int(next_snapshot.turn.id.substr(1))
+		transition_label.text = next_snapshot.turn.date_label.trim_suffix(" 1665").to_upper()
+		transition_label.add_theme_font_size_override(&"font_size", 96)
 		transition_label.show()
 		_show_committed_result(result, true)
 		await get_tree().create_timer(TURN_CARD_HOLD_SECONDS).timeout

@@ -13,13 +13,12 @@ func _ready() -> void:
 	page.add_theme_constant_override(&"separation", 14)
 	page.add_child(ENTRY.label("The house is shut", &"LedgerHeading"))
 	page.add_child(ENTRY.label(
-		"City of London, 19 September 1665. You are Margaret Ward. You live near Cheapside with " +
-		"Thomas and your daughter Nell. Thomas has a fever. The parish examiner suspects plague. " +
-		"A watchman has locked the door."
+		"London, 19 September 1665. I'm Margaret Ward. Thomas, Nell and I live near Cheapside. " +
+		"Thomas has a fever. The examiner suspects plague. Pike has locked our door."
 	))
 	page.add_child(ENTRY.label(
-		"The three of you have eighteen portions and a few things already in the house. " +
-		"Each turn covers five days. Answer what comes to the door or happens inside. Then decide who eats."
+		"We have eighteen portions and a few things left in the house. We'll take the next five days as they come. " +
+		"Read what happens at the door or inside, then decide who eats."
 	))
 	_ledger.present_intro(RunState.START_STOCK)
 	_ledger.look_around_requested.connect(back_requested.emit)
