@@ -11,14 +11,17 @@ const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
 func _ready() -> void:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", 14)
-	page.add_child(ENTRY.label("The house is shut", &"LedgerHeading"))
+	page.add_child(ENTRY.label("What we have", &"LedgerHeading"))
 	page.add_child(ENTRY.label(
-		"London, 19 September 1665. I'm Margaret Ward. Thomas, Nell and I live near Cheapside. " +
-		"Thomas has a fever. The examiner suspects plague. Pike has locked our door."
+		"Everything left in the house is on the left. It has to last forty days."
 	))
+	page.add_child(ENTRY.label("Every five days", &"LedgerSubheading"))
+	page.add_child(ENTRY.label("1. Something happens. Read it, then choose what to do."))
+	page.add_child(ENTRY.label("2. Decide who gets a portion of food."))
+	page.add_child(ENTRY.rule())
 	page.add_child(ENTRY.label(
-		"We have eighteen portions and a few things left in the house. We'll take the next five days as they come. " +
-		"Read what happens at the door or inside, then decide who eats. Thomas's fever can worsen if left unattended."
+		"Weariness shows how worn down someone is. Food lowers it; hunger raises it. " +
+		"Thomas's fever can get worse if no one tends him.", &"PaperCaption"
 	))
 	_ledger.present_intro(RunState.START_STOCK)
 	_ledger.look_around_requested.connect(back_requested.emit)

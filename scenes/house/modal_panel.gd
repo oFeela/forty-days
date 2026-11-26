@@ -25,9 +25,7 @@ func build(title: String, body: Control, actions: Dictionary, reading_height := 
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override(&"separation", 12)
 	panel.add_child(content)
-	var heading := label(title, &"LedgerHeading")
-	heading.add_theme_color_override(&"font_color", GAME_THEME.get_color(&"font_color", &"Label"))
-	content.add_child(heading)
+	content.add_child(label(title, &"ModalHeading"))
 
 	var order: Array[Control] = []
 	if reading_height > 0:

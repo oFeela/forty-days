@@ -11,9 +11,9 @@ static func ending(result: Dictionary, content: Dictionary, replay: Callable, me
 	var page := _page(copy.title)
 	page.add_child(ENTRY.label(clearance.status, &"PaperCaption"))
 	page.add_child(ENTRY.label(clearance.caption, &"PaperCaption"))
-	page.add_child(ENTRY.label(ENTRY.speech({"speaker_id": "CH04", "text": clearance.text})))
+	ENTRY.add_line(page, {"speaker_id": "CH04", "text": clearance.text}, {})
 	page.add_child(ENTRY.label(copy.paragraph))
-	page.add_child(ENTRY.label("Household", &"LedgerHeading"))
+	page.add_child(ENTRY.label("Household", &"LedgerSubheading"))
 	for person: Dictionary in result.people:
 		var status: String = person.presence
 		if person.presence == "Home":
@@ -39,11 +39,12 @@ static func ending(result: Dictionary, content: Dictionary, replay: Callable, me
 
 static func remaining_stock(stock: Dictionary) -> Control:
 	var list := VBoxContainer.new()
-	list.add_theme_constant_override(&"separation", 6)
+	list.add_theme_constant_override(&"separation", 10)
+	list.add_child(ENTRY.label("Supplies left", &"SpeakerName"))
 	for id: String in RunContent.ITEM_IDS:
 		if id == RunState.FOOD:
 			continue # The ledger account already displays the remaining portions.
-		list.add_child(ENTRY.label("%s · %d" % [RunState.ITEM_NAMES[id], stock[id]]))
+		list.add_child(STOCK.row(id, stock[id], true))
 	return list
 
 
@@ -53,7 +54,7 @@ static func household_notes(result: Dictionary, notes: Dictionary) -> Control:
 	page.add_child(ENTRY.label(notes.rations % [
 		people[0].portions_served, people[1].portions_served, people[2].portions_served,
 	]))
-	page.add_child(ENTRY.label(notes.starting_stock, &"LedgerHeading"))
+	page.add_child(ENTRY.label(notes.starting_stock, &"LedgerSubheading"))
 	for id: String in RunContent.ITEM_IDS:
 		page.add_child(STOCK.row(id, RunState.START_STOCK[id], true))
 	_add_trip_record(page, result.trip_journal, notes.stayed)
@@ -71,7 +72,7 @@ static func household_notes(result: Dictionary, notes: Dictionary) -> Control:
 static func source_notes(notes: Dictionary, weekly_bill: Dictionary) -> Control:
 	var page := _page(notes.title)
 	for section: Dictionary in notes.sections:
-		page.add_child(ENTRY.label(section.label, &"LedgerHeading"))
+		page.add_child(ENTRY.label(section.label, &"LedgerSubheading"))
 		page.add_child(ENTRY.label(section.text))
 		if section.label == "Interpretation and uncertainty":
 			page.add_child(ENTRY.evidence_panel({"evidence_panel": weekly_bill}))
@@ -91,7 +92,7 @@ static func _add_trip_record(page: VBoxContainer, journal: Array, stayed: String
 	if journal[0].action_id == RunState.KEEP_THOMAS:
 		page.add_child(ENTRY.label(stayed))
 		return
-	page.add_child(ENTRY.label("Supply trip", &"LedgerHeading"))
+	page.add_child(ENTRY.label("Supply trip", &"LedgerSubheading"))
 	for record: Dictionary in journal:
 		if record.kind == "trip_observation":
 			page.add_child(ENTRY.label("%s · %s" % [

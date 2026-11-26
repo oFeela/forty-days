@@ -89,6 +89,7 @@ func _run_checks() -> void:
 	_viewport = _app.get_viewport()
 	_check((current_scene.get_node("GameCanvas") as Control).size == Vector2(target), "Integer-fit canvas")
 	await _click(_button(_app._screen, "Start Game"))
+	await _choose(_app._screen, "Skip")
 	await _choose(_app._screen, "Begin the watch")
 	var room := _app._screen as HouseView
 	if args.has("short"):
@@ -130,7 +131,7 @@ func _run_checks() -> void:
 
 	await _click(launcher)
 	var ledger: LedgerShell = _app._ledger
-	await _choose(ledger, "Ask for a parish follow-up")
+	await _choose(ledger, "Ask the parish to check on us")
 	await _choose(ledger, "Continue")
 	var next_choice := "Serve 1 portion to Margaret" if args.has("short") else "Serve everyone here"
 	await _choose(ledger, next_choice)
@@ -204,8 +205,7 @@ func _run_checks() -> void:
 func _prepare_trip() -> RunState:
 	var run := RunState.start_new()
 	for turn in range(1, 5):
-		if turn < 4:
-			_commit(run, "E%02d.A" % turn)
+		_commit(run, "E%02d.A" % turn)
 		_commit(run, RunState.CONTINUE)
 		_commit(run, RunState.COMMIT_RATIONS, ["CH01", "CH02", "CH03"] if turn < 4 else ["CH02"])
 		_commit(run, RunState.CONTINUE)

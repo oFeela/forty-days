@@ -117,7 +117,7 @@ static func validate(data: Variant) -> String:
 			return "%s has invalid source references or glossary." % id
 		if record.has("cue") and not _valid_cue(record.cue):
 			return "%s has an invalid cue." % id
-		for field in ["note", "record_label"]:
+		for field in ["note", "record_label", "prompt"]:
 			if (id == "E04" or record.has(field)) and not _text(record.get(field)):
 				return "%s is missing its %s." % [id, field]
 		if id == "E07" or record.has("evidence_panel"):

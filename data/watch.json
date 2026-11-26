@@ -139,21 +139,21 @@
       "glossary": [
         {
           "term": "Parish",
-          "definition": "Local district and its officers."
+          "definition": "the local district, and the officers who can help families who can't pay."
         }
       ],
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The examiner has put this house under watch. I keep the day. Another man takes the night."
+          "text": "The examiner says this house must stay shut. I'm your watchman. I guard the door by day; another man takes the night."
         },
         {
           "speaker_id": "CH01",
-          "text": "If we go short, whom shall I ask?"
+          "text": "And if we run short of food, who do we ask?"
         },
         {
           "speaker_id": "CH04",
-          "text": "Ask at the door. That's my charge: see what you need. If you can pay, you must; if you can't, the parish may help. I can carry a message on my next round. What shall I tell them?"
+          "text": "Ask me at the door. It's my job to fetch what you need. If you can pay, you pay. If you can't, the parish may help. I can take one message on my next round. Who should hear from you?"
         }
       ],
       "actions": [
@@ -162,7 +162,7 @@
           "tags": [
             "parish"
           ],
-          "label": "Ask for a parish follow-up",
+          "label": "Ask the parish to check on us",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -173,7 +173,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I'll carry your request to the parish."
+            "text": "I'll ask the parish to look in on you."
           }
         },
         {
@@ -181,7 +181,7 @@
           "tags": [
             "work"
           ],
-          "label": "Send word to the baker",
+          "label": "Ask the baker to keep work for me",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -192,13 +192,14 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I'll tell him you're ready to work when the door opens."
+            "text": "I'll tell the baker you'll be ready to work when the door opens."
           }
         }
       ],
       "evidence_ids": [
         "H01"
-      ]
+      ],
+      "prompt": "Who should Pike take your message to?"
     },
     {
       "id": "E02",
@@ -210,11 +211,11 @@
       "dialogue": [
         {
           "speaker_id": "CH03",
-          "text": "Joan says vinegar keeps the bad air away. Shall I fetch it?"
+          "text": "Joan next door says vinegar keeps bad air away. Shall I fetch it?"
         },
         {
           "speaker_id": "CH02",
-          "text": "Nell, leave it. Sit with me a little while, Margaret. The fever comes and goes."
+          "text": "Leave it, Nell. Margaret, sit with me a while. The fever comes and goes."
         }
       ],
       "actions": [
@@ -223,7 +224,7 @@
           "tags": [
             "comfort"
           ],
-          "label": "Use the vinegar to reassure Nell",
+          "label": "Let Nell use the vinegar",
           "requires_flags": [],
           "requires_stock": {
             "IT04": 1
@@ -268,7 +269,7 @@
           "tags": [
             "conserve"
           ],
-          "label": "Sit with Thomas and let him rest",
+          "label": "Sit with Thomas while he rests",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -284,11 +285,12 @@
           "illness_delta": -1
         }
       ],
-      "note": "Comfort can ease Weariness. Thomas's fever may worsen when no one tends him.",
+      "note": "Comfort can ease someone's Weariness. Thomas's fever may get worse if no one tends him.",
       "evidence_ids": [
         "H03",
         "H09"
-      ]
+      ],
+      "prompt": "Nell is frightened and Thomas wants company. What do you do?"
     },
     {
       "id": "E03",
@@ -301,7 +303,7 @@
       "dialogue": [
         {
           "speaker_id": "CH05",
-          "text": "Ever since they shut the house down the lane, I haven't had a day's washing. There's little for the pot. Pike says you might spare something."
+          "text": "Since they shut up the house down the lane, nobody sends me washing. There's hardly anything for the pot. Pike says you might spare something."
         }
       ],
       "actions": [
@@ -310,7 +312,7 @@
           "tags": [
             "gift"
           ],
-          "label": "Send one food portion",
+          "label": "Give Joan a portion of food",
           "requires_flags": [],
           "requires_stock": {
             "IT01": 1
@@ -325,7 +327,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "That will go in the pot tonight. I'll come see Nell when I can."
+            "text": "That will go in the pot tonight. I'll come and see Nell when I can."
           }
         },
         {
@@ -333,7 +335,7 @@
           "tags": [
             "gift"
           ],
-          "label": "Send one coin",
+          "label": "Give Joan a coin",
           "requires_flags": [],
           "requires_stock": {
             "IT02": 1
@@ -348,7 +350,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "There's a shop still selling. Tell Nell I'll come see her if I can."
+            "text": "There's a shop still selling. Tell Nell I'll come and see her if I can."
           }
         },
         {
@@ -356,7 +358,7 @@
           "tags": [
             "conserve"
           ],
-          "label": "Keep the household’s supplies",
+          "label": "Keep what we have",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -372,7 +374,8 @@
       "evidence_ids": [
         "H01",
         "H13"
-      ]
+      ],
+      "prompt": "Joan is asking for help. What do you give her?"
     },
     {
       "id": "E04",
@@ -383,15 +386,15 @@
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "It eased for a few days. Now the heat is back."
+          "text": "The fever went away for a few days. Now it's back."
         },
         {
           "speaker_id": "CH04",
-          "text": "I can ask the examiner to return. He may only tell us to keep watch."
+          "text": "I can ask the examiner to come back. He may only tell you to keep waiting."
         },
         {
           "speaker_id": "CH01",
-          "text": "Ask him. I cannot tell whether Thomas is worse or only tired."
+          "text": "I can't tell if Thomas is getting worse or is only tired."
         }
       ],
       "actions": [
@@ -400,7 +403,7 @@
           "tags": [
             "parish"
           ],
-          "label": "Ask Pike to call the examiner",
+          "label": "Ask Pike to fetch the examiner",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -410,7 +413,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I will send word. I cannot promise what he will say."
+            "text": "I'll send word. I can't promise what he'll say."
           }
         },
         {
@@ -430,7 +433,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH02",
-            "text": "Stay a little longer. I will try to sleep."
+            "text": "Stay a little longer. I'll try to sleep."
           },
           "requires_weariness_below": {
             "CH01": 8
@@ -441,7 +444,7 @@
           "tags": [
             "conserve"
           ],
-          "label": "Let him sleep while I keep my strength",
+          "label": "Let him sleep and save your strength",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -455,12 +458,13 @@
           }
         }
       ],
-      "note": "The fever has returned. Its course is uncertain.",
+      "note": "The fever is back. No one knows which way it will go.",
       "record_label": "The fever returned during the watch.",
       "evidence_ids": [
         "H01",
         "H05"
-      ]
+      ],
+      "prompt": "How do you look after Thomas?"
     },
     {
       "id": "E05",
@@ -472,11 +476,11 @@
       "dialogue": [
         {
           "speaker_id": "CH03",
-          "text": "Joan says the King left London. Could we have done that?"
+          "text": "Joan says the King has left London. Why can't we leave too?"
         },
         {
           "speaker_id": "CH01",
-          "text": "Before they locked us in, I thought of my cousin. One room, six at her table. I could have asked to stay, but not with all of us."
+          "text": "Before they locked us in, I thought of going to my cousin. But she has one room and six mouths to feed. There was no space for all of us."
         }
       ],
       "actions": [
@@ -485,7 +489,7 @@
           "tags": [
             "comfort"
           ],
-          "label": "Burn the oil and sit together",
+          "label": "Light the lamp and sit together",
           "requires_flags": [],
           "requires_stock": {
             "IT03": 1
@@ -508,7 +512,7 @@
           "tags": [
             "message"
           ],
-          "label": "Pay to send your cousin a word",
+          "label": "Pay to send word to your cousin",
           "requires_flags": [],
           "requires_stock": {
             "IT02": 1
@@ -523,7 +527,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "Pike knows a messenger. At least she'll know we're here."
+            "text": "Pike knows a messenger. At least she'll know we're still here."
           }
         },
         {
@@ -531,7 +535,7 @@
           "tags": [
             "comfort"
           ],
-          "label": "Put your work aside and listen",
+          "label": "Put your work aside and listen to Nell",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -554,7 +558,7 @@
           "tags": [
             "conserve"
           ],
-          "label": "Save your supplies and energy",
+          "label": "Save your supplies and your strength",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -597,8 +601,9 @@
       ],
       "critical_line": {
         "speaker_id": "CH02",
-        "text": "The room keeps turning. I cannot stand long enough to cross it."
-      }
+        "text": "The room keeps spinning. I can't stand long enough to cross it."
+      },
+      "prompt": "Nell is upset. How do you spend the evening?"
     },
     {
       "id": "E06",
@@ -610,7 +615,7 @@
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "Leave the blanket with the child. I can manage a little longer."
+          "text": "Give the blanket to Nell. I can manage a little longer."
         },
         {
           "speaker_id": "CH03",
@@ -637,7 +642,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH02",
-            "text": "Give me a while. Then we’ll shift it back."
+            "text": "Give me a while. Then we'll swap it back."
           },
           "illness_delta": -1
         },
@@ -646,7 +651,7 @@
           "tags": [
             "reusable"
           ],
-          "label": "Leave the blanket with Nell",
+          "label": "Give the blanket to Nell",
           "requires_flags": [],
           "requires_stock": {
             "IT05": 1
@@ -669,7 +674,7 @@
           "tags": [
             "comfort"
           ],
-          "label": "Spend the oil and keep them company",
+          "label": "Light the lamp and keep them company",
           "requires_flags": [],
           "requires_stock": {
             "IT03": 1
@@ -695,8 +700,9 @@
       ],
       "critical_line": {
         "speaker_id": "CH02",
-        "text": "I cannot keep the cup steady. Margaret, hold it for me."
-      }
+        "text": "I can't hold the cup steady. Margaret, hold it for me."
+      },
+      "prompt": "It's cold tonight, and there is one blanket. What do you do?"
     },
     {
       "id": "E07",
@@ -709,15 +715,15 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "Last week's bill. Seven thousand one hundred and sixty-five for plague; a hundred and one for spotted fever."
+          "text": "Last week's bill of deaths. Seven thousand, one hundred and sixty-five from plague. A hundred and one from spotted fever."
         },
         {
           "speaker_id": "CH03",
-          "text": "How could they know which it was?"
+          "text": "How do they know what killed them?"
         },
         {
           "speaker_id": "CH01",
-          "text": "The searchers judged the cause. Parish clerks wrote down what they were told."
+          "text": "Women called searchers look at each body and name the cause. The parish clerks write down what they're told."
         }
       ],
       "evidence_panel": {
@@ -740,7 +746,7 @@
           "tags": [
             "evidence"
           ],
-          "label": "Use the lamp and finish the account",
+          "label": "Light the lamp and finish the accounts",
           "requires_flags": [],
           "requires_stock": {
             "IT03": 1
@@ -755,7 +761,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "I'll leave the figures here. I needn't keep saying them aloud."
+            "text": "I write the figures down. Now I don't have to keep saying them."
           },
           "illness_delta": 1
         },
@@ -764,7 +770,7 @@
           "tags": [
             "comfort"
           ],
-          "label": "Use the vinegar to comfort Nell",
+          "label": "Let Nell use the vinegar",
           "requires_flags": [],
           "requires_stock": {
             "IT04": 1
@@ -788,7 +794,7 @@
           "tags": [
             "evidence"
           ],
-          "label": "Close the account and sit with Thomas",
+          "label": "Put the accounts away and sit with Thomas",
           "requires_flags": [],
           "requires_stock": {},
           "stock_costs": {},
@@ -799,7 +805,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "The figures can wait. I will sit beside him."
+            "text": "The figures can wait. I'll sit beside him."
           },
           "illness_delta": -1
         }
@@ -810,8 +816,9 @@
       ],
       "critical_line": {
         "speaker_id": "CH02",
-        "text": "The heat is back. Do not let the door close before Pike hears me."
-      }
+        "text": "The fever's back. Don't let Pike leave before he hears me."
+      },
+      "prompt": "The news is heavy. What do you do tonight?"
     },
     {
       "id": "E08",
@@ -823,11 +830,11 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The examiner says the twenty-eighth is the last day. I will bring the key in the morning."
+          "text": "The examiner says the twenty-eighth is your last day shut in. If all is well, I'll unlock the door the morning after."
         },
         {
           "speaker_id": "CH02",
-          "text": "If the fever turns again tonight, do not leave me by myself."
+          "text": "If the fever comes back tonight, don't leave me alone."
         }
       ],
       "conditional_dialogue": [
@@ -836,7 +843,7 @@
           "when_set": true,
           "line": {
             "speaker_id": "CH04",
-            "text": "The baker has two aprons. He’ll bring them after release if you can start when the door opens."
+            "text": "The baker has two aprons that need mending. They're yours once the door opens, if you can start straight away."
           }
         },
         {
@@ -844,7 +851,7 @@
           "when_set": false,
           "line": {
             "speaker_id": "CH04",
-            "text": "The baker still has his shop. I haven’t asked him for a place on his list."
+            "text": "The baker is still trading. Nobody has asked him to keep work for you."
           }
         }
       ],
@@ -854,7 +861,7 @@
           "tags": [
             "work"
           ],
-          "label": "Ready the kit and accept the order",
+          "label": "Take the baker's mending work",
           "requires_flags": [
             "word_sent_to_baker"
           ],
@@ -894,7 +901,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "The order can wait. I will stay here tonight."
+            "text": "The work can wait. I'll stay here tonight."
           },
           "illness_delta": -1
         }
@@ -906,7 +913,8 @@
       "critical_line": {
         "speaker_id": "CH01",
         "text": "His hands are burning. I should stay with him."
-      }
+      },
+      "prompt": "How do you spend the last evening?"
     }
   ],
   "trip": {
@@ -916,14 +924,14 @@
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "I'm standing again. Maybe someone will spare us food. Let me try."
+          "text": "I can stand again. Let me slip out and look for food."
         },
         {
           "speaker_id": "CH01",
-          "text": "If the officers catch you, they'll bring you back. If they don't, I still don't know what you'll bring home."
+          "text": "Leaving a shut house is against the law. If the officers catch you, they'll bring you back. Even if they don't, you may come home with nothing."
         }
       ],
-      "note": "The supplies and encounter are fictional. The 1665 return order is documented.",
+      "note": "The trip and its chances are made up for the game. The 1665 rule that people who left must be brought back is real.",
       "evidence_ids": [
         "H01"
       ],
@@ -944,28 +952,29 @@
             "text": "He says he'll be back by the fourteenth. I set his bowl aside."
           }
         }
-      ]
+      ],
+      "prompt": "Do you let Thomas go?"
     },
     "outcomes": [
       {
         "id": "safe",
         "max_roll": 55,
-        "label": "Food and no further incident"
+        "label": "He comes home with food"
       },
       {
         "id": "caught",
         "max_roll": 80,
-        "label": "Caught and brought home empty-handed"
+        "label": "He is caught and brought home with nothing"
       },
       {
         "id": "illness",
         "max_roll": 95,
-        "label": "Fever returns; the danger continues"
+        "label": "He comes home with the fever again"
       },
       {
         "id": "critical",
         "max_roll": 100,
-        "label": "A severe fever; the danger is immediate"
+        "label": "He comes home dangerously ill"
       }
     ],
     "return_food": {
@@ -990,7 +999,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The parish officers found him and brought him back before dawn. No parcel. I'll have to report where he went."
+          "text": "The parish officers found him and brought him back before dawn, with nothing. I have to report that he got out."
         }
       ]
     },
@@ -1033,7 +1042,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The parish knows. The examiner hasn't sent word to open the house."
+          "text": "The parish knows. The examiner hasn't said the house can open."
         }
       ]
     },
@@ -1042,11 +1051,11 @@
         "H01",
         "H04"
       ],
-      "record_label": "Thomas fever became critical. The examiner keeps the house under watch.",
+      "record_label": "Thomas's fever became critical. The examiner keeps the house under watch.",
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "The room will not stop turning, Margaret. Do not let them shut the door before you hear me."
+          "text": "The room won't stop spinning, Margaret. Stay where I can hear you."
         }
       ]
     }
@@ -1060,7 +1069,7 @@
       ],
       "line": {
         "speaker_id": "CH04",
-        "text": "The parish has heard your concern. I can put you down for another enquiry if you need it."
+        "text": "The parish has your request. Someone will look in on you, so you're not forgotten."
       },
       "weariness_deltas": {
         "CH01": -2

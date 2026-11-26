@@ -90,7 +90,27 @@ offset_right = 394.0
 offset_bottom = 570.0
 theme_override_constants/separation = 12
 
-[node name="PinnedSummary" type="VBoxContainer" parent="Book/Account"]
+[node name="Header" type="VBoxContainer" parent="Book/Account"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Date" type="Label" parent="Book/Account/Header"]
+layout_mode = 2
+theme_type_variation = &"PaperDate"
+autowrap_mode = 2
+
+[node name="Rule" type="ColorRect" parent="Book/Account/Header"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.635, 0.525, 0.396, 1)
+
+[node name="Food" type="Label" parent="Book/Account/Header"]
+layout_mode = 2
+theme_type_variation = &"PaperLabel"
+autowrap_mode = 2
+
+[node name="PinnedSummary" type="VBoxContainer" parent="Book/Account/Header"]
 visible = false
 layout_mode = 2
 
@@ -108,22 +128,6 @@ script = ExtResource("4_reading")
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
-
-[node name="Date" type="Label" parent="Book/Account/Scroll/Entries"]
-layout_mode = 2
-theme_type_variation = &"PaperDate"
-autowrap_mode = 2
-
-[node name="Rule" type="ColorRect" parent="Book/Account/Scroll/Entries"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0.635, 0.525, 0.396, 1)
-
-[node name="Food" type="Label" parent="Book/Account/Scroll/Entries"]
-layout_mode = 2
-theme_type_variation = &"PaperLabel"
-autowrap_mode = 2
 
 [node name="People" type="VBoxContainer" parent="Book/Account/Scroll/Entries"]
 layout_mode = 2

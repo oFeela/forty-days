@@ -1,8 +1,9 @@
 extends VBoxContainer
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
-const RULES := "Choose who gets a portion. Eating lowers Weariness by 1; going without adds 1. " + \
-	"Thomas's fever adds strain as it worsens. At 8, someone enters a crisis; if it lasts, they may be lost."
+const RULES := "Pick who eats. A portion lowers that person's Weariness by 1. Going without raises it by 1. " + \
+	"Thomas's fever adds more as it gets worse. At Weariness 8 a person is in crisis. " + \
+	"If they are still at 8 after the next five days, they may die or leave."
 
 var _run: RunState
 var _token: String
@@ -23,12 +24,12 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 	_token = snapshot.token
 	_submit = submit
 	add_theme_constant_override(&"separation", 8)
-	add_child(ENTRY.label("Assign rations", &"LedgerHeading"))
+	add_child(ENTRY.label("Who eats?", &"LedgerHeading"))
+	if snapshot.turn.id == "T01":
+		add_child(ENTRY.label(RULES, &"PaperCaption"))
 	_food_summary = ENTRY.label("")
 	var tools := VBoxContainer.new()
 	tools.add_theme_constant_override(&"separation", 10)
-	if snapshot.turn.id == "T01":
-		tools.add_child(ENTRY.label(RULES, &"PaperCaption"))
 	for person: Dictionary in snapshot.people:
 		_add_person(person)
 
@@ -46,13 +47,10 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 
 
 func _add_person(person: Dictionary) -> void:
-	var rule := ColorRect.new()
-	rule.color = Color("#a28665")
-	rule.custom_minimum_size.y = 1
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(rule)
+	add_child(ENTRY.rule())
 	var row := VBoxContainer.new()
-	row.add_child(ENTRY.label(person.name))
+	row.add_theme_constant_override(&"separation", 4)
+	row.add_child(ENTRY.label(person.name, &"SpeakerName"))
 	var projection := ENTRY.label("", &"PaperCaption")
 	_projections[person.id] = projection
 	row.add_child(projection)
@@ -101,7 +99,7 @@ func _refresh() -> void:
 		_food_summary.text = preview.reason
 		return
 	var food: int = preview.food_left + preview.food_spent
-	_food_summary.text = "Food · %d selected · %d remaining" % [preview.food_spent, preview.food_left]
+	_food_summary.text = "Food · %d portions · %d chosen" % [food, preview.food_spent]
 	for row: Dictionary in preview.rows:
 		var projection: Label = _projections[row.id]
 		if not _checks.has(row.id):
@@ -112,13 +110,16 @@ func _refresh() -> void:
 		checkbox.set_pressed_no_signal(selected)
 		checkbox.disabled = not selected and preview.food_left == 0
 		projection.text = "Weariness  %d → %d" % [row.weariness_before, row.weariness_after]
-		projection.text += " · %s → %s" % [
-			RunState.condition_label(row.weariness_before), RunState.condition_label(row.weariness_after),
-		]
+		var condition_before := RunState.condition_label(row.weariness_before)
+		var condition_after := RunState.condition_label(row.weariness_after)
+		if condition_before == condition_after:
+			projection.text += " · %s" % condition_after
+		else:
+			projection.text += " · %s → %s" % [condition_before, condition_after]
 		if checkbox.disabled:
 			projection.text += " · No portions available"
 		if row.get("illness_load", 0) > 0:
-			projection.text += " · Fever strain +%d" % row.illness_load
+			projection.text += " · Fever adds %d" % row.illness_load
 		if row.weariness_after >= RunState.MAX_WEARINESS - 2 and row.weariness_after < RunState.MAX_WEARINESS:
 			projection.text += " · Close to crisis"
 		checkbox.accessibility_description = projection.text
@@ -128,11 +129,11 @@ func _refresh() -> void:
 	_clear_selection.disabled = _picked.is_empty()
 	_confirmation.disabled = false
 	if food == 0:
-		_confirmation.text = "Finish this stretch without food"
+		_confirmation.text = "No food left · end these five days"
 	elif _picked.is_empty():
-		_confirmation.text = "Save the food and finish this stretch"
+		_confirmation.text = "Serve no one this time"
 	else:
-		_confirmation.text = "Serve selected portions"
+		_confirmation.text = "Serve %d %s" % [_picked.size(), "portion" if _picked.size() == 1 else "portions"]
 
 
 func _confirm() -> void:

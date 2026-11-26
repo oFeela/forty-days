@@ -14,15 +14,12 @@ var _link_buttons: Array[Button] = []
 
 
 func present(content: Dictionary) -> void:
-	var heading := $Panel/Content/Title as Label
-	heading.add_theme_font_override(&"font", get_theme_font(&"font", &"LedgerHeading"))
-	heading.add_theme_font_size_override(&"font_size", get_theme_font_size(&"font_size", &"LedgerHeading"))
 	_reading.add_theme_stylebox_override(&"focus", get_theme_stylebox(&"focus", &"Button"))
-	_entries.add_child(MODAL_PANEL.label("Historical sources"))
+	_entries.add_child(MODAL_PANEL.label("Historical sources", &"ModalSubheading"))
 	for source: Dictionary in content.sources:
 		var attribution: String = "%s · %s" % [source.author, source.date]
 		_add_card("%s · %s" % [source.id, source.title], attribution, source.urls)
-	_entries.add_child(MODAL_PANEL.label("Game credits"))
+	_entries.add_child(MODAL_PANEL.label("Game credits", &"ModalSubheading"))
 	for credit: Dictionary in content.credits:
 		_add_card(credit.title, credit.text, credit.get("urls", []))
 	var order: Array[Control] = [_reading, _back, _copy]

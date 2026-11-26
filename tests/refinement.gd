@@ -56,7 +56,7 @@ func _check_playtest_views() -> void:
 	var app := current_scene.get_node("GameCanvas/GameViewport/AppRoot")
 	var menu: Control = app._screen
 	_check(menu.get_node("ExteriorFallback").visible == fallback, "Title background fallback")
-	_check(_has_text(menu, "Lord, have mercy upon us"), "Native door notice")
+	_check(_has_text(menu, "Lord, have mercy\nupon us"), "Native door notice")
 	menu.credits_requested.emit()
 	await process_frame
 	await process_frame
@@ -71,6 +71,10 @@ func _check_playtest_views() -> void:
 	_check(copy_button.get_node_or_null(copy_button.focus_next) == sources[0], "Tab reaches individual links")
 	credits.back_requested.emit()
 	menu.start_requested.emit()
+	await process_frame
+	var opening: Control = app._screen
+	_check(opening.has_method("skip"), "Opening scene follows Start Game")
+	opening.skip()
 	await process_frame
 	var intro: Control = app._screen
 	var intro_book := intro.get_node("LedgerShell/Book") as Control
@@ -115,7 +119,7 @@ func _check_playtest_views() -> void:
 	app._present_ledger(run.snapshot())
 	await process_frame
 	_check(_has_text(ledger, "Needed help during the watch"), "Recovered help marker on rations")
-	_check(_has_text(ledger.get_node("Book/Account/PinnedSummary"), "Food · 0 selected · 18 remaining"),
+	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 18 portions · 0 chosen"),
 		"Ration summary outside the scrolled account")
 
 	run._open_turn(8)
@@ -126,7 +130,7 @@ func _check_playtest_views() -> void:
 	app._submit_ledger(RunState.SEE_MORNING, run.snapshot().token)
 	app._open_household_notes()
 	var household: Control = app._modals.back().view
-	_check(_has_text(household, "Food · 18 portions") and _has_text(household, "What you asked Pike to do · Ask for a parish follow-up"), "Starting stock and actual choice in the debrief")
+	_check(_has_text(household, "Food · 18 portions") and _has_text(household, "What you asked Pike to do · Ask the parish to check on us"), "Starting stock and actual choice in the debrief")
 	app._open_source_notes()
 	var notes: Control = app._modals.back().view
 	_check(_has_text(notes, "7,165") and _has_text(notes, "101") \

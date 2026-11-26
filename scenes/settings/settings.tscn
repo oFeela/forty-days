@@ -1,8 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scenes/settings/settings.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="2_theme"]
-[ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="3_eb_semibold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
 content_margin_top = 4.0
@@ -76,10 +75,10 @@ layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
 [node name="Content" type="VBoxContainer" parent="Center/Panel/Margin"]
 layout_mode = 2
@@ -87,8 +86,7 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_eb_semibold")
-theme_override_font_sizes/font_size = 36
+theme_type_variation = &"ModalHeading"
 text = "Settings"
 
 [node name="TopRule" type="ColorRect" parent="Center/Panel/Margin/Content"]
@@ -220,19 +218,16 @@ theme_override_constants/separation = 12
 
 [node name="ResetButton" type="Button" parent="Center/Panel/Margin/Content/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(216, 44)
-layout_mode = 2
-text = "Reset to defaults"
-
-[node name="Spacer" type="Control" parent="Center/Panel/Margin/Content/Actions"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+text = "Reset to defaults"
 
 [node name="BackButton" type="Button" parent="Center/Panel/Margin/Content/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 44)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Back"
 
 [connection signal="value_changed" from="Center/Panel/Margin/Content/EffectsRow/Effects" to="." method="_on_setting_changed"]
