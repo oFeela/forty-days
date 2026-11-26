@@ -1,0 +1,32 @@
+Forty Days — focused TODO
+
+1. Tidy and standardize the UI
+- Align spacing, padding, typography, button sizes, and panel styles across the menu, ledger, inspections, and popups.
+- Check both target window sizes and keyboard focus.
+- Done when: screens feel like one consistent interface and text remains easy to read.
+
+2. Clarify the dialogue and choices
+- Simplify unfamiliar or overly formal wording.
+- Make it clear who is speaking, what just happened, and what the player is deciding.
+- Keep consequences out of choice labels when they are meant to stay uncertain.
+- Done when: a first-time player can follow the situation without needing outside explanation.
+
+3. Add a short opening scene
+- After Start Game, show a brief, skippable introduction establishing the household, the year, the closed house, and Thomas’s illness.
+- Lead into the existing starting-supplies page.
+- Done when: players understand the premise before they begin making decisions.
+
+4. Add a first-time tutorial after “Begin the watch”
+- Use brief popups to explain the room, ledger, choices, and ration step.
+- Let each popup disappear when clicked; avoid blocking normal play once dismissed.
+- Done when: new players can complete the first turn using the guidance, and returning players are not forced through it.
+
+5. Add ambient music and sound effects
+- Add quiet room ambience and restrained sounds for key interactions, such as the door, ledger, and turn transitions.
+- Include volume controls and respect mute/reduced-motion settings where applicable.
+- Done when: sound supports the mood without obscuring dialogue or becoming repetitive.
+
+6. Bring the report up to date
+- Update the report, roadmap, and acceptance traces to match the current four endings and Weariness/fever consequences.
+- Add playtest findings after the revised tutorial and dialogue are available.
+- Done when: the report describes the build that is actually being submitted, with evidence clearly separated from planned work.
