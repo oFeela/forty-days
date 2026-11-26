@@ -2,6 +2,7 @@ extends Control
 
 const MAIN_MENU := preload("res://scenes/main_menu/main_menu.tscn")
 const SETTINGS := preload("res://scenes/settings/settings.tscn")
+const OPENING := preload("res://scenes/opening/opening.tscn")
 const INTRO := preload("res://scenes/intro/intro.tscn")
 const CREDITS := preload("res://scenes/credits/credits.tscn")
 const HOUSE := preload("res://scenes/house/house.tscn")
@@ -67,7 +68,9 @@ func _show_screen(scene: PackedScene) -> void:
 		_screen.pause_requested.connect(_open_pause)
 	else:
 		_screen.back_requested.connect(_go_back)
-		if scene == INTRO:
+		if scene == OPENING:
+			_screen.finished.connect(_open_starting_supplies)
+		elif scene == INTRO:
 			_screen.begin_requested.connect(_begin_watch)
 	screen_host.add_child(_screen)
 	if scene == HOUSE:
@@ -97,6 +100,10 @@ func _show_content_error() -> void:
 
 
 func _start_game() -> void:
+	await _show_screen_with_fade(OPENING)
+
+
+func _open_starting_supplies() -> void:
 	await _show_screen_with_fade(INTRO)
 
 
@@ -146,11 +153,11 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			if entry.read_only:
 				footer = WATCH_ENTRY.action("Continue", advance)
 			elif entry.first_choice != null:
-				footer = WATCH_ENTRY.action("Choose an action", _ledger.focus_reading_control.bind(entry.first_choice))
+				footer = WATCH_ENTRY.action("Go to the choices", _ledger.focus_reading_control.bind(entry.first_choice))
 			_ledger.set_page(entry.body, footer)
 		RunState.Phase.TRIP_CHOICE:
 			var trip := WATCH_ENTRY.trip_page(snapshot, _run, _submit_ledger)
-			var footer := WATCH_ENTRY.action("Choose an action", _ledger.focus_reading_control.bind(trip.first_choice))
+			var footer := WATCH_ENTRY.action("Go to the choices", _ledger.focus_reading_control.bind(trip.first_choice))
 			_ledger.set_page(trip.body, footer, trip.account_context, true)
 		RunState.Phase.ENCOUNTER_RESULT, RunState.Phase.TRIP_RESULT:
 			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action("Continue", advance))
@@ -388,10 +395,14 @@ func _push_modal(view: Control, kind: StringName, first_focus: Control = null) -
 		behind = _modals.back().view
 	elif _ledger != null and _ledger.visible:
 		behind = _ledger
+	# A pop-up opened from another pop-up replaces it on screen, so two panels never overlap.
+	var hide_behind := not _modals.is_empty()
 	var frame := {
 		"view": view, "kind": kind, "behind": behind, "process_mode": behind.process_mode,
-		"focus": get_viewport().gui_get_focus_owner(),
+		"focus": get_viewport().gui_get_focus_owner(), "hid_behind": hide_behind,
 	}
+	if hide_behind:
+		behind.hide()
 	if behind is LedgerShell:
 		frame["scroll"] = behind.scroll_position()
 	_modals.append(frame)
@@ -425,6 +436,8 @@ func _pop_modal() -> void:
 	overlay_host.remove_child(frame.view)
 	frame.view.queue_free()
 	frame.behind.process_mode = frame.process_mode
+	if frame.hid_behind:
+		frame.behind.show()
 	if _screen_scene == MAIN_MENU and frame.kind == &"settings":
 		_screen.set_settings_open(false)
 	var focus: Control = frame.focus

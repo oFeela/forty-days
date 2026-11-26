@@ -42,6 +42,7 @@ theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Panel/Content"]
 layout_mode = 2
+theme_type_variation = &"ModalHeading"
 text = "Sources and Credits"
 
 [node name="Reading" type="ScrollContainer" parent="Panel/Content"]
@@ -66,27 +67,30 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="Status" type="Label" parent="Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "Links copied."
+
 [node name="Navigation" type="HBoxContainer" parent="Panel/Content"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Back" type="Button" parent="Panel/Content/Navigation"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(132, 44)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Back"
 
 [node name="CopyLinks" type="Button" parent="Panel/Content/Navigation"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(132, 44)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Copy links"
-
-[node name="Status" type="Label" parent="Panel/Content/Navigation"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "Links copied."
+size_flags_horizontal = 3
+text = "Copy all links"
 
 [connection signal="pressed" from="Panel/Content/Navigation/Back" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Panel/Content/Navigation/CopyLinks" to="." method="_on_copy_links_pressed"]

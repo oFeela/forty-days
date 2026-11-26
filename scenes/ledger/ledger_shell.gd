@@ -16,10 +16,10 @@ var _closing := false
 var _previous_focus: Control
 
 @onready var _book: Control = $Book
-@onready var _pinned_summary: VBoxContainer = $Book/Account/PinnedSummary
+@onready var _pinned_summary: VBoxContainer = $Book/Account/Header/PinnedSummary
 @onready var _account_scroll: ScrollContainer = $Book/Account/Scroll
-@onready var _date: Label = $Book/Account/Scroll/Entries/Date
-@onready var _food: Label = $Book/Account/Scroll/Entries/Food
+@onready var _date: Label = $Book/Account/Header/Date
+@onready var _food: Label = $Book/Account/Header/Food
 @onready var _people: VBoxContainer = $Book/Account/Scroll/Entries/People
 @onready var _account_context: VBoxContainer = $Book/Account/Scroll/Entries/Context
 @onready var _reading: ScrollContainer = $Book/Reading
@@ -37,7 +37,7 @@ func _ready() -> void:
 
 func present_account(snapshot: Dictionary) -> void:
 	_date.text = snapshot.result.date_label if snapshot.phase == RunState.Phase.ENDING else snapshot.turn.date_label
-	_food.text = "Food  %d portions" % snapshot.stock[RunState.FOOD]
+	_food.text = "Food · %d portions" % snapshot.stock[RunState.FOOD]
 	_clear(_people)
 	for person: Dictionary in snapshot.people:
 		var status: String = person.presence
@@ -46,7 +46,7 @@ func present_account(snapshot: Dictionary) -> void:
 		var label := Label.new()
 		label.theme_type_variation = &"PaperLabel"
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.text = "%s  ·  %s" % [person.name, status]
+		label.text = "%s · %s" % [person.name, status]
 		_people.add_child(label)
 
 
@@ -84,10 +84,12 @@ func set_page(body: Control, footer: Control = null, account_context: Control = 
 	_clear(_footer)
 	_clear(_account_context)
 	_clear(_pinned_summary)
+	# A page summary (such as the ration count) takes the place of the plain food line.
 	_pinned_summary.visible = pinned_summary != null
+	_food.visible = pinned_summary == null
 	if pinned_summary != null:
 		_pinned_summary.add_child(pinned_summary)
-	_account_context.get_parent().move_child(_account_context, _food.get_index() if context_before_roster else -1)
+	_account_context.get_parent().move_child(_account_context, _people.get_index() if context_before_roster else -1)
 	_page.add_child(body)
 	if footer != null:
 		_footer.add_child(footer)

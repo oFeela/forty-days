@@ -13,7 +13,7 @@ static func build(target: String, snapshot: Dictionary) -> Dictionary:
 				return _detail("Door", "The door is open. The watch is done." if snapshot.result.cleared else "Clearance pending.")
 			return _detail("Door", "Pike keeps the key. Outside, a red cross and a printed plea mark the house.")
 		"ST02":
-			return {"title": "Cupboard", "body": _supplies(snapshot.stock), "reading_height": 440}
+			return {"title": "Cupboard", "body": _supplies(snapshot.stock), "reading_height": 0}
 		"ST03":
 			return _detail("Bed", _bed_copy(snapshot))
 		"ST04":
@@ -72,6 +72,7 @@ static func _person(person: Dictionary) -> Control:
 		return body
 	var portrait := ENTRY.portrait(person.id, 128)
 	if portrait != null:
+		portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		body.add_child(portrait)
 	body.add_child(PANEL.label("Weariness · %d/%d · %s" % [person.weariness, RunState.MAX_WEARINESS, person.condition]))
 	if not person.symptom.is_empty():

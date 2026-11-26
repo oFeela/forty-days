@@ -23,6 +23,12 @@ const MAX_ILLNESS := 3
 const KEEP_THOMAS := "X05.A"
 const SEND_THOMAS := "X05.B"
 const THOMAS := "CH02"
+## Why a choice is locked, in words that point back to the earlier decision.
+const MISSING_FLAG_REASONS := {
+	"word_sent_to_baker": "You didn't ask the baker to keep work for you.",
+	"parish_follow_up_requested": "You didn't ask the parish to check on you.",
+	"joan_helped": "You didn't help Joan.",
+}
 
 var _content: RunContent
 var _stock := START_STOCK.duplicate()
@@ -462,22 +468,22 @@ func _continue_read_only_encounter() -> void:
 func _preview_choice(choice: Dictionary) -> Dictionary:
 	for flag: String in choice.requires_flags:
 		if not _flags.has(flag):
-			return _blocked("missing_flag", "An earlier decision is required.")
+			return _blocked("missing_flag", MISSING_FLAG_REASONS.get(flag, "This depends on an earlier choice you didn't make."))
 	for item_id: String in choice.requires_stock:
 		if _stock[item_id] < choice.requires_stock[item_id]:
-			return _blocked("insufficient_stock", "The required supply is unavailable.")
+			return _blocked("insufficient_stock", "You don't have what this needs.")
 	for person_id: String in choice.get("requires_weariness_below", {}):
 		var threshold := int(choice.requires_weariness_below[person_id])
 		if _people[person_id].weariness >= threshold:
 			return _blocked(
 				"weariness_too_high",
-				"%s is too exhausted for this task." % HOUSEHOLD[person_id]
+				"%s is too worn out for this." % HOUSEHOLD[person_id]
 			)
 	var stock_deltas: Dictionary = {}
 	for item_id: String in choice.stock_costs:
 		var cost := int(choice.stock_costs[item_id])
 		if _stock[item_id] < cost:
-			return _blocked("insufficient_stock", "There is not enough of the required supply.")
+			return _blocked("insufficient_stock", "You don't have enough for this.")
 		stock_deltas[item_id] = -cost
 	var illness_before: int = _people[THOMAS].illness_stage
 	var illness_delta := clampi(illness_before + int(choice.get("illness_delta", 0)), 0, MAX_ILLNESS) - illness_before

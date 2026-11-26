@@ -70,7 +70,8 @@ theme_type_variation = &"PaperDate"
 autowrap_mode = 3
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "Lord, have mercy upon us"
+text = "Lord, have mercy
+upon us"
 
 [node name="Layout" type="MarginContainer" parent="."]
 layout_mode = 1

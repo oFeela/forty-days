@@ -34,19 +34,19 @@ static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 			content.add_child(ENTRY.label(record.record_label))
 			return
 		"death":
-			content.add_child(ENTRY.label(record.record_label, &"LedgerHeading"))
+			content.add_child(ENTRY.label(record.record_label, &"LedgerSubheading"))
 			for line: Dictionary in record.get("dialogue", []):
 				content.add_child(ENTRY.label(ENTRY.speech(line)))
 			return
-	content.add_child(ENTRY.label(record.get("record_label", record.title), &"LedgerHeading"))
+	content.add_child(ENTRY.label(record.get("record_label", record.title), &"LedgerSubheading"))
 	if record.has("response"):
-		content.add_child(ENTRY.label(record.response))
+		content.add_child(ENTRY.label("You chose: %s" % record.response))
 	if record.has("reaction"):
 		content.add_child(ENTRY.label(ENTRY.speech(record.reaction)))
 	if record.get("illness_delta", 0) < 0:
 		content.add_child(ENTRY.label("Thomas's fever eased."))
 	elif record.get("illness_delta", 0) > 0:
-		content.add_child(ENTRY.label("Thomas's fever worsened."))
+		content.add_child(ENTRY.label("Thomas's fever got worse."))
 	if record.has("line"):
 		content.add_child(ENTRY.label(ENTRY.speech(record.line)))
 	for line: Dictionary in record.get("dialogue", []):
@@ -54,9 +54,10 @@ static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 	if record.has("note") and record.note != record.get("record_label", ""):
 		content.add_child(ENTRY.label(record.note, &"PaperCaption"))
 	for id: String in record.get("stock_deltas", {}):
-		content.add_child(ENTRY.label("%s  %+d" % [RunState.ITEM_NAMES[id], record.stock_deltas[id]]))
+		content.add_child(ENTRY.label(ENTRY.stock_change(id, record.stock_deltas[id])))
 	for id: String in record.get("weariness_deltas", {}):
-		content.add_child(ENTRY.label("%s  %+d Weariness" % [RunState.HOUSEHOLD[id], record.weariness_deltas[id]]))
+		if record.weariness_deltas[id] != 0:
+			content.add_child(ENTRY.label(ENTRY.weariness_change(id, record.weariness_deltas[id])))
 	var evidence := ENTRY.evidence_panel(record)
 	if evidence != null:
 		content.add_child(evidence)
@@ -64,8 +65,8 @@ static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 
 
 static func _show_rations(content: VBoxContainer, record: Dictionary) -> void:
-	content.add_child(ENTRY.label("Rations", &"LedgerHeading"))
-	content.add_child(ENTRY.label("Food spent %d · Food left %d" % [record.food_spent, record.food_left]))
+	content.add_child(ENTRY.label("Rations", &"LedgerSubheading"))
+	content.add_child(ENTRY.label("Food eaten %d · Food left %d" % [record.food_spent, record.food_left]))
 	for row: Dictionary in record.rows:
 		content.add_child(ENTRY.label("%s · %s" % [row.name, row.status]))
 		if row.has("weariness_after"):
