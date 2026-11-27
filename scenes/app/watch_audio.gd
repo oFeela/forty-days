@@ -31,24 +31,31 @@ var _pending: Array[Dictionary] = []
 @onready var _cue_timer: Timer = $CueTimer
 
 
+func _ready() -> void:
+	if ResourceLoader.exists(MUSIC_PATH):
+		music.stream = load(MUSIC_PATH) as AudioStream
+		music.play()
+
+
 func start_watch(snapshot: Dictionary) -> void:
 	stop_watch()
 	if ResourceLoader.exists(AMBIENCE_PATH):
 		ambience.stream = load(AMBIENCE_PATH) as AudioStream
 		ambience.play()
-	if ResourceLoader.exists(MUSIC_PATH):
-		music.stream = load(MUSIC_PATH) as AudioStream
-		music.play()
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
 		enter_turn(snapshot)
 
 
 func stop_watch() -> void:
 	ambience.stop()
-	music.stop()
 	_turn_id = ""
 	_scheduled.clear()
 	_clear_cues()
+
+
+func stop_all() -> void:
+	stop_watch()
+	music.stop()
 
 
 func enter_turn(snapshot: Dictionary, play_passage := false) -> void:

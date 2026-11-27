@@ -102,13 +102,23 @@ func _run_checks() -> void:
 	await scene_changed
 	await process_frame
 	_app = current_scene.get_node("GameCanvas/GameViewport/AppRoot")
+	var music: AudioStreamPlayer = _app.watch_audio.music
+	_check(music.playing and music.stream.loop and not _app.watch_audio.ambience.playing,
+		"The main menu plays the music without room ambience")
+	var title_playback := music.get_stream_playback()
 	await _start_watch()
+	_check(music.playing and music.get_stream_playback() == title_playback,
+		"The same music loop continues from the main menu into the house")
 	if args.has("verify-saved"):
 		_check(_app._screen is HouseView and _app._modals.is_empty(), "Returning player goes directly to the room")
 		_check(_settings.tutorial_step == _settings.TutorialStep.COMPLETE, "Tutorial progress loaded from disk")
 	else:
 		await _first_watch()
-	_app.watch_audio.stop_watch()
+		_app._leave_run(false)
+		_check(_app._screen_scene == _app.MAIN_MENU and music.playing
+			and music.get_stream_playback() == title_playback and not _app.watch_audio.ambience.playing,
+			"Returning to the main menu keeps the music and stops the room ambience")
+	_app.watch_audio.stop_all()
 	await create_timer(0.35).timeout
 	if _failures == 0:
 		print("PASS tutorial persistence" if args.has("verify-saved") else "PASS first-turn tutorial and audio")

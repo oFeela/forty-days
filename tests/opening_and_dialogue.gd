@@ -114,7 +114,7 @@ func _run_checks() -> void:
 	_check(pause.visible, "Pause panel returns after the confirmation closes")
 	_app._pop_modal()
 
-	_app.watch_audio.stop_watch()
+	_app.watch_audio.stop_all()
 	await create_timer(0.2).timeout
 	if _failures == 0:
 		print("PASS opening scene, dialogue speakers and questions, ration header, stacked pop-ups")

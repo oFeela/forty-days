@@ -123,7 +123,7 @@ func _run() -> void:
 		if not result.ok:
 			push_error("Auto-play stuck at %s: %s" % [page_name, result.reason])
 			break
-	_app.watch_audio.stop_watch()
+	_app.watch_audio.stop_all()
 	print("Saved %d screenshots to %s" % [_count, _out])
 	quit(0)
 

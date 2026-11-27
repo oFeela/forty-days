@@ -136,7 +136,7 @@ func _check_playtest_views() -> void:
 	var notes: Control = app._modals.back().view
 	_check(_has_text(notes, "7,165") and _has_text(notes, "101") \
 		and _has_text(notes, "Selected figures in modern wording · London Museum 42.39/143a"), "Credited Weekly Bill in the notes")
-	app.watch_audio.stop_watch()
+	app.watch_audio.stop_all()
 	await create_timer(0.35).timeout
 	if not _failed:
 		print("PASS playtest refinements", " with missing art" if fallback else "")

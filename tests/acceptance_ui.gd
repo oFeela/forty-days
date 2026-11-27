@@ -196,7 +196,7 @@ func _run_checks() -> void:
 		and room.get_node("Room/Art/Margaret").visible and room.get_node("Room/Art/Nell").visible,
 		"Only Thomas disappears")
 	_check(room.get_node("Hotspots/Thomas/Tags/Status").text == "Away", "Room exposes Thomas's absence")
-	_app.watch_audio.stop_watch()
+	_app.watch_audio.stop_all()
 	await create_timer(0.25).timeout
 	if _failures == 0:
 		print("PASS room routes, modal blocking, draft and scroll restoration, and single trip draw")

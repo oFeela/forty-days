@@ -521,4 +521,5 @@ func _input(event: InputEvent) -> void:
 
 
 func _quit() -> void:
+	watch_audio.stop_all()
 	get_tree().quit()
