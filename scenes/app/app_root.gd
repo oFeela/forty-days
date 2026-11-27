@@ -63,6 +63,7 @@ func _show_screen(scene: PackedScene) -> void:
 	elif scene == HOUSE:
 		_screen.present(_run.snapshot(), UserSettings.reduce_motion)
 		_screen.ledger_requested.connect(_open_ledger)
+		_screen.door_interacted.connect(_play_door_feedback)
 		_screen.inspection_requested.connect(_open_inspection)
 		_screen.history_requested.connect(_open_history)
 		_screen.pause_requested.connect(_open_pause)
@@ -80,6 +81,8 @@ func _show_screen(scene: PackedScene) -> void:
 
 
 func _begin_watch() -> void:
+	if transition_fade.visible:
+		return
 	if _reflection.is_empty():
 		_show_content_error()
 		return
@@ -89,6 +92,9 @@ func _begin_watch() -> void:
 		return
 	_run = new_run
 	await _show_screen_with_fade(HOUSE)
+	_show_tutorial(UserSettings.TutorialStep.ROOM, UserSettings.TutorialStep.LEDGER, "Look around the room",
+		"Select people and objects to check on the household and your supplies. " +
+		"The spot marked Next takes you to today’s ledger. You can also open the book directly.")
 
 
 func _show_content_error() -> void:
@@ -135,7 +141,12 @@ func _open_ledger(_phase: RunState.Phase) -> void:
 		_present_ledger(snapshot)
 	_screen.set_ledger_open(true)
 	_ledger.open(UserSettings.reduce_motion)
+	watch_audio.open_ledger(snapshot)
 	_update_room_caption()
+	if snapshot.turn.id == "T01" and snapshot.phase == RunState.Phase.ENCOUNTER:
+		_show_tutorial(UserSettings.TutorialStep.LEDGER, UserSettings.TutorialStep.RATIONS, "Read and choose",
+			"The left page shows the date, food and household. Read the conversation on the right, " +
+			"then choose how to answer. Go to the choices takes you straight to the answers.")
 
 
 func _present_ledger(snapshot: Dictionary) -> void:
@@ -210,8 +221,8 @@ func _transition_to_next_turn(token: String) -> void:
 	await _animate_turn_fade(1.0)
 	var result := _run.commit_action(RunState.CONTINUE, token)
 	if result.ok:
-		watch_audio.leave_turn()
 		var next_snapshot := _run.snapshot()
+		watch_audio.leave_turn(next_snapshot.turn.id)
 		transition_label.text = next_snapshot.turn.date_label.trim_suffix(" 1665").to_upper()
 		transition_label.add_theme_font_size_override(&"font_size", 96)
 		transition_label.show()
@@ -241,9 +252,13 @@ func _show_committed_result(_result: Dictionary, close_immediately := false) -> 
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
 		_close_ledger(close_immediately)
 		if not _turn_transition_active:
-			watch_audio.enter_turn(snapshot)
+			watch_audio.enter_turn(snapshot, true)
 	else:
 		_present_ledger(snapshot)
+		if snapshot.turn.id == "T01" and snapshot.phase == RunState.Phase.RATIONS:
+			_show_tutorial(UserSettings.TutorialStep.RATIONS, UserSettings.TutorialStep.COMPLETE, "Share the food",
+				"Choose who gets one portion. Eating lowers Weariness. Going without raises it, " +
+				"and Thomas’s fever can add strain. Check the numbers, confirm who eats, then select Next five days.")
 		if snapshot.phase == RunState.Phase.ENDING:
 			var clearance: Dictionary = _reflection.clearance.released if snapshot.result.cleared else _reflection.clearance.held
 			watch_audio.show_ending(snapshot.result, clearance)
@@ -273,9 +288,14 @@ func _restore_room_focus() -> void:
 
 func _can_open_gameplay_view() -> bool:
 	return (
-		_screen_scene == HOUSE and not _turn_transition_active and _modals.is_empty()
+		_screen_scene == HOUSE and not transition_fade.visible and _modals.is_empty()
 		and (_ledger == null or not _ledger.visible or _ledger.can_submit())
 	)
+
+
+func _play_door_feedback() -> void:
+	if _can_open_gameplay_view():
+		watch_audio.touch_door(_run.snapshot().turn.id)
 
 
 func _open_inspection(target_id: String) -> void:
@@ -295,6 +315,25 @@ func _open_ration_help() -> void:
 	var panel := MODAL_PANEL.new()
 	panel.build("Ration help", MODAL_PANEL.label(RATION_PAGE.RULES), {"Close": _pop_modal})
 	_push_modal(panel, &"inspection", panel.initial_focus)
+
+
+func _show_tutorial(step: int, next_step: int, title: String, copy: String) -> void:
+	if UserSettings.tutorial_step != step:
+		return
+	if _ledger != null and _ledger.visible:
+		_ledger.finish_motion()
+	var actions := {"Got it": _pop_modal}
+	if next_step != UserSettings.TutorialStep.COMPLETE:
+		actions["Skip tutorial"] = _skip_tutorial
+	var panel := MODAL_PANEL.new()
+	panel.build(title, MODAL_PANEL.label(copy), actions, 0, _pop_modal)
+	_push_modal(panel, &"tutorial", panel.initial_focus)
+	_modals.back()["next_tutorial_step"] = next_step
+
+
+func _skip_tutorial() -> void:
+	_modals.back()["next_tutorial_step"] = UserSettings.TutorialStep.COMPLETE
+	_pop_modal()
 
 
 func _open_history() -> void:
@@ -445,6 +484,8 @@ func _pop_modal() -> void:
 		focus.grab_focus()
 	if frame.has("scroll"):
 		frame.behind.restore_scroll(frame.scroll)
+	if frame.kind == &"tutorial":
+		UserSettings.advance_tutorial(frame.next_tutorial_step)
 	_update_room_caption()
 
 
@@ -465,7 +506,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel", true) and (not _modals.is_empty() or _screen_scene != MAIN_MENU):
 		get_viewport().set_input_as_handled()
-		if not event.is_echo() and not _turn_transition_active:
+		if not event.is_echo() and not transition_fade.visible:
 			_go_back()
 	elif event.pressed and event.keycode == KEY_L and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed:
 		if _screen_scene != HOUSE:

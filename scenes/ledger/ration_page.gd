@@ -39,8 +39,7 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 	_serve_reason = ENTRY.label("There are fewer portions than people here.", &"PaperCaption")
 	tools.add_child(_serve_reason)
 	tools.add_child(_clear_selection)
-	if snapshot.turn.id != "T01":
-		tools.add_child(ENTRY.action("Ration help", open_help))
+	tools.add_child(ENTRY.action("Ration help", open_help))
 	_confirmation = ENTRY.action("", _confirm)
 	_refresh()
 	return {"confirmation": _confirmation, "account_context": tools, "summary": _food_summary}

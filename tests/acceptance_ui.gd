@@ -77,6 +77,7 @@ func _run_checks() -> void:
 	var target := Vector2i(960, 540) if args.has("small") else Vector2i(1280, 720)
 	root.size = target
 	var settings := root.get_node("UserSettings")
+	settings.tutorial_step = settings.TutorialStep.COMPLETE
 	settings.reduce_motion = true
 	settings.large_text = args.has("large")
 	settings._apply_text_size()

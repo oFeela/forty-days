@@ -2,6 +2,7 @@ class_name HouseView
 extends Control
 
 signal ledger_requested(phase: RunState.Phase)
+signal door_interacted
 signal inspection_requested(target_id: String)
 signal history_requested
 signal pause_requested
@@ -133,6 +134,8 @@ func _refresh_tag_visibility(id: String) -> void:
 
 
 func _on_hotspot_pressed(id: String) -> void:
+	if id == "ST01":
+		door_interacted.emit()
 	if id == "ST05" or id == _active_station:
 		_request_ledger()
 	else:

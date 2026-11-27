@@ -2,6 +2,8 @@ extends Node
 
 signal motion_changed(reduced: bool)
 
+enum TutorialStep { ROOM, LEDGER, RATIONS, COMPLETE }
+
 const SAVE_PATH := "user://settings.cfg"
 const DEFAULT_EFFECTS := 70
 const DEFAULT_AMBIENCE := 45
@@ -12,6 +14,7 @@ var ambience_volume := DEFAULT_AMBIENCE
 var large_text := false
 var reduce_motion := false
 var fullscreen := false
+var tutorial_step := TutorialStep.ROOM
 
 
 func _ready() -> void:
@@ -23,6 +26,9 @@ func _ready() -> void:
 		large_text = _read_toggle(config, "accessibility", "large_text")
 		reduce_motion = _read_toggle(config, "accessibility", "reduce_motion")
 		fullscreen = _read_toggle(config, "display", "fullscreen")
+		var saved_step: Variant = config.get_value("tutorial", "step", TutorialStep.ROOM)
+		if saved_step is int and saved_step in TutorialStep.values():
+			tutorial_step = saved_step
 	elif result != ERR_FILE_NOT_FOUND:
 		push_warning("Could not load settings: %s" % error_string(result))
 	_apply_audio()
@@ -54,6 +60,13 @@ func reset_to_defaults() -> Error:
 	return update(DEFAULT_EFFECTS, DEFAULT_AMBIENCE, false, false, false)
 
 
+func advance_tutorial(next_step: TutorialStep) -> void:
+	tutorial_step = next_step
+	var result := _save()
+	if result != OK:
+		push_warning("Could not save tutorial progress: %s" % error_string(result))
+
+
 func _save() -> Error:
 	var config := ConfigFile.new()
 	config.set_value("audio", "effects", effects_volume)
@@ -61,6 +74,7 @@ func _save() -> Error:
 	config.set_value("accessibility", "large_text", large_text)
 	config.set_value("accessibility", "reduce_motion", reduce_motion)
 	config.set_value("display", "fullscreen", fullscreen)
+	config.set_value("tutorial", "step", tutorial_step)
 	var result := config.save(SAVE_PATH + ".tmp")
 	if result != OK:
 		return result

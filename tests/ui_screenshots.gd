@@ -30,6 +30,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.size = size
 	var settings := root.get_node("UserSettings")
+	settings.tutorial_step = settings.TutorialStep.COMPLETE
 	settings.reduce_motion = true
 	settings.large_text = large
 	settings._apply_text_size()

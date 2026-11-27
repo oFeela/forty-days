@@ -61,9 +61,11 @@ Run cues on the **Effects** bus. Trigger them once and make captions independent
 | [SFX02 · Two knocks](audio/effects/sfx02_two_knocks.wav) | 1.10 s | E03 and X06 |
 | [SFX03 · Blanket shift](audio/effects/sfx03_blanket_shift.wav) | 0.96 s | E02 and E06 |
 | [SFX04 · Passing cart](audio/effects/sfx04_passing_cart.wav) | 2.72 s | E05 |
-| [SFX05 · Paper shift](audio/effects/sfx05_paper_shift.wav) | 0.82 s | E07, optional |
+| [SFX05 · Paper shift](audio/effects/sfx05_paper_shift.wav) | 0.82 s | First ledger opening per turn, including the E07 reading cue |
 | [SFX06 · Door bolt](audio/effects/sfx06_door_bolt.wav) | 1.27 s | END01–03 |
 | [SFX07 · Distant bell](audio/effects/sfx07_distant_bell.wav) | 3.27 s | T07 entry, optional |
+| [SFX08 · Door touch](audio/effects/sfx08_door_touch.wav) | 0.39 s | First door interaction per turn when the Effects player is free |
+| [SFX09 · Turn passage](audio/effects/sfx09_turn_passage.wav) | 0.72 s | Advancing the watch by five days |
 | [AMB01 · Timber and wind](audio/amb01_timber_wind.ogg) | 30 s | Loop on Ambience in the house |
 | [MUS01 · Low drone](audio/mus01_low_drone.ogg) | 40 s | Optional quiet house music |
 

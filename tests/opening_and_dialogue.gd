@@ -38,6 +38,7 @@ func _labels(node: Node, variation: StringName = &"") -> Array[String]:
 func _run_checks() -> void:
 	root.size = Vector2i(1280, 720)
 	var settings := root.get_node("UserSettings")
+	settings.tutorial_step = settings.TutorialStep.COMPLETE
 	settings.reduce_motion = true
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Effects"), true)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"), true)

@@ -13,7 +13,11 @@ const STREAM_PATHS := {
 	"SFX05": "res://assets/audio/effects/sfx05_paper_shift.wav",
 	"SFX06": "res://assets/audio/effects/sfx06_door_bolt.wav",
 	"SFX07": "res://assets/audio/effects/sfx07_distant_bell.wav",
+	"SFX08": "res://assets/audio/effects/sfx08_door_touch.wav",
+	"SFX09": "res://assets/audio/effects/sfx09_turn_passage.wav",
 }
+
+const TURN_PASSAGE := {"audio_id": "SFX09"}
 
 var caption := ""
 var _turn_id := ""
@@ -21,6 +25,7 @@ var _scheduled: Dictionary = {}
 var _pending: Array[Dictionary] = []
 
 @onready var effects: AudioStreamPlayer = $Effects
+@onready var feedback: AudioStreamPlayer = $Feedback
 @onready var ambience: AudioStreamPlayer = $Ambience
 @onready var music: AudioStreamPlayer = $Music
 @onready var _cue_timer: Timer = $CueTimer
@@ -46,11 +51,13 @@ func stop_watch() -> void:
 	_clear_cues()
 
 
-func enter_turn(snapshot: Dictionary) -> void:
+func enter_turn(snapshot: Dictionary, play_passage := false) -> void:
 	if snapshot.turn.id == _turn_id:
 		return
 	_clear_cues()
 	_turn_id = snapshot.turn.id
+	if play_passage:
+		_queue_cue(_turn_id + ".passage", TURN_PASSAGE)
 	for entry: Dictionary in snapshot.entry_events:
 		_queue_cue(entry.source_id, entry.get("cue", {}))
 	var room_cue: Dictionary = snapshot.turn.get("room_cue", {})
@@ -65,8 +72,19 @@ func enter_turn(snapshot: Dictionary) -> void:
 		_queue_cue(encounter.id, cue)
 
 
-func leave_turn() -> void:
+func leave_turn(next_turn_id: String) -> void:
 	_clear_cues()
+	_queue_cue(next_turn_id + ".passage", TURN_PASSAGE)
+
+
+func touch_door(turn_id: String) -> void:
+	_play_feedback(turn_id + ".door", "SFX08")
+
+
+func open_ledger(snapshot: Dictionary) -> void:
+	if snapshot.phase == RunState.Phase.ENCOUNTER and _scheduled.has(snapshot.encounter.id + ".paper"):
+		return
+	_play_feedback(snapshot.turn.id + ".ledger", "SFX05")
 
 
 func read_encounter(encounter: Dictionary) -> bool:
@@ -88,6 +106,15 @@ func show_ending(result: Dictionary, clearance: Dictionary) -> void:
 	_queue_cue(result.id, clearance)
 
 
+func _play_feedback(key: String, id: String) -> void:
+	# Keep input feedback immediate and leave story audio and its caption intact.
+	if _scheduled.has(key) or effects.playing or feedback.playing or not has_effect(id):
+		return
+	_scheduled[key] = true
+	feedback.stream = load(STREAM_PATHS[id]) as AudioStream
+	feedback.play()
+
+
 func _queue_cue(key: String, cue: Dictionary) -> void:
 	if cue.is_empty() or _scheduled.has(key):
 		return
@@ -106,8 +133,15 @@ func _play_next() -> void:
 	var sound_id: String = cue.get("audio_id", "")
 	var duration := 0.05
 	if has_effect(sound_id):
+		feedback.stop()
 		effects.stream = load(STREAM_PATHS[sound_id]) as AudioStream
-		effects.volume_db = -15.0 if sound_id == "SFX07" else -8.0
+		match sound_id:
+			"SFX07":
+				effects.volume_db = -15.0
+			"SFX09":
+				effects.volume_db = -17.0
+			_:
+				effects.volume_db = -8.0
 		effects.play()
 		duration = effects.stream.get_length()
 	var text: String = cue.get("caption", "")
@@ -121,6 +155,7 @@ func _clear_cues() -> void:
 	_pending.clear()
 	_cue_timer.stop()
 	effects.stop()
+	feedback.stop()
 	_set_caption("")
 
 

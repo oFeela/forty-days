@@ -47,6 +47,7 @@ func _check_playtest_views() -> void:
 	var fallback := OS.get_cmdline_user_args().has("missing-art")
 	root.size = Vector2i(960, 540)
 	var settings := root.get_node("UserSettings")
+	settings.tutorial_step = settings.TutorialStep.COMPLETE
 	settings.large_text = true
 	settings.reduce_motion = true
 	settings._apply_text_size()
