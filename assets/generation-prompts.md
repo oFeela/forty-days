@@ -4,7 +4,8 @@ Asset production used the built-in ImageGen tool on 23 November 2026. The suppli
 
 - The ImageGen artwork was cropped, registered, resampled to the native pixel grid, and alpha-cleaned. The six item glyphs and four flame frames were extracted to fixed-size atlas cells.
 - BG03 turn tints and the darkened threshold seam were authored using simple art-grid shapes and room pixels. The open door was generated as an edit to the room plate and exported as a registered overlay.
-- SFX01–07, AMB01, and MUS01 are original synthesized audio. WAV exports use 16-bit PCM. The loops use cyclic noise or cyclic tonal envelopes and were encoded with FFmpeg's Vorbis encoder.
+- SFX01–07 and AMB01 are original synthesized audio. WAV exports use 16-bit PCM. AMB01 uses cyclic noise and was encoded with FFmpeg's Vorbis encoder.
+- MUS01, Lamplight, is an original 6/8 score with synthesized soft piano, lute-like plucks, and quiet bowed tones. Note tails and room reflections wrap across the loop. The stereo export is Ogg Vorbis at 48 kHz.
 - UI01, UI03, DOC01, and DOC02 use original Godot style resources. UI04 uses [Adobe Source Sans 3, version 3.052R](https://github.com/adobe-fonts/source-sans/releases/tag/3.052R) for dialogue and controls, and the [EB Garamond variable font](https://github.com/octaviopardo/EBGaramond12) for headings and title text. Both fonts are under the SIL Open Font License; local copies are in `ui/fonts/OFL.md` and `ui/fonts/OFL-EB-Garamond.txt`.
 
 ## BG01

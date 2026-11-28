@@ -3,7 +3,9 @@ extends Node
 signal caption_changed
 
 const AMBIENCE_PATH := "res://assets/audio/amb01_timber_wind.ogg"
-const MUSIC_PATH := "res://assets/audio/mus01_low_drone.ogg"
+const MUSIC_PATH := "res://assets/audio/mus01_lamplight.ogg"
+const WATCH_MUSIC_ATTENUATION_DB := 4.0
+const MUSIC_MIX_FADE_SECONDS := 0.8
 
 const STREAM_PATHS := {
 	"SFX01": "res://assets/audio/effects/sfx01_key_turn.wav",
@@ -23,6 +25,8 @@ var caption := ""
 var _turn_id := ""
 var _scheduled: Dictionary = {}
 var _pending: Array[Dictionary] = []
+var _title_music_db: float
+var _music_mix: Tween
 
 @onready var effects: AudioStreamPlayer = $Effects
 @onready var feedback: AudioStreamPlayer = $Feedback
@@ -32,13 +36,15 @@ var _pending: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	_title_music_db = music.volume_db
 	if ResourceLoader.exists(MUSIC_PATH):
 		music.stream = load(MUSIC_PATH) as AudioStream
 		music.play()
 
 
 func start_watch(snapshot: Dictionary) -> void:
-	stop_watch()
+	_clear_watch()
+	_fade_music_to(_title_music_db - WATCH_MUSIC_ATTENUATION_DB)
 	if ResourceLoader.exists(AMBIENCE_PATH):
 		ambience.stream = load(AMBIENCE_PATH) as AudioStream
 		ambience.play()
@@ -47,15 +53,31 @@ func start_watch(snapshot: Dictionary) -> void:
 
 
 func stop_watch() -> void:
+	_clear_watch()
+	_fade_music_to(_title_music_db)
+
+
+func stop_all() -> void:
+	_clear_watch()
+	if _music_mix:
+		_music_mix.kill()
+	music.stop()
+
+
+func _clear_watch() -> void:
 	ambience.stop()
 	_turn_id = ""
 	_scheduled.clear()
 	_clear_cues()
 
 
-func stop_all() -> void:
-	stop_watch()
-	music.stop()
+func _fade_music_to(target_db: float) -> void:
+	if _music_mix:
+		_music_mix.kill()
+	if is_equal_approx(music.volume_db, target_db):
+		return
+	_music_mix = create_tween()
+	_music_mix.tween_property(music, "volume_db", target_db, MUSIC_MIX_FADE_SECONDS)
 
 
 func enter_turn(snapshot: Dictionary, play_passage := false) -> void:

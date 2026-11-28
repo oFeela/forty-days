@@ -67,6 +67,6 @@ Run cues on the **Effects** bus. Trigger them once and make captions independent
 | [SFX08 · Door touch](audio/effects/sfx08_door_touch.wav) | 0.39 s | First door interaction per turn when the Effects player is free |
 | [SFX09 · Turn passage](audio/effects/sfx09_turn_passage.wav) | 0.72 s | Advancing the watch by five days |
 | [AMB01 · Timber and wind](audio/amb01_timber_wind.ogg) | 30 s | Loop on Ambience in the house |
-| [MUS01 · Low drone](audio/mus01_low_drone.ogg) | 40 s | Continuous music from the main menu through the watch |
+| [MUS01 · Lamplight](audio/mus01_lamplight.ogg) | 51.4 s | Continuous music from the main menu through the watch, mixed lower in the house |
 
 The cues use synthesized Foley. Visual textures use the original project’s gloomy ImageGen concepts as references, with manual export at the native pixel grid. Turn tints and the closing seam patch are authored overlays. See [generation prompts and credits](generation-prompts.md).
