@@ -107,7 +107,7 @@ func _check_playtest_views() -> void:
 	house.present(run.snapshot(), true)
 	house.inspection_requested.emit("CH02")
 	var detail: Control = app._modals.back().view
-	_check(_has_text(detail, "His visible signs passed on 30 September. The examiner counts 1–28 October as the rest of the watch."), "Turn 4 card timing")
+	_check(_has_text(detail, "Fever reported"), "Turn 4 card timing")
 	_check(detail.find_children("*", "TextureRect", true, false).size() == (0 if fallback else 1), "Thomas portrait and text fallback")
 	app._pop_modal()
 	house.ledger_requested.emit(RunState.Phase.ENCOUNTER)
@@ -115,12 +115,13 @@ func _check_playtest_views() -> void:
 	var room_book := ledger.get_node("Book") as Control
 	_check(room_book.get_rect().get_center().is_equal_approx(house.size / 2.0), "In-game ledger is centered")
 	var turn := run.snapshot()
-	app._submit_ledger(RunState.CONTINUE, turn.token)
+	app._submit_ledger("E04.A", turn.token)
+	app._submit_ledger(RunState.CONTINUE, run.snapshot().token)
 	run._people["CH01"].first_help_date = "1665-09-23"
 	app._present_ledger(run.snapshot())
 	await process_frame
 	_check(_has_text(ledger, "Needed help during the watch"), "Recovered help marker on rations")
-	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 18 portions · 0 chosen"),
+	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 12 portions · 0 chosen"),
 		"Ration summary outside the scrolled account")
 
 	run._open_turn(8)
@@ -131,7 +132,7 @@ func _check_playtest_views() -> void:
 	app._submit_ledger(RunState.SEE_MORNING, run.snapshot().token)
 	app._open_household_notes()
 	var household: Control = app._modals.back().view
-	_check(_has_text(household, "Food · 18 portions") and _has_text(household, "What you asked Pike to do · Ask the parish to check on us"), "Starting stock and actual choice in the debrief")
+	_check(_has_text(household, "Food · 12 portions") and _has_text(household, "What you asked Pike to do · Ask the parish to check on us"), "Starting stock and actual choice in the debrief")
 	app._open_source_notes()
 	var notes: Control = app._modals.back().view
 	_check(_has_text(notes, "7,165") and _has_text(notes, "101") \

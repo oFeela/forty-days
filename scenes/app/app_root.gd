@@ -8,6 +8,8 @@ const CREDITS := preload("res://scenes/credits/credits.tscn")
 const HOUSE := preload("res://scenes/house/house.tscn")
 const LEDGER := preload("res://scenes/ledger/ledger_shell.tscn")
 const WATCH_ENTRY := preload("res://scenes/ledger/watch_entry.gd")
+const CITY_MAP := preload("res://scenes/scavenging/city_map.tscn")
+const NIGHT_RUN := preload("res://scenes/scavenging/scavenge_run.tscn")
 const RATION_PAGE := preload("res://scenes/ledger/ration_page.gd")
 const PAST_ENTRIES := preload("res://scenes/ledger/past_entries.gd")
 const MODAL_PANEL := preload("res://scenes/house/modal_panel.gd")
@@ -27,6 +29,7 @@ var _screen_scene: PackedScene
 var _run: RunState
 var _ledger: LedgerShell
 var _ledger_token := ""
+var _ration_draft: Array[String] = []
 var _turn_transition_active := false
 var _reflection: Dictionary
 
@@ -91,6 +94,7 @@ func _begin_watch() -> void:
 		_show_content_error()
 		return
 	_run = new_run
+	_ration_draft.clear()
 	await _show_screen_with_fade(HOUSE)
 	_show_tutorial(UserSettings.TutorialStep.ROOM, UserSettings.TutorialStep.LEDGER, "Look around the room",
 		"Select people and objects to check on the household and your supplies. " +
@@ -166,15 +170,28 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			elif entry.first_choice != null:
 				footer = WATCH_ENTRY.action("Go to the choices", _ledger.focus_reading_control.bind(entry.first_choice))
 			_ledger.set_page(entry.body, footer)
-		RunState.Phase.TRIP_CHOICE:
-			var trip := WATCH_ENTRY.trip_page(snapshot, _run, _submit_ledger)
-			var footer := WATCH_ENTRY.action("Go to the choices", _ledger.focus_reading_control.bind(trip.first_choice))
-			_ledger.set_page(trip.body, footer, trip.account_context, true)
-		RunState.Phase.ENCOUNTER_RESULT, RunState.Phase.TRIP_RESULT:
+		RunState.Phase.CITY_MAP:
+			var map := CITY_MAP.instantiate()
+			map.configure(_run, snapshot)
+			map.decision.connect(_night_decision.bind(snapshot.token))
+			_push_modal(map, &"city_map", map.first_focus)
+		RunState.Phase.NIGHT_RUN:
+			var night := NIGHT_RUN.instantiate()
+			night.configure(snapshot)
+			night.decision.connect(_night_decision.bind(snapshot.token))
+			night.pause_requested.connect(_open_pause)
+			night.sound_requested.connect(watch_audio.play_street_sound)
+			_push_modal(night, &"night_run", night.first_focus)
+			watch_audio.play_street_sound("SFX08")
+		RunState.Phase.SCAVENGING_REPORT:
+			_ledger.set_page(WATCH_ENTRY.scavenging_report(snapshot.result), WATCH_ENTRY.action("Return to rations", advance))
+		RunState.Phase.ENCOUNTER_RESULT:
 			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action("Continue", advance))
 		RunState.Phase.RATIONS:
 			var rations := RATION_PAGE.new()
-			var page := rations.build(_run, snapshot, _submit_ledger, _open_ration_help)
+			var page := rations.build(_run, snapshot, _submit_ledger, _open_ration_help, _ration_draft)
+			_ration_draft.clear()
+			rations.map_requested.connect(_open_city_map.bind(snapshot.token))
 			_ledger.set_page(rations, page.confirmation, page.account_context, false, page.summary)
 		RunState.Phase.TURN_CLOSE:
 			var page: Control = WATCH_ENTRY.turn_close(snapshot)
@@ -195,6 +212,20 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			_ledger.set_page(page, WATCH_ENTRY.action("Historical notes", _open_household_notes),
 				FINAL_ENTRY.remaining_stock(snapshot.result.stock)
 			)
+
+
+func _open_city_map(draft: Array[String], token: String) -> void:
+	_ration_draft.assign(draft)
+	_submit_ledger(RunState.OPEN_MAP, token)
+
+
+func _night_decision(action_id: String, details: Dictionary, token: String) -> void:
+	if _modals.is_empty() or _modals.back().kind not in [&"city_map", &"night_run"]:
+		return
+	var result := _run.commit_action(action_id, token, [], details)
+	if result.ok:
+		_pop_modal()
+		_show_committed_result(result)
 
 
 func _submit_ledger(action_id: String, token: String, recipient_ids: Array = []) -> void:
@@ -262,6 +293,9 @@ func _show_committed_result(_result: Dictionary, close_immediately := false) -> 
 		if snapshot.phase == RunState.Phase.ENDING:
 			var clearance: Dictionary = _reflection.clearance.released if snapshot.result.cleared else _reflection.clearance.held
 			watch_audio.show_ending(snapshot.result, clearance)
+		for person: Dictionary in snapshot.people:
+			if person.presence == "Deceased" or person.illness_stage == RunState.MAX_ILLNESS:
+				watch_audio.mourning_cue(person.id, person.presence == "Deceased", snapshot.turn.id)
 
 
 func _update_room_caption() -> void:
@@ -387,7 +421,8 @@ func _leave_ending(destination: PackedScene) -> void:
 
 
 func _open_pause() -> void:
-	if not _can_open_gameplay_view():
+	var in_lanes: bool = not _modals.is_empty() and _modals.back().kind in [&"city_map", &"night_run"]
+	if not in_lanes and not _can_open_gameplay_view():
 		return
 	var panel := MODAL_PANEL.new()
 	panel.build("Paused", null, {
@@ -480,7 +515,9 @@ func _pop_modal() -> void:
 	if _screen_scene == MAIN_MENU and frame.kind == &"settings":
 		_screen.set_settings_open(false)
 	var focus: Control = frame.focus
-	if is_instance_valid(focus) and focus.is_visible_in_tree():
+	if frame.kind == &"pause" and not _modals.is_empty() and _modals.back().kind == &"night_run":
+		frame.behind.first_focus.grab_focus()
+	elif is_instance_valid(focus) and focus.is_visible_in_tree():
 		focus.grab_focus()
 	if frame.has("scroll"):
 		frame.behind.restore_scroll(frame.scroll)
@@ -490,7 +527,9 @@ func _pop_modal() -> void:
 
 
 func _go_back() -> void:
-	if not _modals.is_empty():
+	if not _modals.is_empty() and _modals.back().kind in [&"city_map", &"night_run"]:
+		_open_pause()
+	elif not _modals.is_empty():
 		_pop_modal()
 	elif _screen_scene == HOUSE:
 		_open_pause()

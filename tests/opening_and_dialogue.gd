@@ -100,7 +100,7 @@ func _run_checks() -> void:
 	_app._submit_ledger(RunState.CONTINUE, run.snapshot().token)
 	await process_frame
 	var header: Node = _app._ledger.get_node("Book/Account/Header")
-	_check(not header.get_node("Food").visible and _labels(header).has("Food · 18 portions · 0 chosen"),
+	_check(not header.get_node("Food").visible and _labels(header).has("Food · 12 portions · 0 chosen"),
 		"Ration summary sits in the header")
 
 	# A pop-up opened from another pop-up replaces it, and closing it brings the first one back.

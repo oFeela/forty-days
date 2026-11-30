@@ -38,8 +38,6 @@ static func _bed_copy(snapshot: Dictionary) -> String:
 		return "Thomas left to seek help beyond the shut house."
 	if thomas.presence == "Deceased":
 		return "The bed is empty again."
-	if snapshot.clearance_held:
-		return "Thomas has a new fever. Pike has told the examiner."
 	if thomas.illness_stage >= 3:
 		return "Thomas cannot keep his eyes open. The fever has grown dangerous."
 	if thomas.illness_stage == 2:
@@ -77,7 +75,7 @@ static func _person(person: Dictionary) -> Control:
 	body.add_child(PANEL.label("Weariness · %d/%d · %s" % [person.weariness, RunState.MAX_WEARINESS, person.condition]))
 	if not person.symptom.is_empty():
 		body.add_child(PANEL.label(person.symptom))
-	if person.symptom == "Fever eased":
+	if person.id == RunState.THOMAS and person.symptom == "Fever eased":
 		body.add_child(PANEL.label(WATCH_DATES))
 	if not person.first_help_date.is_empty():
 		body.add_child(PANEL.label("Needed help during the watch"))

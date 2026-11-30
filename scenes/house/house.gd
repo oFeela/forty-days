@@ -102,7 +102,7 @@ func _render() -> void:
 		var style := &"StationLabel"
 		if person.presence != "Home":
 			status = person.presence
-		elif person.id == RunState.THOMAS and person.illness_stage >= RunState.MAX_ILLNESS:
+		elif person.illness_stage >= RunState.MAX_ILLNESS:
 			status = "Critical fever"
 			style = &"NeedsHelpBadge"
 		elif person.weariness == RunState.MAX_WEARINESS:

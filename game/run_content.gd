@@ -12,7 +12,7 @@ const SOURCE_IDS := ["H01", "H02", "H03", "H04", "H05", "H06", "H07", "H08",
 const ACTION_TAGS := ["parish", "work", "comfort", "conserve", "gift", "message", "reusable", "evidence"]
 const AUDIO_IDS := ["SFX01", "SFX02", "SFX03", "SFX04", "SFX05", "SFX06", "SFX07"]
 const FALLBACK_ACTIONS := {"E01": [0, 1], "E02": [2], "E03": [2], "E04": [2], "E05": [3], "E06": [0, 1], "E07": [2], "E08": [1]}
-const ENTRY_SCHEDULE := {5: ["F05"], 6: ["X06", "F06"], 7: ["X07"], 8: ["X08"]}
+const ENTRY_SCHEDULE := {5: ["F05"], 6: ["F06"]}
 const TURN_COUNT := 8
 const DAYS_PER_TURN := 5
 const FIRST_DATE := "1665-09-19"
@@ -21,7 +21,9 @@ const SECONDS_PER_DAY := 86400
 var _turns: Array
 var _encounters: Dictionary
 var _follow_ups: Dictionary
-var _trip: Dictionary
+const DISTRICTS_PATH := "res://data/scavenging.json"
+var districts: Dictionary = {}
+var margins: Array = []
 
 
 static func load_file(path: String = DEFAULT_PATH) -> RunContent:
@@ -44,7 +46,14 @@ static func load_file(path: String = DEFAULT_PATH) -> RunContent:
 		content._encounters[encounter.id] = encounter
 	for follow_up: Dictionary in json.data.get("follow_ups", []):
 		content._follow_ups[follow_up.id] = follow_up
-	content._trip = json.data.get("trip", {})
+	var city: Variant = JSON.parse_string(FileAccess.get_file_as_string(DISTRICTS_PATH))
+	error = validate_scavenging(city)
+	if not error.is_empty():
+		push_error("%s: %s" % [DISTRICTS_PATH, error])
+		return null
+	content.margins = city.margins
+	for district: Dictionary in city.districts:
+		content.districts[district.id] = district
 	return content
 
 
@@ -62,10 +71,6 @@ func encounter(id: String) -> Dictionary:
 func follow_up(id: String) -> Dictionary:
 	var record: Dictionary = _follow_ups.get(id, {})
 	return record.duplicate(true)
-
-
-func trip() -> Dictionary:
-	return _trip.duplicate(true)
 
 
 ## Validate the whole watch so a bad record cannot strand a run on a later turn.
@@ -156,42 +161,118 @@ static func validate(data: Variant) -> String:
 	for id in ["F05", "F06"]:
 		if not seen_follow_ups.has(id):
 			return "%s is required to complete the watch." % id
-	return _validate_trip(data.get("trip"))
-
-
-static func _validate_trip(trip_data: Variant) -> String:
-	if not trip_data is Dictionary:
-		return "Expected a trip record."
-	var decision: Variant = trip_data.get("decision")
-	if not decision is Dictionary or decision.get("id") != "X05" \
-			or not _text(decision.get("title")) or not _valid_dialogue(decision.get("dialogue")) \
-			or not _text(decision.get("note")) or not _valid_evidence_refs(decision):
-		return "X05 has an invalid decision record."
-	var choices: Variant = decision.get("choices")
-	if not choices is Array or choices.size() != 2:
-		return "X05 requires a Stay choice and a Send choice."
-	for i in range(choices.size()):
-		var choice: Variant = choices[i]
-		var id := "X05.%s" % String.chr(65 + i)
-		if not choice is Dictionary or choice.get("id") != id \
-				or not _text(choice.get("label")) or not _valid_line(choice.get("reaction")):
-			return "Expected a complete choice record for %s." % id
-	var outcomes: Variant = trip_data.get("outcomes")
-	var bands := {"safe": 55, "caught": 80, "illness": 95, "critical": 100}
-	if not outcomes is Array or outcomes.size() != bands.size():
-		return "Expected all four X05 outcome bands."
-	for i in range(outcomes.size()):
-		var band: Variant = outcomes[i]
-		var id: String = bands.keys()[i]
-		if not band is Dictionary or band.get("id") != id or band.get("max_roll") != bands[id] \
-				or not _text(band.get("label")):
-			return "Invalid X05 band for %s." % id
-	for key: String in ["return_food", "return_caught", "new_fever", "critical_fever", "held_alive", "held_deceased"]:
-		var record: Variant = trip_data.get(key)
-		if not record is Dictionary or not _text(record.get("record_label")) \
-				or not _valid_dialogue(record.get("dialogue")) or not _valid_evidence_refs(record):
-			return "Invalid trip entry for %s." % key
 	return ""
+
+
+static func validate_scavenging(city: Variant) -> String:
+	if not city is Dictionary or not city.get("districts") is Array or city.districts.size() not in [4, 5]:
+		return "Expected four or five districts."
+	if not city.get("margins") is Array or city.margins.size() != TURN_COUNT:
+		return "Each watch needs a map note."
+	for note: Variant in city.margins:
+		if not _text(note):
+			return "An empty map note cannot be shown."
+	var seen := {}
+	var citation := RegEx.create_from_string("\\bH[0-9]+\\b")
+	for d: Variant in city.districts:
+		if not d is Dictionary or not _text(d.get("id")) or seen.has(d.id):
+			return "District ID missing or repeated."
+		seen[d.id] = true
+		for key in ["name", "subtitle", "lore", "notice"]:
+			if not _text(d.get(key)):
+				return "%s lacks %s." % [d.id, key]
+		if not d.get("street_notes") is Array or d.street_notes.size() != 3 or not d.street_notes.all(_text):
+			return "%s needs early, middle and late street observations." % d.id
+		if not _refs(d.get("evidence_ids"), SOURCE_IDS) or d.evidence_ids.is_empty():
+			return "%s has invalid sources." % d.id
+		for ref: RegExMatch in citation.search_all(d.lore + " " + d.notice):
+			if ref.get_string() not in d.evidence_ids:
+				return "%s cites an unlisted source." % d.id
+		for key in ["patrol", "risk"]:
+			if not _integer(d.get(key)) or d[key] < 1 or d[key] > 5:
+				return "%s has an invalid %s rating." % [d.id, key]
+		if not d.get("loot") is Array or d.loot.size() < 4 or d.loot.size() > 6:
+			return "%s needs four to six caches." % d.id
+		for cache: Variant in d.loot:
+			if not cache is Dictionary or cache.get("item") not in ["IT01", "IT02", "IT03", "IT04", "remedy"] \
+					or (not _integer(cache.get("amount")) or cache.amount < 1 or cache.amount > 2) or not cache.get("tainted") is bool:
+				return "%s has an invalid cache." % d.id
+		var issue := _validate_lanes(d)
+		if not issue.is_empty():
+			return "%s: %s" % [d.id, issue]
+	return ""
+
+
+static func _validate_lanes(d: Dictionary) -> String:
+	if not d.get("maze") is Array or d.maze.size() < 5 or d.maze.size() > 40 or not d.maze[0] is String:
+		return "Invalid maze height."
+	var width: int = d.maze[0].length()
+	if width < 5 or width > 60:
+		return "Invalid maze width."
+	var streets := {}
+	var markers := {}
+	var entrance := Vector2i.ZERO
+	for y in d.maze.size():
+		var row: Variant = d.maze[y]
+		if not row is String or row.length() != width:
+			return "Ragged maze."
+		for x in width:
+			var mark: String = row[x]
+			if mark == "#":
+				continue
+			if x == 0 or y == 0 or x == width - 1 or y == d.maze.size() - 1:
+				return "Open maze boundary."
+			var cell := Vector2i(x, y)
+			streets[cell] = true
+			if mark == "E":
+				entrance = cell
+			if mark in ["H", "."]:
+				continue
+			if mark not in ["E", "N"] and mark not in "123456".left(d.loot.size()):
+				return "Unknown maze marker."
+			if markers.has(mark):
+				return "Repeated maze marker."
+			markers[mark] = true
+	if markers.size() != d.loot.size() + 2 or not "H" in "".join(d.maze):
+		return "Missing entrance, notice, hazard or cache."
+	var frontier: Array[Vector2i] = [entrance]
+	var reached := {entrance: true}
+	while not frontier.is_empty():
+		var cell: Vector2i = frontier.pop_back()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + step
+			if streets.has(next) and not reached.has(next):
+				reached[next] = true
+				frontier.append(next)
+	if reached.size() != streets.size():
+		return "A lane is cut off from the exit."
+	if not d.get("patrols") is Array or d.patrols.is_empty():
+		return "Missing patrols."
+	for route: Variant in d.patrols:
+		if not route is Array or route.size() < 2:
+			return "Invalid patrol route."
+		var cells: Array[Vector2i] = []
+		for pair: Variant in route:
+			if not pair is Array or pair.size() != 2 or not _integer(pair[0]) or not _integer(pair[1]):
+				return "Invalid patrol point."
+			var cell := Vector2i(int(pair[0]), int(pair[1]))
+			if not streets.has(cell):
+				return "A patrol point is inside a building."
+			cells.append(cell)
+		for i in cells.size():
+			var a := cells[i]
+			var b := cells[(i + 1) % cells.size()]
+			if a == b or (a.x != b.x and a.y != b.y):
+				return "Patrol legs must follow a straight lane."
+			while a != b:
+				a += (b - a).sign()
+				if not streets.has(a):
+					return "Patrol crosses a building."
+	return ""
+
+
+static func _integer(value: Variant) -> bool:
+	return (value is int or value is float) and value == int(value)
 
 
 static func _validate_actions(encounter_id: String, actions: Variant, read_only: Variant) -> String:

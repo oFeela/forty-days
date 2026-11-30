@@ -31,23 +31,14 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 		page.add_child(label(snapshot.turn.room_cue.caption, &"PaperCaption"))
 	var shown_portraits: Dictionary = {}
 	for entry_event: Dictionary in snapshot.get("entry_events", []):
-		if entry_event.kind == "trip_observation":
-			page.add_child(label(entry_event.title, &"LedgerSubheading"))
-			var entry_cue: Dictionary = entry_event.get("cue", {})
-			if entry_cue.has("caption"):
-				page.add_child(label(entry_cue.caption, &"PaperCaption"))
-			for line: Dictionary in entry_event.dialogue:
-				add_line(page, line, shown_portraits)
-			page.add_child(label(entry_event.record_label, &"PaperCaption"))
-			for item_id: String in entry_event.stock_deltas:
-				page.add_child(label(stock_change(item_id, entry_event.stock_deltas[item_id]), &"PaperCaption"))
-		else:
-			page.add_child(label(entry_event.record_label, &"LedgerSubheading"))
-			add_line(page, entry_event.line, shown_portraits)
+		page.add_child(label(entry_event.record_label, &"LedgerSubheading"))
+		add_line(page, entry_event.line, shown_portraits)
 		for person_id: String in entry_event.weariness_deltas:
 			if entry_event.weariness_deltas[person_id] != 0:
 				page.add_child(label(weariness_change(person_id, entry_event.weariness_deltas[person_id]), &"PaperCaption"))
 		add_sources(page, entry_event)
+	if snapshot.people[1].illness_stage == RunState.MAX_ILLNESS and encounter.actions.any(func(a): return a.get("illness_delta", 0) < 0):
+		page.add_child(label("Thomas is critically ill. Choose an action that eases his fever. Leaving him without care can end his life.", &"LedgerSubheading"))
 	var cue: Dictionary = encounter.get("cue", {})
 	if not cue.get("caption", "").is_empty():
 		page.add_child(label(cue.caption, &"PaperCaption"))
@@ -83,39 +74,23 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 	return {"body": page, "first_choice": first_choice, "read_only": encounter.get("read_only", false)}
 
 
-static func trip_page(snapshot: Dictionary, run: RunState, submit: Callable) -> Dictionary:
-	var trip: Dictionary = snapshot.trip
+static func scavenging_report(record: Dictionary) -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", 12)
-	page.add_child(label(trip.title, &"LedgerHeading"))
-	var shown_portraits: Dictionary = {}
-	for line: Dictionary in trip.dialogue:
-		add_line(page, line, shown_portraits)
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"DocumentPanel"
-	var odds := VBoxContainer.new()
-	odds.add_theme_constant_override(&"separation", 6)
-	odds.add_child(label("If Thomas goes", &"LedgerSubheading"))
-	for outcome: Dictionary in trip.odds:
-		odds.add_child(label("%d%% · %s" % [outcome.percent, outcome.label]))
-	panel.add_child(odds)
-	page.add_child(label(trip.note, &"PaperCaption"))
-	add_sources(page, trip)
+	page.add_child(label(record.title, &"LedgerHeading"))
+	page.add_child(label(record.record_label, &"LedgerSubheading"))
+	page.add_child(label(record.note))
 	page.add_child(rule())
-	page.add_child(label(trip.get("prompt", "What will you do?"), &"LedgerSubheading"))
-	var stay: Dictionary = trip.choices[0]
-	var keep_inside := action(stay.label, submit.bind(stay.id, snapshot.token))
-	page.add_child(keep_inside)
-	var send: Dictionary = trip.choices[1]
-	page.add_child(label("Thomas leaves until 14 October and gains 2 Weariness. The chances are on the left.", &"PaperCaption"))
-	var send_preview := run.preview_action(send.id, snapshot.token)
-	var send_outside := action(send.label, submit.bind(send.id, snapshot.token))
-	send_outside.disabled = not send_preview.ok
-	page.add_child(send_outside)
-	if send_outside.disabled:
-		send_outside.accessibility_description = send_preview.reason
-		page.add_child(label(send_preview.reason, &"PaperCaption"))
-	return {"body": page, "first_choice": keep_inside, "account_context": panel}
+	for item: String in record.stock_deltas:
+		page.add_child(label(stock_change(item, record.stock_deltas[item])))
+	for id: String in record.weariness_deltas:
+		page.add_child(label(weariness_change(id, record.weariness_deltas[id])))
+	page.add_child(label("Exposure on return · %d/100" % record.exposure, &"PaperCaption"))
+	if record.has("street_notice"):
+		page.add_child(label("Street notice", &"LedgerSubheading"))
+		page.add_child(label(record.street_notice))
+	add_sources(page, record)
+	return page
 
 
 static func reaction(snapshot: Dictionary) -> Control:
@@ -161,14 +136,18 @@ static func turn_close(snapshot: Dictionary) -> Control:
 		page.add_child(label("%s · %s" % [row.name, row.status]))
 		if row.has("weariness_after"):
 			page.add_child(label("Weariness  %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
-		if row.get("needs_help", false):
+		if row.get("needs_help", false) and not row.get("died", false) and not row.get("left", false):
 			var message := "%s has reached the end of their strength." if row.first_help else "%s is still at the end of their strength."
 			page.add_child(label(message % row.name))
 			page.add_child(label("If their Weariness stays at 8 through the next five days, they may die or leave.", &"PaperCaption"))
 		if row.get("illness_load", 0) > 0:
-			page.add_child(label("Thomas's fever added %d Weariness." % row.illness_load, &"PaperCaption"))
-		if row.status == "Away":
-			page.add_child(label("Thomas is still outside. You'll hear what happened next."))
+			page.add_child(label("%s’s fever added %d Weariness." % [row.name, row.illness_load], &"PaperCaption"))
+		if row.get("died", false) or row.get("fatal_fever", false):
+			page.add_child(label("%s died during the night." % row.name))
+		elif row.get("left", false):
+			page.add_child(label("%s left to seek help beyond the boards." % row.name))
+		elif row.has("fever_after") and row.fever_after != row.fever:
+			page.add_child(label("Fever · stage %d → %d" % [row.fever, row.fever_after]))
 	return page
 
 

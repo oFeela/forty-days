@@ -135,6 +135,17 @@ func show_ending(result: Dictionary, clearance: Dictionary) -> void:
 	_queue_cue(result.id, clearance)
 
 
+func play_street_sound(sound_id: String) -> void:
+	if has_effect(sound_id):
+		feedback.stream = load(STREAM_PATHS[sound_id]) as AudioStream
+		feedback.play()
+
+
+func mourning_cue(person_id: String, death: bool, turn_id: String) -> void:
+	var key := person_id + (".death" if death else ".critical." + turn_id)
+	_queue_cue(key, {"audio_id": "SFX07", "caption": "[A single bell sounds across the parish.]"})
+
+
 func _play_feedback(key: String, id: String) -> void:
 	# Keep input feedback immediate and leave story audio and its caption intact.
 	if _scheduled.has(key) or effects.playing or feedback.playing or not has_effect(id):

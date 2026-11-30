@@ -6,7 +6,7 @@
     },
     "END02": {
       "title": "Not All of Us",
-      "paragraph": "Thomas is still here, and one of us beside him. There is an empty place at the table. I do not know if the one who left will ever come back."
+      "paragraph": "Two bowls by the hearth. I put the third away today. Its round mark is still there on the wood."
     },
     "END03": {
       "title": "Only Thomas",
@@ -15,6 +15,14 @@
     "END04": {
       "title": "Thomas Is Gone",
       "paragraph": "Thomas died before the forty days were over. The rest of the household is listed below. I do not know what comes next."
+    },
+    "END05": {
+      "title": "The Last Line in Her Hand",
+      "paragraph": "Margaret’s writing stops halfway down the page. Pike folds the ledger shut and takes her name to the parish clerk."
+    },
+    "END06": {
+      "title": "An Empty House",
+      "paragraph": "Pike knocks twice. No one comes to the door. He enters the address in the parish book and leaves a space beside it."
     }
   },
   "clearance": {
@@ -34,9 +42,9 @@
     "household": {
       "title": "Your household",
       "rations": "You served %d portions to Margaret, %d to Thomas and %d to Nell.",
-      "stayed": "Thomas stayed home. You shared the food already in the house.",
+      "stayed": "The household kept the door shut throughout the watch.",
       "orders": "The 1665 City orders charged watchmen with keeping houses shut and attending to necessities. They provided for common expense where a household could not pay, and for bringing back people who had left an infected house. [H01]",
-      "question": "What did you weigh when deciding who ate? Would you have sent Thomas out, knowing he might be caught? [H01, H06, H07]",
+      "question": "What made it worth risking two nights outside? Who bore the cost of waiting for parish help? [H01, H06, H07]",
       "starting_stock": "Starting supplies",
       "first_request": "What you asked Pike to do",
       "parish_connection": "The City orders told watchmen to see to household needs. If a family could not pay, the parish could cover the cost. [H01]",
@@ -56,7 +64,7 @@
         },
         {
           "label": "Reconstruction",
-          "text": "The Wards, their illness, departures and endings are invented. Food changes Weariness; choices can change the course of Thomas's fever. These rules make a playable story, not a diagnosis or a record of what a real household could control. [H01, H06, H07, H13]"
+          "text": "The Wards and their routes are invented. Lanterns, exposure, food and remedies follow game rules. The street notices draw on the listed sources. Defoe wrote his Journal in 1722, looking back at 1665. [H01, H06, H07, H13]"
         },
         {
           "label": "Glossary",

@@ -1,0 +1,370 @@
+{
+  "margins": [
+    "The parish marks our door. Someone still calls fresh bread in the morning.",
+    "Another shop has drawn its shutters. A crust costs a long walk.",
+    "Joan waits for washing that never comes. The bread cart takes a different road.",
+    "The examiner calls again. A hurdle lies across the short way to market.",
+    "The cart ruts lie empty by day. At night the wheels go on for hours.",
+    "Two lanterns pass where one used to swing. Another alley is boarded.",
+    "The clerk reads out the bill. We count the names we know on our fingers.",
+    "The last night. I can draw the way home with my eyes shut."
+  ],
+  "districts": [
+    {
+      "id": "bakers",
+      "name": "Baker’s Alley",
+      "subtitle": "Shut shops",
+      "patrol": 2,
+      "risk": 1,
+      "evidence_ids": [
+        "H01",
+        "H07"
+      ],
+      "lore": "City orders made the watch responsible for bringing necessities to shut houses. A family without wages could ask for parish help.",
+      "notice": "In the orders, a watchman could run errands for a shut house. Who paid depended on what the household could afford. [H01]",
+      "maze": [
+        "#######################",
+        "######..###...........#",
+        "#.####..###...#####..N#",
+        "#.####..###..3#######.#",
+        "#.####..###...#######.#",
+        "#.##....###...........#",
+        "#....1.##.........H...#",
+        "#E.......H....###..4..#",
+        "#.###....####.......###",
+        "#..####..####..###..###",
+        "#..####2.####..###..###",
+        "#..####........###....#",
+        "#..####...####.###..5.#",
+        "#.....................#",
+        "#######################"
+      ],
+      "loot": [
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": true
+        }
+      ],
+      "patrols": [
+        [
+          [11, 6],
+          [20, 6]
+        ]
+      ],
+      "street_notes": [
+        "A baker has chalked a debt beside a shutter.",
+        "The oven is cold. Fresh tick marks have appeared in the baker’s account.",
+        "The baker’s boy pushes a heel of bread through the shutter."
+      ]
+    },
+    {
+      "id": "market",
+      "name": "Parish Market",
+      "subtitle": "Market & conduit",
+      "patrol": 3,
+      "risk": 2,
+      "evidence_ids": [
+        "H01",
+        "H09",
+        "H13"
+      ],
+      "lore": "Defoe’s later account describes market money dropped into vinegar and shoppers handling the meat they meant to buy.",
+      "notice": "Defoe describes a buyer bringing small money to avoid taking change. His Journal appeared in 1722, looking back at the market of 1665. [H13]",
+      "maze": [
+        "#######################",
+        "#.............##.####.#",
+        "#.#####.......##......#",
+        "#.#####2###...##.####N#",
+        "#.......###...##.####.#",
+        "#....######..3........#",
+        "#....1.........##.H...#",
+        "#E.......H.....##.....#",
+        "######............4...#",
+        "#..##.........#####...#",
+        "#..##.#.####..#####.###",
+        "#..##.#.####..........#",
+        "#..##.#.####..###..5..#",
+        "#.............###.....#",
+        "#######################"
+      ],
+      "loot": [
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT02",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": true
+        }
+      ],
+      "patrols": [
+        [
+          [12, 2],
+          [12, 8]
+        ],
+        [
+          [8, 8],
+          [20, 8]
+        ]
+      ],
+      "street_notes": [
+        "By the conduit someone has set a dish beside the scales.",
+        "Pike waits by the conduit while a buyer counts out exact change.",
+        "The last apple seller works from behind a board."
+      ]
+    },
+    {
+      "id": "apothecary",
+      "name": "Apothecary’s Lane",
+      "subtitle": "Bucklersbury",
+      "patrol": 4,
+      "risk": 2,
+      "evidence_ids": [
+        "H09",
+        "H13"
+      ],
+      "lore": "London’s physicians printed advice on sweetening the air. Aromatic herbs and perfumes made sense to people who feared corrupted air.",
+      "notice": "In May 1665 the College of Physicians sent a short book of plague advice to the printer. It covered airing rooms as well as medicines. [H09]",
+      "maze": [
+        "#######################",
+        "#.##..............###.#",
+        "#.##..#####..###..###.#",
+        "#.##.######.3####.###.#",
+        "#.##.######..####.###N#",
+        "#.##.........###......#",
+        "#....1.#.........4H...#",
+        "#E.....#.H...###......#",
+        "#.#####...........###.#",
+        "#..#####.......####...#",
+        "#..#####.##....####...#",
+        "#.....2..##....####...#",
+        "######...##....####.5.#",
+        "#.....................#",
+        "#######################"
+      ],
+      "loot": [
+        {
+          "item": "IT04",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT03",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT04",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT03",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "remedy",
+          "amount": 1,
+          "tainted": true
+        }
+      ],
+      "patrols": [
+        [
+          [12, 2],
+          [12, 12]
+        ],
+        [
+          [8, 6],
+          [20, 6]
+        ]
+      ],
+      "street_notes": [
+        "A drug jar stands in a Bucklersbury window.",
+        "A paper twist of herbs lies outside the apothecary’s door.",
+        "The shelves have emptied. A single oil jar catches the lantern light."
+      ]
+    },
+    {
+      "id": "church",
+      "name": "Churchyard Row",
+      "subtitle": "Parish alms-house",
+      "patrol": 4,
+      "risk": 4,
+      "evidence_ids": [
+        "H01",
+        "H04",
+        "H06",
+        "H14"
+      ],
+      "lore": "Searchers supplied causes of death for the parish returns. On the printed sheet, all that labour takes up a few columns.",
+      "notice": "The bill for 19–26 September lists 7,165 deaths under plague. The columns record the cause assigned at the time. [H04]",
+      "maze": [
+        "#######################",
+        "#.......##.####.......#",
+        "#.###..###....######..#",
+        "#.###..###..3.######..#",
+        "#.###..###............#",
+        "#......###.......4...N#",
+        "####.1............H...#",
+        "#E.......H....###.....#",
+        "#.#####......H###.....#",
+        "#.........##...####.###",
+        "#..####...##...####...#",
+        "#..####2..##.....##...#",
+        "#.....H...##.....##.5.#",
+        "#.....................#",
+        "#######################"
+      ],
+      "loot": [
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT02",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT02",
+          "amount": 1,
+          "tainted": true
+        }
+      ],
+      "patrols": [
+        [
+          [12, 2],
+          [12, 12]
+        ],
+        [
+          [8, 6],
+          [20, 6]
+        ]
+      ],
+      "street_notes": [
+        "The parish clerk folds a bill against the damp.",
+        "There is fresh earth beside the alms-house wall.",
+        "The clerk carries another sheaf of names across the yard."
+      ]
+    },
+    {
+      "id": "tenements",
+      "name": "Back Lanes",
+      "subtitle": "Abandoned tenements",
+      "patrol": 1,
+      "risk": 5,
+      "evidence_ids": [
+        "H03",
+        "H06",
+        "H13"
+      ],
+      "lore": "Those who could afford to leave London often did. Those who stayed might find a whole row of familiar doors closed.",
+      "notice": "Pepys saw a city emptied unevenly. Flight depended on money, contacts and somewhere else to sleep. [H03, H06]",
+      "maze": [
+        "#######################",
+        "#.####.......##.......#",
+        "#.####..##...##..####.#",
+        "#.####..##...##..####.#",
+        "#.####..##.3.##..####.#",
+        "#.##..#.##...##..#....#",
+        "#....1#...........H..N#",
+        "#E....#..H.#.....4....#",
+        "####..#....#.H..##....#",
+        "#..##.######....#####.#",
+        "#..##.2####...#######.#",
+        "#..##.........##..###.#",
+        "#..##.H.####..##.5###.#",
+        "#.....................#",
+        "#######################"
+      ],
+      "loot": [
+        {
+          "item": "IT01",
+          "amount": 1,
+          "tainted": true
+        },
+        {
+          "item": "IT02",
+          "amount": 1,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 2,
+          "tainted": true
+        },
+        {
+          "item": "IT02",
+          "amount": 2,
+          "tainted": false
+        },
+        {
+          "item": "IT01",
+          "amount": 2,
+          "tainted": true
+        }
+      ],
+      "patrols": [
+        [
+          [11, 6],
+          [20, 6]
+        ]
+      ],
+      "street_notes": [
+        "A strip of cloth hangs from an upper window.",
+        "The wind pulls a loose shutter against the sill.",
+        "An upper door swings open. No one comes down the stair."
+      ]
+    }
+  ]
+}

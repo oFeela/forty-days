@@ -1,10 +1,13 @@
 extends VBoxContainer
 
+signal map_requested(draft: Array[String])
+
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
 const RULES := "Pick who eats. A portion lowers that person's Weariness by 1. Going without raises it by 1. " + \
-	"Thomas's fever adds more as it gets worse. At Weariness 8 a person is in crisis. " + \
+	"Worsening fever adds strain. At Weariness 8 a person is in crisis. " + \
 	"If they are still at 8 after the next five days, they may die or leave."
 
+var _map_available := false
 var _run: RunState
 var _token: String
 var _submit: Callable
@@ -19,8 +22,10 @@ var _clear_selection: Button
 var _confirmation: Button
 
 
-func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Callable) -> Dictionary:
+func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Callable, draft: Array[String] = []) -> Dictionary:
+	_picked.assign(draft)
 	_run = run
+	_map_available = snapshot.map_available
 	_token = snapshot.token
 	_submit = submit
 	add_theme_constant_override(&"separation", 8)
@@ -35,6 +40,8 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 
 	_serve_everyone = ENTRY.action("Serve everyone here", _select_everyone)
 	_clear_selection = ENTRY.action("Clear selection", _clear_picks)
+	if snapshot.map_available:
+		tools.add_child(ENTRY.action("City map · Slip out at night", func(): map_requested.emit(_picked.duplicate())))
 	tools.add_child(_serve_everyone)
 	_serve_reason = ENTRY.label("There are fewer portions than people here.", &"PaperCaption")
 	tools.add_child(_serve_reason)
@@ -121,6 +128,12 @@ func _refresh() -> void:
 			projection.text += " · Fever adds %d" % row.illness_load
 		if row.weariness_after >= RunState.MAX_WEARINESS - 2 and row.weariness_after < RunState.MAX_WEARINESS:
 			projection.text += " · Close to crisis"
+		if row.fever == RunState.MAX_ILLNESS and row.id == RunState.THOMAS:
+			projection.text += " · Critical fever can be fatal. Fever herbs may still help." if _map_available else " · Critical fever can be fatal."
+		if row.fever > 0 and row.id != RunState.THOMAS:
+			projection.text += " · Food eases fever" if selected else (" · Untended critical fever can kill" if row.fever == 3 else " · Fever will worsen")
+		if row.weariness_after == RunState.MAX_WEARINESS:
+			projection.text += " · Unresolved crisis can be fatal" if row.crisis_due else " · Crisis begins"
 		checkbox.accessibility_description = projection.text
 	_serve_everyone.disabled = _eligible.is_empty() or food < _eligible.size()
 	_serve_reason.visible = food < _eligible.size()

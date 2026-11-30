@@ -112,7 +112,7 @@ func _run_checks() -> void:
 			if label.text.begins_with("Food · "):
 				food_rows += 1
 				var stock_row := label.get_parent().get_parent() as Control
-				has_usage_hint = stock_row.tooltip_text.begins_with("Feed one person per portion") \
+				has_usage_hint = stock_row.tooltip_text.begins_with("One portion feeds one person.") \
 					and label.accessibility_description == stock_row.tooltip_text
 		_check(food_rows == 1, "Cupboard shows a single food row")
 		_check(has_usage_hint, "Compact cupboard keeps the refined supply description as a hint")
@@ -165,14 +165,13 @@ func _run_checks() -> void:
 	await _click(_button(ledger, "Look around"))
 	await _click(launcher)
 	_check(ledger.scroll_position() == saved and trip.snapshot() == decision, "Look around preserves trip page and scroll")
-	var send := _button(ledger, "Send Thomas to look for food")
-	ledger.focus_reading_control(send)
-	await process_frame
-	var at := send.get_global_rect().get_center()
-	var expected := RandomNumberGenerator.new()
-	expected.state = trip._trip_rng.state
-	expected.randi_range(1, 100)
+	await _choose(ledger, "City map · Slip out at night")
+	var map: Control = _app._modals.back().view
+	var send := _button(map, "Send Margaret for two nights")
+	send.grab_focus()
+	var rng_state := trip._trip_rng.state
 	if args.has("double-click"):
+		var at := send.get_global_rect().get_center()
 		_mouse(at)
 		_mouse(at, MOUSE_BUTTON_LEFT, true)
 	else:
@@ -180,26 +179,25 @@ func _run_checks() -> void:
 		for i in range(3):
 			_key(KEY_ENTER, true, true)
 		_key(KEY_ENTER, false)
-		await process_frame
-		for i in range(3):
-			_key(KEY_ENTER, true, true)
+	await process_frame
 	var sent := trip.snapshot()
-	_check(sent.phase == RunState.Phase.TRIP_RESULT and sent.people[1].presence == "Away" and sent.people[1].weariness == 2,
+	_check(sent.phase == RunState.Phase.NIGHT_RUN and sent.people[0].presence == "Away",
 		"Repeated activation applies just the departure")
-	_check(trip._trip_rng.state == expected.state and sent.trip.is_empty(), "One private draw")
+	_check(trip._trip_rng.state == rng_state, "Choosing a route consumes no illness roll")
+	var night: Control = _app._modals.back().view
 	_tap(KEY_ESCAPE)
-	var resume := _button(_app._modals.back().view, "Resume")
-	await _click(resume)
-	_check(trip._trip_rng.state == expected.state and trip.snapshot() == sent, "Pause does not redraw the trip")
-	await _click(_button(ledger, "Look around"))
-	_check(not room.get_node("Room/Art/Thomas").visible
-		and room.get_node("Room/Art/Margaret").visible and room.get_node("Room/Art/Nell").visible,
-		"Only Thomas disappears")
-	_check(room.get_node("Hotspots/Thomas/Tags/Status").text == "Away", "Room exposes Thomas's absence")
+	var paused_at: float = night.lanes.remaining
+	await create_timer(0.15).timeout
+	_check(night.lanes.remaining == paused_at, "The watch clock stops while paused")
+	await _click(_button(_app._modals.back().view, "Resume"))
+	_check(trip.snapshot() == sent and night.lanes.has_focus(), "Resume restores the same street run")
+	_check(not room.get_node("Room/Art/Margaret").visible and room.get_node("Room/Art/Thomas").visible,
+		"Only the traveler disappears")
+	_check(room.get_node("Hotspots/Margaret/Tags/Status").text == "Away", "Room records the traveler's absence")
 	_app.watch_audio.stop_all()
 	await create_timer(0.25).timeout
 	if _failures == 0:
-		print("PASS room routes, modal blocking, draft and scroll restoration, and single trip draw")
+		print("PASS room routes, modal blocking, draft and scroll restoration, and single departure")
 	quit(0 if _failures == 0 else 1)
 
 

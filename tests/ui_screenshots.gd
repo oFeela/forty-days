@@ -104,8 +104,8 @@ func _run() -> void:
 			_app._open_source_notes()
 			await _shot("notes_sources")
 			break
-		if snapshot.phase in [RunState.Phase.ENCOUNTER, RunState.Phase.TRIP_CHOICE, RunState.Phase.ENCOUNTER_RESULT,
-				RunState.Phase.TRIP_RESULT] and not seen.has(page_name) and snapshot.turn.id != "T01":
+		if snapshot.phase in [RunState.Phase.ENCOUNTER, RunState.Phase.ENCOUNTER_RESULT,
+				RunState.Phase.SCAVENGING_REPORT] and not seen.has(page_name) and snapshot.turn.id != "T01":
 			seen[page_name] = true
 			_app._screen.present(snapshot, true)
 			if _app._ledger == null or not _app._ledger.visible:
@@ -140,8 +140,6 @@ func _pick(run: RunState, snapshot: Dictionary) -> Array:
 				if fallback.is_empty():
 					fallback = choice.id
 			return [fallback if not fallback.is_empty() else RunState.CONTINUE, []]
-		RunState.Phase.TRIP_CHOICE:
-			return [RunState.SEND_THOMAS if run.preview_action(RunState.SEND_THOMAS, snapshot.token).ok else RunState.KEEP_THOMAS, []]
 		RunState.Phase.RATIONS:
 			var picks := []
 			for person: Dictionary in snapshot.people:

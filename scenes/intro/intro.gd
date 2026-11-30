@@ -13,15 +13,15 @@ func _ready() -> void:
 	page.add_theme_constant_override(&"separation", 14)
 	page.add_child(ENTRY.label("What we have", &"LedgerHeading"))
 	page.add_child(ENTRY.label(
-		"Everything left in the house is on the left. It has to last forty days."
+		"There are %d portions in the cupboard. Three people eating every five days would need 24." % RunState.START_STOCK[RunState.FOOD]
 	))
 	page.add_child(ENTRY.label("Every five days", &"LedgerSubheading"))
 	page.add_child(ENTRY.label("1. Something happens. Read it, then choose what to do."))
-	page.add_child(ENTRY.label("2. Decide who gets a portion of food."))
+	page.add_child(ENTRY.label("2. Decide who eats. From the second watch, the city map offers a chance to look for supplies."))
 	page.add_child(ENTRY.rule())
 	page.add_child(ENTRY.label(
 		"Weariness shows how worn down someone is. Food lowers it; hunger raises it. " +
-		"Thomas's fever can get worse if no one tends him.", &"PaperCaption"
+		"Fever can worsen if someone goes without care.", &"PaperCaption"
 	))
 	_ledger.present_intro(RunState.START_STOCK)
 	_ledger.look_around_requested.connect(back_requested.emit)
