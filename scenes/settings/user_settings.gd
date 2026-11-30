@@ -118,6 +118,8 @@ func _apply_text_size() -> void:
 	for type in [&"Caption", &"PaperCaption", &"StationLabel", &"NextBadge", &"NeedsHelpBadge",
 			&"SpeakerName", &"ModalSubheading"]:
 		GAME_THEME.set_font_size(&"font_size", type, 22 if large_text else 18)
+	GAME_THEME.set_font_size(&"font_size", &"NightHeading", 46 if large_text else 42)
+	GAME_THEME.set_font_size(&"font_size", &"CityObservation", 29 if large_text else 25)
 	GAME_THEME.set_font_size(&"font_size", &"OpeningText", 32 if large_text else 28)
 
 

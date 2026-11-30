@@ -11,7 +11,6 @@ var spread: HBoxContainer
 var selectors: VBoxContainer
 var reading: ScrollContainer
 var side: VBoxContainer
-var footnote: VBoxContainer
 var footer: HBoxContainer
 var first_focus: Control
 
@@ -31,10 +30,11 @@ func build_sheet(title: String, date: String) -> void:
 	inset.add_child(column)
 	var masthead := HBoxContainer.new()
 	column.add_child(masthead)
-	heading = ENTRY.label(title, &"LedgerHeading")
+	heading = ENTRY.label(title, &"NightHeading")
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	masthead.add_child(heading)
 	dateline = ENTRY.label(date, &"PaperDate")
+	dateline.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	dateline.autowrap_mode = TextServer.AUTOWRAP_OFF
 	masthead.add_child(dateline)
 	column.add_child(ENTRY.rule())
@@ -59,8 +59,6 @@ func build_sheet(title: String, date: String) -> void:
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", 8)
 	reading.add_child(side)
-	footnote = VBoxContainer.new()
-	column.add_child(footnote)
 	column.add_child(ENTRY.rule())
 	footer = HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)

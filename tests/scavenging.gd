@@ -188,6 +188,34 @@ func _check_paper_text(view: Control, paper: Color) -> void:
 				"Dark ink for " + label.text.left(32))
 
 
+func _check_map_layout(map: Control) -> void:
+	var district: Rect2 = map._district.get_global_rect()
+	var traveler: Rect2 = map._person.get_global_rect()
+	check(not district.intersects(traveler), "Both map choices can be read independently")
+	check(is_equal_approx(district.position.x, traveler.position.x)
+		or is_equal_approx(district.position.y, traveler.position.y), "The district and traveler controls share an alignment edge")
+	for rating: Control in [map._patrol, map._exposure]:
+		for label: Label in rating.find_children("*", "Label", true, false):
+			check(label.get_line_count() == 1, "Map rating stays on one line: " + label.text)
+	var warning: Rect2 = map._walker.get_global_rect()
+	check(map._walker.is_visible_in_tree() and map.get_global_rect().encloses(warning)
+		and not warning.intersects(map._send.get_global_rect()), "The traveler warning fits beside the dispatch action")
+
+
+func _check_hud(night: Control) -> void:
+	var lane: Control = night.lanes
+	var seconds := ceili(lane.remaining)
+	check(night.clock_label.text.contains("%d:%02d" % [seconds / 60, seconds % 60]), "The clock shows the actual time left")
+	check(night.bundle_label.text.replace(" ", "").contains("%d/%d" % [lane.packed, lane.profile.capacity]),
+		"The bundle count matches the traveler's load and capacity")
+	check(night.exposure_label.text.replace(" ", "").contains("%d/100" % ceili(lane.exposure)),
+		"The exposure reading matches the danger accumulated in the lane")
+	check(is_equal_approx(night.exposure_bar.value, ceili(lane.exposure)), "The exposure gauge follows its numerical reading")
+	for value: Label in [night.clock_label, night.bundle_label, night.exposure_label]:
+		check(value.is_visible_in_tree() and night.get_global_rect().encloses(value.get_global_rect())
+			and not night.reading.is_ancestor_of(value), "Live reading stays on screen while instructions scroll: " + value.text)
+
+
 func _run() -> void:
 	_state_checks()
 	_lane_checks()
@@ -239,6 +267,9 @@ func _run() -> void:
 	map._select_district(0)
 	map._person.select(2)
 	map._select_person(2)
+	await process_frame
+	await process_frame
+	_check_map_layout(map)
 	check("Nell is a child" in map._walker.text, "Nell’s warning stays above the actions")
 	map._person.select(0)
 	map._select_person(0)
@@ -247,15 +278,29 @@ func _run() -> void:
 	_key(KEY_ENTER, false)
 	await process_frame
 	var night: Control = app._modals.back().view
+	var lane: Control = night.lanes
+	# Advance fixed ticks below so headless and rendered captures follow the same patrol.
+	lane.set_physics_process(false)
 	check(night.lanes.has_focus(), "Keyboard goes straight to the lanes")
 	await _shot("stealth-maze")
+	_check_hud(night)
 	_check_paper_text(night, night.PAPER)
-	var lane: Control = night.lanes
 	_walk(lane, KEY_D, 89)
 	_walk(lane, KEY_UP, 22)
 	check(lane.collected == [0], "A keyboard walk reaches a cache")
 	_walk(lane, KEY_S, 22)
-	_walk(lane, KEY_LEFT, 89)
+	# Cross the edge of a marked lane, take cover, and wait for the watch-change bell.
+	_walk(lane, KEY_RIGHT, 67)
+	for i in 330:
+		lane.advance(1.0 / 60, Vector2.ZERO)
+	_walk(lane, KEY_LEFT, 27)
+	for i in range(maxi(0, ceili((lane.remaining - 11.9) * 60))):
+		lane.advance(1.0 / 60, Vector2.ZERO)
+	check(lane.packed == 1 and lane.exposure > 20 and ceili(lane.remaining) == 12,
+		"The return journey shows a loaded traveler with exposure and time pressure")
+	_check_hud(night)
+	await _shot("return-before-dawn")
+	_walk(lane, KEY_LEFT, 133)
 	var back := run.snapshot()
 	check(back.phase == RunState.Phase.SCAVENGING_REPORT and back.stock.IT01 == 13, "Return to the gate banks the bread")
 	check(back.result.record_label.ends_with("Returned after two nights") and back.history.back() == back.result, "Dated report recorded once in Past Entries")

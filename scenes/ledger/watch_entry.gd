@@ -76,21 +76,51 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 
 static func scavenging_report(record: Dictionary) -> Control:
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override(&"separation", 12)
-	page.add_child(label(record.title, &"LedgerHeading"))
-	page.add_child(label(record.record_label, &"LedgerSubheading"))
-	page.add_child(label(record.note))
-	page.add_child(rule())
+	page.add_theme_constant_override(&"separation", 8)
+	var heading := VBoxContainer.new()
+	heading.add_theme_constant_override(&"separation", 0)
+	page.add_child(heading)
+	heading.add_child(label(record.title, &"SpeakerName"))
+	var outcomes := {"escaped": "Home before dawn", "dawn": "Home at daybreak", "caught": "Caught by the watch"}
+	heading.add_child(label(outcomes.get(record.outcome, "Back at the house"), &"LedgerHeading"))
+	var route := str(record.record_label).trim_suffix(" · Returned after two nights")
+	heading.add_child(label(route, &"PaperDate"))
+	heading.add_child(label("Returned after two nights", &"PaperCaption"))
+	var tally_rule := rule()
+	tally_rule.custom_minimum_size.y = 2
+	page.add_child(tally_rule)
+	var tally := GridContainer.new()
+	tally.columns = 2
+	tally.add_theme_constant_override(&"h_separation", 12)
+	tally.add_theme_constant_override(&"v_separation", 2)
+	page.add_child(tally)
+	if record.stock_deltas.is_empty():
+		_report_tally(tally, "Supplies added", "None")
 	for item: String in record.stock_deltas:
-		page.add_child(label(stock_change(item, record.stock_deltas[item])))
+		_report_tally(tally, RunState.ITEM_NAMES[item], signed(record.stock_deltas[item]))
 	for id: String in record.weariness_deltas:
-		page.add_child(label(weariness_change(id, record.weariness_deltas[id])))
-	page.add_child(label("Exposure on return · %d/100" % record.exposure, &"PaperCaption"))
+		_report_tally(tally, "Weariness", signed(record.weariness_deltas[id]))
+	_report_tally(tally, "Exposure", "%d / 100" % record.exposure)
+	page.add_child(tally_rule.duplicate())
+	page.add_child(label(record.note))
 	if record.has("street_notice"):
 		page.add_child(label("Street notice", &"LedgerSubheading"))
 		page.add_child(label(record.street_notice))
-	add_sources(page, record)
+	var sources: Array = record.get("evidence_ids", [])
+	if not sources.is_empty():
+		page.add_child(label("Sources and Credits · %s" % ", ".join(sources), &"PaperCaption"))
 	return page
+
+
+static func _report_tally(tally: GridContainer, name: String, amount: String) -> void:
+	var entry := label(name, &"PaperLabel")
+	entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tally.add_child(entry)
+	var value := label(amount)
+	value.add_theme_font_override(&"font", preload("res://assets/ui/fonts/source_sans_3_semibold.ttf"))
+	value.autowrap_mode = TextServer.AUTOWRAP_OFF
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tally.add_child(value)
 
 
 static func reaction(snapshot: Dictionary) -> Control:
