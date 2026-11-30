@@ -75,17 +75,23 @@ func _add_key() -> void:
 
 func _build_watch_panel() -> void:
 	selectors.show()
+	var inset := MarginContainer.new()
+	selectors.add_child(inset)
+	lanes.resized.connect(func():
+		inset.add_theme_constant_override(&"margin_top", roundi(lanes.map_rect().position.y))
+	)
 	var panel := PanelContainer.new()
 	var card := StyleBoxFlat.new()
 	card.bg_color = PAPER_LIGHT
 	card.border_color = RULE
 	card.set_border_width_all(1)
+	card.border_width_top = 2
 	card.content_margin_left = 16
 	card.content_margin_right = 16
 	card.content_margin_top = 10
 	card.content_margin_bottom = 12
 	panel.add_theme_stylebox_override(&"panel", card)
-	selectors.add_child(panel)
+	inset.add_child(panel)
 	var metrics := VBoxContainer.new()
 	metrics.add_theme_constant_override(&"separation", 6)
 	panel.add_child(metrics)

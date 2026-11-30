@@ -275,12 +275,19 @@ func _merge_footprints() -> void:
 					used[start + Vector2i(k, j)] = true
 
 
+func map_rect() -> Rect2:
+	var dims := Vector2(_grid.region.size)
+	var fitted := dims * minf(size.x / dims.x, size.y / dims.y)
+	return Rect2((size - fitted) * 0.5, fitted)
+
+
 func _draw() -> void:
 	if district.is_empty():
 		return
 	var dims := Vector2(_grid.region.size)
-	_unit = minf(size.x / dims.x, size.y / dims.y)
-	_offset = (size - dims * _unit) * 0.5
+	var bounds := map_rect()
+	_unit = bounds.size.x / dims.x
+	_offset = bounds.position
 	draw_set_transform(_offset, 0, Vector2.ONE * _unit)
 	draw_rect(Rect2(Vector2.ZERO, dims), Color("#e1cda9"))
 	for x in [7.5, 15.5]:
