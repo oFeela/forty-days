@@ -88,13 +88,11 @@ static func _page(title: String) -> VBoxContainer:
 
 static func _add_trip_record(page: VBoxContainer, journal: Array, stayed: String) -> void:
 	if journal.is_empty():
-		return
-	if journal[0].action_id == RunState.KEEP_THOMAS:
 		page.add_child(ENTRY.label(stayed))
 		return
-	page.add_child(ENTRY.label("Supply trip", &"LedgerSubheading"))
+	page.add_child(ENTRY.label("Nights outside", &"LedgerSubheading"))
 	for record: Dictionary in journal:
-		if record.kind == "trip_observation":
-			page.add_child(ENTRY.label("%s · %s" % [
-				PAST_ENTRIES.date_label(record.date), record.record_label,
-			]))
+		page.add_child(ENTRY.label("%s · %s" % [PAST_ENTRIES.date_label(record.date), record.record_label]))
+		page.add_child(ENTRY.label(record.note, &"PaperCaption"))
+		if record.has("street_notice"):
+			page.add_child(ENTRY.label(record.street_notice, &"PaperCaption"))

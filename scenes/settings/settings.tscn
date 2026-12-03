@@ -101,7 +101,7 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Label" type="Label" parent="Center/Panel/Margin/Content/EffectsRow"]
-custom_minimum_size = Vector2(132, 0)
+custom_minimum_size = Vector2(224, 0)
 layout_mode = 2
 text = "Effects"
 vertical_alignment = 1
@@ -135,14 +135,14 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Label" type="Label" parent="Center/Panel/Margin/Content/AmbienceRow"]
-custom_minimum_size = Vector2(132, 0)
+custom_minimum_size = Vector2(224, 0)
 layout_mode = 2
-text = "Ambience"
+text = "Ambience & music"
 vertical_alignment = 1
 
 [node name="Ambience" type="HSlider" parent="Center/Panel/Margin/Content/AmbienceRow"]
 unique_name_in_owner = true
-accessibility_name = "Ambience volume"
+accessibility_name = "Ambience and music volume"
 custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 3

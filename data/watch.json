@@ -86,7 +86,6 @@
       "tint": "res://assets/lighting/bg03_t06_cold_between_them.png",
       "encounter_id": "E06",
       "entry_ids": [
-        "X06",
         "F06"
       ]
     },
@@ -106,9 +105,7 @@
         "audio_id": "SFX07",
         "caption": "[A bell sounds somewhere beyond the lane.]"
       },
-      "entry_ids": [
-        "X07"
-      ]
+      "entry_ids": []
     },
     {
       "id": "T08",
@@ -122,9 +119,7 @@
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t08_last_watch.png",
       "encounter_id": "E08",
-      "entry_ids": [
-        "X08"
-      ]
+      "entry_ids": []
     }
   ],
   "encounters": [
@@ -917,149 +912,6 @@
       "prompt": "How do you spend the last evening?"
     }
   ],
-  "trip": {
-    "decision": {
-      "id": "X05",
-      "title": "A Chance for Food",
-      "dialogue": [
-        {
-          "speaker_id": "CH02",
-          "text": "I can stand again. Let me slip out and look for food."
-        },
-        {
-          "speaker_id": "CH01",
-          "text": "Leaving a shut house is against the law. If the officers catch you, they'll bring you back. Even if they don't, you may come home with nothing."
-        }
-      ],
-      "note": "The trip and its chances are made up for the game. The 1665 rule that people who left must be brought back is real.",
-      "evidence_ids": [
-        "H01"
-      ],
-      "choices": [
-        {
-          "id": "X05.A",
-          "label": "Keep Thomas inside",
-          "reaction": {
-            "speaker_id": "CH01",
-            "text": "Stay, then. We'll count what we have."
-          }
-        },
-        {
-          "id": "X05.B",
-          "label": "Send Thomas to look for food",
-          "reaction": {
-            "speaker_id": "CH01",
-            "text": "He says he'll be back by the fourteenth. I set his bowl aside."
-          }
-        }
-      ],
-      "prompt": "Do you let Thomas go?"
-    },
-    "outcomes": [
-      {
-        "id": "safe",
-        "max_roll": 55,
-        "label": "He comes home with food"
-      },
-      {
-        "id": "caught",
-        "max_roll": 80,
-        "label": "He is caught and brought home with nothing"
-      },
-      {
-        "id": "illness",
-        "max_roll": 95,
-        "label": "He comes home with the fever again"
-      },
-      {
-        "id": "critical",
-        "max_roll": 100,
-        "label": "He comes home dangerously ill"
-      }
-    ],
-    "return_food": {
-      "evidence_ids": [
-        "H01",
-        "H13"
-      ],
-      "record_label": "Thomas returned with food.",
-      "dialogue": [
-        {
-          "speaker_id": "CH02",
-          "text": "I got some food. Put it away before you serve anything."
-        }
-      ]
-    },
-    "return_caught": {
-      "evidence_ids": [
-        "H01",
-        "H13"
-      ],
-      "record_label": "Thomas was caught and brought home.",
-      "dialogue": [
-        {
-          "speaker_id": "CH04",
-          "text": "The parish officers found him and brought him back before dawn, with nothing. I have to report that he got out."
-        }
-      ]
-    },
-    "new_fever": {
-      "evidence_ids": [
-        "H01",
-        "H04"
-      ],
-      "record_label": "New fever reported. Clearance held.",
-      "dialogue": [
-        {
-          "speaker_id": "CH02",
-          "text": "I was warm before dawn. I thought it was the blanket."
-        },
-        {
-          "speaker_id": "CH04",
-          "text": "I've sent for the examiner. The door stays shut until he decides."
-        }
-      ]
-    },
-    "held_alive": {
-      "evidence_ids": [
-        "H01",
-        "H05"
-      ],
-      "record_label": "The first release date is withdrawn.",
-      "dialogue": [
-        {
-          "speaker_id": "CH04",
-          "text": "The examiner won't clear the house today. He'll look at Thomas again."
-        }
-      ]
-    },
-    "held_deceased": {
-      "evidence_ids": [
-        "H01",
-        "H05"
-      ],
-      "record_label": "The household remains under watch after Thomas’s death.",
-      "dialogue": [
-        {
-          "speaker_id": "CH04",
-          "text": "The parish knows. The examiner hasn't said the house can open."
-        }
-      ]
-    },
-    "critical_fever": {
-      "evidence_ids": [
-        "H01",
-        "H04"
-      ],
-      "record_label": "Thomas's fever became critical. The examiner keeps the house under watch.",
-      "dialogue": [
-        {
-          "speaker_id": "CH02",
-          "text": "The room won't stop spinning, Margaret. Stay where I can hear you."
-        }
-      ]
-    }
-  },
   "follow_ups": [
     {
       "id": "F05",

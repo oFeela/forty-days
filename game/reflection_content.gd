@@ -1,7 +1,7 @@
 extends RefCounted
 
 const PATH := "res://data/reflection.json"
-const END_IDS := ["END01", "END02", "END03", "END04"]
+const END_IDS := ["END01", "END02", "END03", "END04", "END05", "END06"]
 const NOTE_SECTIONS := ["Evidence", "Interpretation and uncertainty", "Reconstruction", "Glossary"]
 
 

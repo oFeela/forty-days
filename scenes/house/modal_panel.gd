@@ -6,7 +6,8 @@ const READING_SCROLL := preload("res://scenes/shared/reading_scroll.gd")
 var initial_focus: Control
 
 
-func build(title: String, body: Control, actions: Dictionary, reading_height := 0) -> void:
+func build(title: String, body: Control, actions: Dictionary, reading_height := 0,
+		background_dismiss := Callable()) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = GAME_THEME
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -26,6 +27,10 @@ func build(title: String, body: Control, actions: Dictionary, reading_height := 
 	content.add_theme_constant_override(&"separation", 12)
 	panel.add_child(content)
 	content.add_child(label(title, &"ModalHeading"))
+	if background_dismiss.is_valid():
+		panel.mouse_filter = Control.MOUSE_FILTER_PASS
+		content.mouse_filter = Control.MOUSE_FILTER_PASS
+		gui_input.connect(_dismiss_on_click.bind(background_dismiss))
 
 	var order: Array[Control] = []
 	if reading_height > 0:
@@ -55,6 +60,12 @@ func build(title: String, body: Control, actions: Dictionary, reading_height := 
 		order[i].focus_next = order[i].get_path_to(order[(i + 1) % order.size()])
 		order[i].focus_previous = order[i].get_path_to(order[i - 1])
 	initial_focus = order[0]
+
+
+func _dismiss_on_click(event: InputEvent, dismiss: Callable) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		accept_event()
+		dismiss.call()
 
 
 static func label(copy: String, variation := &"Label") -> Label:

@@ -30,6 +30,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.size = size
 	var settings := root.get_node("UserSettings")
+	settings.tutorial_step = settings.TutorialStep.COMPLETE
 	settings.reduce_motion = true
 	settings.large_text = large
 	settings._apply_text_size()
@@ -103,8 +104,8 @@ func _run() -> void:
 			_app._open_source_notes()
 			await _shot("notes_sources")
 			break
-		if snapshot.phase in [RunState.Phase.ENCOUNTER, RunState.Phase.TRIP_CHOICE, RunState.Phase.ENCOUNTER_RESULT,
-				RunState.Phase.TRIP_RESULT] and not seen.has(page_name) and snapshot.turn.id != "T01":
+		if snapshot.phase in [RunState.Phase.ENCOUNTER, RunState.Phase.ENCOUNTER_RESULT,
+				RunState.Phase.SCAVENGING_REPORT] and not seen.has(page_name) and snapshot.turn.id != "T01":
 			seen[page_name] = true
 			_app._screen.present(snapshot, true)
 			if _app._ledger == null or not _app._ledger.visible:
@@ -122,7 +123,7 @@ func _run() -> void:
 		if not result.ok:
 			push_error("Auto-play stuck at %s: %s" % [page_name, result.reason])
 			break
-	_app.watch_audio.stop_watch()
+	_app.watch_audio.stop_all()
 	print("Saved %d screenshots to %s" % [_count, _out])
 	quit(0)
 
@@ -139,8 +140,6 @@ func _pick(run: RunState, snapshot: Dictionary) -> Array:
 				if fallback.is_empty():
 					fallback = choice.id
 			return [fallback if not fallback.is_empty() else RunState.CONTINUE, []]
-		RunState.Phase.TRIP_CHOICE:
-			return [RunState.SEND_THOMAS if run.preview_action(RunState.SEND_THOMAS, snapshot.token).ok else RunState.KEEP_THOMAS, []]
 		RunState.Phase.RATIONS:
 			var picks := []
 			for person: Dictionary in snapshot.people:

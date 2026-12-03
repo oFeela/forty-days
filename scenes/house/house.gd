@@ -2,6 +2,7 @@ class_name HouseView
 extends Control
 
 signal ledger_requested(phase: RunState.Phase)
+signal door_interacted
 signal inspection_requested(target_id: String)
 signal history_requested
 signal pause_requested
@@ -101,7 +102,7 @@ func _render() -> void:
 		var style := &"StationLabel"
 		if person.presence != "Home":
 			status = person.presence
-		elif person.id == RunState.THOMAS and person.illness_stage >= RunState.MAX_ILLNESS:
+		elif person.illness_stage >= RunState.MAX_ILLNESS:
 			status = "Critical fever"
 			style = &"NeedsHelpBadge"
 		elif person.weariness == RunState.MAX_WEARINESS:
@@ -133,6 +134,8 @@ func _refresh_tag_visibility(id: String) -> void:
 
 
 func _on_hotspot_pressed(id: String) -> void:
+	if id == "ST01":
+		door_interacted.emit()
 	if id == "ST05" or id == _active_station:
 		_request_ledger()
 	else:

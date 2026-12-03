@@ -3,7 +3,7 @@ extends RefCounted
 
 ## A run is created on Begin. Views read snapshots and submit actions with the
 ## token shown by their current snapshot. Opening a view has no gameplay effect.
-enum Phase { ENCOUNTER, ENCOUNTER_RESULT, RATIONS, TURN_CLOSE, TRIP_CHOICE, TRIP_RESULT, ENDING }
+enum Phase { ENCOUNTER, ENCOUNTER_RESULT, RATIONS, TURN_CLOSE, CITY_MAP, NIGHT_RUN, SCAVENGING_REPORT, ENDING }
 
 const CONTINUE := "continue"
 const COMMIT_RATIONS := "commit_rations"
@@ -11,7 +11,7 @@ const SEE_MORNING := "see_morning"
 const MORNING_LABEL := "29 October 1665 · Morning after Day 40"
 const FOOD := "IT01"
 const COIN := "IT02"
-const START_STOCK := {"IT01": 18, "IT02": 2, "IT03": 1, "IT04": 1, "IT05": 1, "IT06": 1}
+const START_STOCK := {"IT01": 12, "IT02": 2, "IT03": 1, "IT04": 1, "IT05": 1, "IT06": 1}
 const ITEM_NAMES := {
 	"IT01": "Food", "IT02": "Coin", "IT03": "Lamp oil", "IT04": "Vinegar",
 	"IT05": "Wool blanket", "IT06": "Mending kit",
@@ -20,8 +20,15 @@ const HOUSEHOLD := {"CH01": "Margaret", "CH02": "Thomas", "CH03": "Nell"}
 const START_WEARINESS := {"CH01": 1, "CH02": 3, "CH03": 1}
 const MAX_WEARINESS := 8
 const MAX_ILLNESS := 3
-const KEEP_THOMAS := "X05.A"
-const SEND_THOMAS := "X05.B"
+const OPEN_MAP := "open_map"
+const STAY := "stay_inside"
+const DEPART := "depart"
+const RETURN := "return_home"
+const TRAVELERS := {
+	"CH01": {"capacity": 3, "speed": 2.7, "sight": 1.0, "description": "Steady pace · 3 bundles. If Margaret dies, her ledger ends."},
+	"CH02": {"capacity": 4, "speed": 2.5, "sight": 1.0, "description": "Slower · 4 bundles. Exposure is more likely to bring his fever back."},
+	"CH03": {"capacity": 2, "speed": 3.1, "sight": 0.78, "description": "Quick and harder to see · 2 bundles. Nell is a child. Fever can take her life."},
+}
 const THOMAS := "CH02"
 ## Why a choice is locked, in words that point back to the earlier decision.
 const MISSING_FLAG_REASONS := {
@@ -42,10 +49,11 @@ var _encounter: Dictionary
 var _phase := Phase.ENCOUNTER
 var _result: Dictionary = {}
 var _revision := 0
-var _trip_data: Dictionary
+var _outing: Dictionary = {}
+var _map_used := false
+var _breach_reported := false
 var _trip_rng := RandomNumberGenerator.new()
 var _forced_trip_roll := 0
-var _trip_outcome := ""
 var _clearance_held := false
 
 
@@ -59,7 +67,6 @@ static func start_new(content_path: String = RunContent.DEFAULT_PATH, forced_tri
 		return null
 	var run := RunState.new()
 	run._content = content
-	run._trip_data = content.trip()
 	run._forced_trip_roll = forced_trip_roll
 	run._trip_rng.randomize()
 	for id: String in RunContent.HOUSEHOLD_IDS:
@@ -75,21 +82,14 @@ static func start_new(content_path: String = RunContent.DEFAULT_PATH, forced_tri
 
 
 func snapshot() -> Dictionary:
-	var trip: Dictionary = {}
-	if _phase == Phase.TRIP_CHOICE:
-		trip = _trip_data.decision.duplicate(true)
-		trip["odds"] = []
-		var previous_max := 0
-		for band: Dictionary in _trip_data.outcomes:
-			var maximum := int(band.max_roll)
-			trip.odds.append({"percent": maximum - previous_max, "label": band.label})
-			previous_max = maximum
 	return {
 		"turn": _turn.duplicate(true), "phase": _phase, "token": _token(),
 		"stock": _stock.duplicate(), "people": _public_people(), "flags": _flags.duplicate(),
 		"encounter": _encounter.duplicate(true), "result": _result.duplicate(true),
 		"history": _history.duplicate(true), "entry_events": _entry_events.duplicate(true),
-		"trip": trip, "clearance_held": _clearance_held,
+		"map_available": _can_open_map(), "outing": _outing.duplicate(true),
+		"districts": _content.districts.duplicate(true) if _phase in [Phase.CITY_MAP, Phase.NIGHT_RUN] else {},
+		"margin": _content.margins[_turn_number - 1], "clearance_held": _clearance_held,
 	}
 
 
@@ -109,11 +109,13 @@ func _public_people() -> Array[Dictionary]:
 	return people
 
 
-func preview_action(action_id: String, token: String, recipient_ids: Array = []) -> Dictionary:
+func preview_action(action_id: String, token: String, recipient_ids: Array = [], details: Dictionary = {}) -> Dictionary:
 	if token != _token():
 		return _blocked("stale_action", "This decision has already changed.")
 	if not recipient_ids.is_empty() and action_id != COMMIT_RATIONS:
 		return _blocked("invalid_action", "Only ration actions take recipients.")
+	if not details.is_empty() and action_id not in [DEPART, RETURN]:
+		return _blocked("invalid_action", "Unexpected trip details.")
 	match _phase:
 		Phase.ENCOUNTER:
 			if _encounter.get("read_only", false) and action_id == CONTINUE:
@@ -121,12 +123,20 @@ func preview_action(action_id: String, token: String, recipient_ids: Array = [])
 			for choice: Dictionary in _encounter.actions:
 				if choice.id == action_id:
 					return _preview_choice(choice)
-		Phase.ENCOUNTER_RESULT, Phase.TRIP_RESULT:
+		Phase.ENCOUNTER_RESULT, Phase.SCAVENGING_REPORT:
 			if action_id == CONTINUE:
 				return {"ok": true}
-		Phase.TRIP_CHOICE:
-			return _preview_trip_choice(action_id)
+		Phase.CITY_MAP:
+			if action_id == STAY:
+				return {"ok": true}
+			if action_id == DEPART:
+				return _preview_departure(details)
+		Phase.NIGHT_RUN:
+			if action_id == RETURN:
+				return _preview_return(details)
 		Phase.RATIONS:
+			if action_id == OPEN_MAP and _can_open_map():
+				return {"ok": true}
 			if action_id == COMMIT_RATIONS:
 				return _preview_rations(recipient_ids)
 		Phase.TURN_CLOSE:
@@ -142,8 +152,8 @@ func preview_action(action_id: String, token: String, recipient_ids: Array = [])
 	return _blocked("invalid_action", "That action is unavailable on this page.")
 
 
-func commit_action(action_id: String, token: String, recipient_ids: Array = []) -> Dictionary:
-	var preview := preview_action(action_id, token, recipient_ids)
+func commit_action(action_id: String, token: String, recipient_ids: Array = [], details: Dictionary = {}) -> Dictionary:
+	var preview := preview_action(action_id, token, recipient_ids, details)
 	if not preview.ok:
 		return preview
 
@@ -154,17 +164,29 @@ func commit_action(action_id: String, token: String, recipient_ids: Array = []) 
 			else:
 				_apply_choice(preview)
 				if _critical_illness_was_ignored(preview):
-					_end_watch_for_thomas(_turn.start_date)
+					_record_death(THOMAS, _turn.start_date)
+					_finish_after_losses(_turn.start_date)
 		Phase.ENCOUNTER_RESULT:
-			_phase = Phase.TRIP_CHOICE if _encounter.id == "E05" else Phase.RATIONS
+			_phase = Phase.RATIONS
 			_result = {}
-		Phase.TRIP_CHOICE:
-			_apply_trip_choice(action_id)
-		Phase.TRIP_RESULT:
+		Phase.CITY_MAP:
+			if action_id == STAY:
+				_phase = Phase.RATIONS
+			else:
+				_outing = {"person": details.person, "district": details.district}
+				_people[details.person].presence = "Away"
+				_phase = Phase.NIGHT_RUN
+		Phase.NIGHT_RUN:
+			_settle_outing(details, preview.packed)
+		Phase.SCAVENGING_REPORT:
 			_phase = Phase.RATIONS
 			_result = {}
 		Phase.RATIONS:
-			_apply_rations(preview)
+			if action_id == OPEN_MAP:
+				_map_used = true
+				_phase = Phase.CITY_MAP
+			else:
+				_apply_rations(preview)
 		Phase.TURN_CLOSE:
 			if action_id == SEE_MORNING:
 				_finish_watch()
@@ -181,6 +203,10 @@ func _finish_watch() -> void:
 
 
 func _ending_id() -> String:
+	if not _people.values().any(func(p: Dictionary) -> bool: return p.presence == "Home"):
+		return "END06"
+	if _people["CH01"].presence == "Deceased":
+		return "END05"
 	if _people[THOMAS].presence == "Deceased":
 		return "END04"
 	var present_count := 0
@@ -203,32 +229,36 @@ func _finish_with_ending(date: String, date_label: String) -> void:
 	var ending_id := _ending_id()
 	_result = {
 		"kind": "ending", "id": ending_id, "date": date, "date_label": date_label,
-		"cleared": ending_id != "END04" and not _clearance_held, "stock": _stock.duplicate(),
+		"cleared": ending_id not in ["END04", "END05", "END06"] and not _clearance_held, "stock": _stock.duplicate(),
 		"people": people, "exhausted": exhausted,
 		"saved_reserve": _stock[COIN] == START_STOCK[COIN], "work_booked": _flags.has("work_booked"),
 		"first_request": _history_event("E01"),
 		"weekly_bill": _content.encounter("E07").evidence_panel,
 		"follow_ups": _history.filter(func(record: Dictionary) -> bool: return record.kind == "follow_up").duplicate(true),
 		"trip_journal": _history.filter(
-			func(record: Dictionary) -> bool: return record.kind in ["trip_decision", "trip_observation"]
+			func(record: Dictionary) -> bool: return record.kind == "scavenging"
 		).duplicate(true),
 	}
 	_phase = Phase.ENDING
 
 
-func _end_watch_for_thomas(date: String) -> void:
-	var thomas: Dictionary = _people[THOMAS]
-	if thomas.presence == "Deceased":
-		return
-	thomas.presence = "Deceased"
-	thomas.symptom = ""
+func _record_death(id: String, date: String) -> void:
+	var person: Dictionary = _people[id]
+	person.presence = "Deceased"
+	person.symptom = ""
 	_clearance_held = true
-	_history.append({
-		"kind": "death", "source_id": "thomas_death", "date": date,
-		"record_label": "Thomas died after the fever worsened.",
-		"dialogue": [{"speaker_id": "CH01", "text": "Thomas died in the night. Pike has gone to tell the parish."}],
-	})
-	_finish_with_ending(date, "Thomas died · %s" % _date_label(date))
+	var line := "%s died during the night. Pike took the name to the parish." % person.name
+	_history.append({"kind": "death", "source_id": id + ".death", "date": date,
+		"person_id": id, "record_label": line})
+
+
+func _finish_after_losses(date: String) -> bool:
+	var ending_id := _ending_id()
+	if ending_id not in ["END04", "END05", "END06"]:
+		return false
+	var heading: String = {"END04": "Thomas died", "END05": "Margaret died", "END06": "The house is empty"}[ending_id]
+	_finish_with_ending(date, "%s · %s" % [heading, _date_label(date)])
+	return true
 
 
 func _date_label(date: String) -> String:
@@ -238,6 +268,8 @@ func _date_label(date: String) -> String:
 
 func _open_turn(number: int) -> void:
 	_turn_number = number
+	_map_used = false
+	_outing.clear()
 	_turn = _content.turn(number)
 	_encounter = _content.encounter(_turn.encounter_id)
 	_phase = Phase.ENCOUNTER
@@ -248,104 +280,134 @@ func _open_turn(number: int) -> void:
 		if thomas.illness_stage == 0:
 			_set_illness_stage(1)
 		_clearance_held = true
-	_resolve_trip_entry()
 	_resolve_entry_follow_ups()
 	if number == 8 and (_clearance_held or _people[THOMAS].illness_stage > 0):
-		var key := "held_deceased" if _people[THOMAS].presence == "Deceased" else "held_alive"
-		var entry: Dictionary = _trip_data[key]
-		_encounter.dialogue = entry.dialogue.duplicate(true)
+		_encounter.dialogue = [{"speaker_id": "CH04", "text": "The examiner has held the clearance. I must bring him another account of this house."}]
+	if _people["CH03"].presence != "Home":
+		_adapt_for_nells_absence()
+	if _people["CH01"].presence != "Home":
+		_adapt_for_margarets_absence()
 	var thomas_now: Dictionary = _people[THOMAS]
 	var critical_line: Dictionary = _encounter.get("critical_line", {})
 	if thomas_now.presence == "Home" and thomas_now.illness_stage >= MAX_ILLNESS and not critical_line.is_empty():
 		_encounter.dialogue.append(critical_line.duplicate(true))
 
 
-func _preview_trip_choice(action_id: String) -> Dictionary:
-	if action_id == KEEP_THOMAS:
-		return {"ok": true}
-	if action_id != SEND_THOMAS:
-		return _blocked("invalid_action", "That action is unavailable on this page.")
-	var thomas: Dictionary = _people[THOMAS]
-	if thomas.presence != "Home" or thomas.illness_stage >= MAX_ILLNESS:
-		return _blocked("trip_unavailable", "Thomas needs to be home and able to stand before he can go.")
-	if thomas.weariness > 5:
-		return _blocked("weariness_too_high", "Thomas needs Weariness 5 or below to go.")
+## When the keeper of the book has left, Pike records the surviving household.
+func _adapt_for_margarets_absence() -> void:
+	_turn.opening_line = "Pike sets down what he hears from the house."
+	_encounter.dialogue = _encounter.dialogue.filter(func(line): return line.speaker_id != "CH01" and not "Margaret" in line.text)
+	if _encounter.dialogue.is_empty():
+		_encounter.dialogue.append({"speaker_id": "CH04", "text": "I put my ear to the boards and wait for an answer."})
+	_encounter.erase("critical_line")
+	_encounter.erase("conditional_dialogue")
+	for choice: Dictionary in _encounter.actions:
+		if choice.reaction.speaker_id == "CH01" or "Margaret" in choice.reaction.text:
+			choice.reaction = {"speaker_id": "CH04", "text": "I set it down in the book before I make my rounds."}
+		if choice.id == "E08.B":
+			choice.label = "Ask Pike to keep watch over Thomas"
+			_encounter.prompt = "What should Pike enter in the book?"
+
+
+func _adapt_for_nells_absence() -> void:
+	_encounter.dialogue = _encounter.dialogue.filter(func(line): return line.speaker_id != "CH03" and not "Nell" in line.text)
+	if _encounter.id == "E06":
+		_encounter.dialogue = [{"speaker_id": "CH02", "text": "The boards are cold. Could you bring the blanket?"}]
+		_encounter.prompt = "How will you keep the cold out?"
+	elif _encounter.id == "E05":
+		_encounter.prompt = "What will you do while the lane is quiet?"
+	for choice: Dictionary in _encounter.actions:
+		if choice.id == "E05.A" or choice.id == "E06.C":
+			choice.reaction = {"speaker_id": "CH01", "text": "I draw my chair closer to the lamp."}
+		if choice.id in ["E03.A", "E03.B"]:
+			choice.reaction = {"speaker_id": "CH05", "text": "I'll remember what you spared for me."}
+
+
+func _can_open_map() -> bool:
+	return _phase == Phase.RATIONS and _turn_number >= 2 and _turn_number <= 7 and not _map_used
+
+
+func _preview_departure(details: Dictionary) -> Dictionary:
+	if not _content.districts.has(details.get("district")) or not _people.has(details.get("person")):
+		return _blocked("invalid_route", "Choose a district and a traveler.")
+	var p: Dictionary = _people[details.person]
+	if p.presence != "Home":
+		return _blocked("absent", "%s · %s" % [p.name, p.presence])
+	if p.illness_stage >= MAX_ILLNESS or p.weariness >= 7:
+		return _blocked("unfit", "%s cannot walk the lanes with critical fever or Weariness 7–8." % p.name)
 	return {"ok": true}
 
 
-func _apply_trip_choice(action_id: String) -> void:
-	var sent := action_id == SEND_THOMAS
-	var choice: Dictionary = _trip_data.decision.choices[1 if sent else 0]
-	var deltas: Dictionary = {}
-	_trip_outcome = "stayed"
-	if sent:
+func _preview_return(d: Dictionary) -> Dictionary:
+	if d.get("outcome") not in ["escaped", "caught", "dawn"] or not d.get("notice") is bool \
+			or not d.get("exposure") is int or d.exposure < 0 or d.exposure > 100 or not d.get("caches") is Array:
+		return _blocked("invalid_return", "Incomplete account of the night.")
+	var district: Dictionary = _content.districts[_outing.district]
+	var seen := {}
+	var space: int = TRAVELERS[_outing.person].capacity
+	for index: Variant in d.caches:
+		if not index is int or index < 0 or index >= district.loot.size() or seen.has(index):
+			return _blocked("invalid_cache", "Unknown or repeated cache.")
+		if space <= 0:
+			return _blocked("over_capacity", "There is no room for another item.")
+		var amount := mini(space, district.loot[index].amount)
+		seen[index] = amount
+		space -= amount
+	return {"ok": true, "packed": seen}
+
+
+func _settle_outing(d: Dictionary, packed: Dictionary) -> void:
+	var id: String = _outing.person
+	var district: Dictionary = _content.districts[_outing.district]
+	var traveler: Dictionary = _people[id]
+	traveler.presence = "Home"
+	var caught: bool = d.outcome == "caught"
+	var escaped: bool = d.outcome == "escaped"
+	var deltas := {}
+	var notes: Array[String] = []
+	if caught:
+		_breach_reported = true
+		_clearance_held = true
+		notes.append("The watch brought %s back empty-handed. Pike reported the breach. Clearance is held." % traveler.name)
+	elif not escaped:
+		notes.append("The watch changed. %s dropped the bundles and slipped home at dawn." % traveler.name)
+	elif d.caches.is_empty():
+		notes.append("The latch lifted quietly. No provisions came back.")
+	else:
+		notes.append("The latch lifted quietly. The bundles are in the cupboard.")
+	var weariness := _change_weariness(id, 3 if caught else 1)
+	if d.exposure > 0:
+		var chance := mini(95, d.exposure + (15 if id == THOMAS else 0))
 		var roll := _forced_trip_roll if _forced_trip_roll > 0 else _trip_rng.randi_range(1, 100)
-		for band: Dictionary in _trip_data.outcomes:
-			if roll <= int(band.max_roll):
-				_trip_outcome = band.id
-				break
-		deltas[THOMAS] = _change_weariness(THOMAS, 2)
-		_people[THOMAS].presence = "Away"
-	_result = {
-		"kind": "trip_decision", "source_id": "X05", "title": _trip_data.decision.title,
-		"date": _turn.start_date, "action_id": choice.id, "response": choice.label,
-		"reaction": choice.reaction.duplicate(true), "stock_deltas": {}, "weariness_deltas": deltas,
-		"evidence_ids": _trip_data.decision.get("evidence_ids", []).duplicate(),
-	}
-	_history.append(_result)
-	_phase = Phase.TRIP_RESULT
-
-
-func _resolve_trip_entry() -> void:
-	if _trip_outcome.is_empty() or _trip_outcome == "stayed" or _turn_number < 6:
-		return
-	var id := "X%02d" % _turn_number
-	var previous := _history_event(id)
-	if not previous.is_empty():
-		_entry_events.append(previous)
-		return
-	var thomas: Dictionary = _people[THOMAS]
-	var record: Dictionary
-	var title: String
-	var stock_deltas: Dictionary = {}
-	var weariness_deltas: Dictionary = {}
-	match id:
-		"X06":
-			title = "The Return"
-			thomas.presence = "Home"
-			_sync_thomas_symptom()
-			if _trip_outcome == "caught":
-				record = _trip_data.return_caught
-				weariness_deltas[THOMAS] = _change_weariness(THOMAS, 2)
+		if roll <= chance:
+			_set_illness_stage(traveler.illness_stage + 1, id)
+			notes.append("On the second night %s began to shiver. %s." % [traveler.name, traveler.symptom])
+	if escaped:
+		for index: int in d.caches:
+			var cache: Dictionary = district.loot[index]
+			if cache.item == "remedy":
+				var patient := traveler
+				for member: Dictionary in _people.values():
+					if member.presence == "Home" and member.illness_stage > patient.illness_stage:
+						patient = member
+				if patient.illness_stage > 0:
+					_set_illness_stage(patient.illness_stage - 1, patient.id)
+					notes.append("The herbs eased %s’s fever by one stage (game rule)." % patient.name)
+				else:
+					notes.append("The herbs scented the room. No one had a fever.")
 			else:
-				record = _trip_data.return_food
-				_stock[FOOD] += 3
-				stock_deltas[FOOD] = 3
-		"X07":
-			if _trip_outcome not in ["illness", "critical"]:
-				return
-			title = "Fever Again"
-			record = _trip_data.new_fever
-			_set_illness_stage(MAX_ILLNESS if _trip_outcome == "critical" else maxi(thomas.illness_stage, 2))
-			weariness_deltas[THOMAS] = _change_weariness(THOMAS, 2)
-			_clearance_held = true
-		"X08":
-			if _trip_outcome != "critical":
-				return
-			title = "Fever Worsens"
-			record = _trip_data.critical_fever
-		_:
-			return
-	var event := {
-		"kind": "trip_observation", "source_id": id, "title": title, "date": _turn.start_date,
-		"record_label": record.record_label, "dialogue": record.dialogue.duplicate(true),
-		"stock_deltas": stock_deltas, "weariness_deltas": weariness_deltas,
-		"evidence_ids": record.get("evidence_ids", []).duplicate(),
-	}
-	if id == "X06":
-		event["cue"] = {"audio_id": "SFX02", "caption": "[A knock at the door.]"}
-	_entry_events.append(event)
-	_history.append(event)
+				_stock[cache.item] += packed[index]
+				deltas[cache.item] = deltas.get(cache.item, 0) + packed[index]
+	var date := Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(_turn.start_date) + 2 * RunContent.SECONDS_PER_DAY)
+	_result = {"kind": "scavenging", "source_id": _turn.id + ".outing", "title": "Scavenging Report",
+		"date": date, "record_label": "%s · %s · Returned after two nights" % [traveler.name, district.name],
+		"outcome": d.outcome, "exposure": d.exposure, "note": " ".join(notes),
+		"stock_deltas": deltas, "weariness_deltas": {id: weariness}, "evidence_ids": district.evidence_ids.duplicate()}
+	if escaped and d.notice:
+		_result["street_notice"] = district.notice
+	_history.append(_result.duplicate(true))
+	_outing.clear()
+	_phase = Phase.SCAVENGING_REPORT
 
 
 func _change_weariness(id: String, delta: int) -> int:
@@ -354,25 +416,16 @@ func _change_weariness(id: String, delta: int) -> int:
 	return _people[id].weariness - before
 
 
-func _set_illness_stage(stage: int) -> void:
-	var thomas: Dictionary = _people[THOMAS]
-	var previous: int = thomas.illness_stage
-	thomas.illness_stage = clampi(stage, 0, MAX_ILLNESS)
-	_clearance_held = thomas.illness_stage > 0
-	if thomas.illness_stage == MAX_ILLNESS and previous < MAX_ILLNESS:
-		thomas.critical_since_turn = _turn_number
-	elif thomas.illness_stage < MAX_ILLNESS:
-		thomas.critical_since_turn = -1
-	_sync_thomas_symptom()
-
-
-func _sync_thomas_symptom() -> void:
-	var thomas: Dictionary = _people[THOMAS]
-	match int(thomas.illness_stage):
-		0: thomas.symptom = "Fever eased"
-		1: thomas.symptom = "Fever reported"
-		2: thomas.symptom = "Fever worsening"
-		3: thomas.symptom = "Critical fever"
+func _set_illness_stage(stage: int, id: String = THOMAS) -> void:
+	var person: Dictionary = _people[id]
+	var previous: int = person.illness_stage
+	person.illness_stage = clampi(stage, 0, MAX_ILLNESS)
+	_clearance_held = _breach_reported or _people.values().any(func(p): return p.presence == "Deceased" or (p.presence == "Home" and p.illness_stage > 0))
+	if person.illness_stage == MAX_ILLNESS and previous < MAX_ILLNESS:
+		person.critical_since_turn = _turn_number
+	elif person.illness_stage < MAX_ILLNESS:
+		person.critical_since_turn = -1
+	person.symptom = ["Fever eased", "Fever reported", "Fever worsening", "Critical fever"][person.illness_stage]
 
 
 func _critical_illness_was_ignored(preview: Dictionary) -> bool:
@@ -384,30 +437,33 @@ func _critical_illness_was_ignored(preview: Dictionary) -> bool:
 		and int(thomas.critical_since_turn) < _turn_number
 
 
-func _resolve_weariness_crises(date: String) -> bool:
-	for id: String in RunContent.HOUSEHOLD_IDS:
-		var person: Dictionary = _people[id]
+func _resolve_ration_crises(date: String, rows: Array) -> void:
+	for row: Dictionary in rows:
+		var person: Dictionary = _people[row.id]
 		if person.presence != "Home":
+			continue
+		var last_watch := _turn_number == RunContent.TURN_COUNT
+		if row.get("fatal_fever", false) or (last_watch and row.id == THOMAS and person.illness_stage == MAX_ILLNESS):
+			row["died"] = true
+			_record_death(row.id, date)
 			continue
 		if person.weariness < MAX_WEARINESS:
 			person.crisis_since_turn = -1
 			continue
-		if person.crisis_since_turn < 0:
-			if _turn_number < RunContent.TURN_COUNT:
-				person.crisis_since_turn = _turn_number
-				continue
-		if _turn_number <= person.crisis_since_turn and _turn_number < RunContent.TURN_COUNT:
+		if person.crisis_since_turn < 0 and not last_watch:
+			person.crisis_since_turn = _turn_number
 			continue
-		if id == THOMAS:
-			_end_watch_for_thomas(date)
-			return true
-		person.presence = "Left"
-		person.symptom = ""
-		_history.append({
-			"kind": "departure", "source_id": "%s.departed" % id, "date": date,
-			"person_id": id, "record_label": "%s left to seek a life beyond the shut house." % person.name,
-		})
-	return false
+		if row.id == THOMAS or person.illness_stage > 0:
+			row["died"] = true
+			_record_death(row.id, date)
+		else:
+			row["left"] = true
+			person.presence = "Left"
+			person.symptom = ""
+			_history.append({
+				"kind": "departure", "source_id": "%s.departed" % row.id, "date": date,
+				"person_id": row.id, "record_label": "%s left to seek a life beyond the shut house." % person.name,
+			})
 
 
 func _resolve_entry_follow_ups() -> void:
@@ -415,6 +471,9 @@ func _resolve_entry_follow_ups() -> void:
 		var follow_up := _content.follow_up(entry_id)
 		if follow_up.is_empty():
 			continue
+		if entry_id == "F06" and _people["CH03"].presence != "Home":
+			follow_up.line.text = "I have come back. Shall I sit by the door a while?"
+			follow_up.record_label = "Joan returned to the house."
 		var previous_event := _history_event(entry_id)
 		if not previous_event.is_empty():
 			_entry_events.append(previous_event)
@@ -466,6 +525,10 @@ func _continue_read_only_encounter() -> void:
 
 
 func _preview_choice(choice: Dictionary) -> Dictionary:
+	if choice.id == "E08.A" and _people["CH01"].presence != "Home":
+		return _blocked("absent", "Margaret is no longer here to take the work.")
+	if _people["CH03"].presence != "Home" and "Nell" in choice.label:
+		return _blocked("absent", "Nell is no longer in the house.")
 	for flag: String in choice.requires_flags:
 		if not _flags.has(flag):
 			return _blocked("missing_flag", MISSING_FLAG_REASONS.get(flag, "This depends on an earlier choice you didn't make."))
@@ -489,6 +552,8 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 	var illness_delta := clampi(illness_before + int(choice.get("illness_delta", 0)), 0, MAX_ILLNESS) - illness_before
 	var weariness_deltas: Dictionary = {}
 	for id: String in choice.weariness_deltas:
+		if _people[id].presence != "Home":
+			continue
 		var before: int = _people[id].weariness
 		weariness_deltas[id] = clampi(before + int(choice.weariness_deltas[id]), 0, MAX_WEARINESS) - before
 	return {
@@ -539,9 +604,11 @@ func _preview_rations(recipient_ids: Array) -> Dictionary:
 		var row := {"id": id, "name": person.name, "status": person.presence}
 		if person.presence == "Home":
 			var served := selected.has(id)
+			row["fever"] = person.illness_stage
+			row["crisis_due"] = person.crisis_since_turn >= 0 or _turn_number == 8
 			var before: int = person.weariness
 			var illness_load := 0
-			if id == THOMAS and person.illness_stage >= 2:
+			if person.illness_stage >= 2:
 				illness_load = 2 if person.illness_stage >= MAX_ILLNESS else 1
 			var after := clampi(before + (-1 if served else 1) + illness_load, 0, MAX_WEARINESS)
 			row.merge({
@@ -565,6 +632,15 @@ func _apply_rations(preview: Dictionary) -> void:
 		person.weariness = row.weariness_after
 		if row.status == "Served":
 			person.portions_served += 1
+		if row.id != THOMAS and person.illness_stage > 0:
+			if row.status == "Served":
+				_set_illness_stage(person.illness_stage - 1, row.id)
+			elif person.illness_stage == MAX_ILLNESS:
+				if person.critical_since_turn < _turn_number or _turn_number == 8:
+					row["fatal_fever"] = true
+			else:
+				_set_illness_stage(person.illness_stage + 1, row.id)
+			row["fever_after"] = person.illness_stage
 		if row.first_help:
 			person.first_help_date = date
 			_history.append({
@@ -576,10 +652,10 @@ func _apply_rations(preview: Dictionary) -> void:
 		"rows": preview.rows, "food_spent": preview.food_spent, "food_left": preview.food_left,
 	}
 	_history.append(_result)
-	if _turn_number == RunContent.TURN_COUNT and _people[THOMAS].illness_stage >= MAX_ILLNESS:
-		_end_watch_for_thomas(date)
-	elif not _resolve_weariness_crises(date):
+	_resolve_ration_crises(date, preview.rows)
+	if not _finish_after_losses(date):
 		_phase = Phase.TURN_CLOSE
+
 
 
 func _token() -> String:

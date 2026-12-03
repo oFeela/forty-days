@@ -24,6 +24,9 @@ static func build(history: Array) -> Control:
 
 static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 	match record.kind:
+		"scavenging":
+			content.add_child(ENTRY.scavenging_report(record))
+			return
 		"rations":
 			_show_rations(content, record)
 			return
