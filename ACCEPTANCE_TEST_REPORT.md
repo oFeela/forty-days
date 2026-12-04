@@ -11,7 +11,7 @@ These checks verify the current Godot 4.7.2 build against [§16 of the design sp
 | `tests/opening_and_dialogue.gd` | Five-card skippable opening scene, speaker/role portrait headers, choice questions, pinned ration summary header, and stacked modal replacement. | Passed |
 | `tests/scavenging.gd` | Five-district map validation, maze reachability and patrol bounds, keyboard stealth extraction, capture, dawn cutoff, fever herbs, exposure illness, all six endings (END01–END06), contrast, and layout checks at 1280 × 720 and 960 × 540 Large text. | Passed |
 | `tests/tutorial_and_audio.gd` | First-watch tutorial tips (room, ledger, rations), click/keyboard dismissal, skip-tutorial and disk persistence (`-- verify-saved`), continuous Lamplight music and room ambience mix, door/paper/turn audio cues, mute caption preservation, and animated entrance responsiveness (`-- animated`). | Passed |
-| `tests/refinement.gd` | Content validation mutations, source links (H01–H16), art fallbacks, hearth motion toggle, symmetric ledger bounds under Large text, animated Settings centering with `SaveStatus`, Turn 4 persistent-fever adaptation, E05.C with exhausted Nell, and Turn 8 clean vs breach dialogue. | Passed |
+| `tests/refinement.gd` | Content validation mutations, Simple English pack validation (`GameText.validate`), source links (H01–H16), art fallbacks, hearth motion toggle, symmetric ledger bounds under Large text, animated Settings centering with `SaveStatus`, live Old English / Simple English switching, Turn 4 persistent-fever adaptation, E05.C with exhausted Nell, and Turn 8 clean vs breach dialogue. | Passed |
 
 ## Historical copy & consistency checks
 
@@ -21,6 +21,7 @@ These checks verify the current Godot 4.7.2 build against [§16 of the design sp
 
 ## Refinement fixes verified
 
+- **Old English / Simple English setting:** Added a persistent **Language** switch in **Settings** (`Old English` default, `Simple English` plain modern translation via `data/simple_english.json` and `game/game_text.gd`) that updates the open room, ledger, dialogue, rations, map, lanes, inspections, and closing notes live mid-run.
 - **Ledger right-page overflow:** Previously, the right page’s `Footer` had a fixed top offset (`530`), causing Large-text buttons (`Begin the watch`, `Go to the choices`, `Serve no one this time`) to extend over the bottom leather border of the open book. `LedgerShell` now pins `Footer` symmetrically to the left page’s bottom margin (`570`) and dynamically resizes `Reading` above it (or expands `Reading` to the full page height on footer-less views such as `Past entries`).
 - **Settings vertical mispositioning:** Previously, `_animate_panel_entrance` tweened `panel.global_position:y` inside `CenterContainer`, which could pin Settings to `y = 0` or push it out of alignment when layout or text size changed. Modal entrances now animate `Center` offsets and `modulate:a`, keeping Settings and every modal centered inside a 24 px viewport margin.
 - **Main menu entrance responsiveness:** Clicking or pressing a key during the title fade now finishes the entrance immediately instead of dropping input.
