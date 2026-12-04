@@ -36,6 +36,16 @@ On watches two through seven, you can stay inside or send one household member o
 
 The Wards are fictional. Their encounters draw on London’s plague orders, parish relief and bills of mortality. In the game, **Sources and Credits** connects the ledger’s bracketed references to 16 sources. The closing notes look back at the family’s experience alongside the historical evidence.
 
+## 4 · UI polish, accessibility and bug fixes
+
+Recent refinement focused on layout symmetry, dialogue consistency and readability under **Large text**:
+
+- **Ledger page bounds:** Right-page footer buttons previously used a fixed top offset (`530`) and overflowed the bottom leather border in Large text. The right page now mirrors the left page’s margins (`40–570`), pins footer buttons inside the paper leaf, and expands footer-less pages (`Past entries`) to fill the leaf.
+- **Centered Settings & modals:** Modal entrance animations previously tweened `global_position:y` on `CenterContainer` children, which could pin Settings to the top edge of the viewport. Entrances now animate container offsets with a 24 px margin, paired with crisp hollow unchecked boxes across Settings and rations.
+- **Dialogue, spelling and logic fixes:** Turn 8 now preserves Pike’s and Thomas’s last-watch dialogue unless clearance was already held; Turn 4 adapts when Thomas’s fever never eased; Turn 7 references the late-September bill consistently; British spelling (`traveller`), typographic apostrophes (`’`) and uniform spacing are applied throughout; and clicking during the main-menu fade completes it immediately. See [ACCEPTANCE_TEST_REPORT.md](ACCEPTANCE_TEST_REPORT.md) for the updated automated test matrix.
+
+<img src="docs/gameplay/starting-supplies-large.png" alt="Starting supplies ledger in Large text with symmetric left and right page buttons" width="49%"> <img src="docs/gameplay/settings-large.png" alt="Centered Settings panel in Large text with hollow unchecked toggle" width="49%">
+
 ---
 
 ## Play locally
