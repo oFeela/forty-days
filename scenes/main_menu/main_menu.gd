@@ -24,6 +24,7 @@ const MERCY_FADE_SECONDS := 0.45
 @onready var rule: ColorRect = $Layout/Columns/MenuColumn/Rule
 
 var _entrance_complete := false
+var _entrance_tweens: Array[Tween] = []
 
 
 func _ready() -> void:
@@ -33,11 +34,10 @@ func _ready() -> void:
 	else:
 		background.hide()
 	if UserSettings.reduce_motion:
-		_entrance_complete = true
-		start_button.grab_focus()
+		_finish_entrance()
 		return
-	await _play_entrance()
 	start_button.grab_focus()
+	_play_entrance()
 
 
 func _play_entrance() -> void:
@@ -52,36 +52,60 @@ func _play_entrance() -> void:
 		button.modulate.a = 0.0
 
 	await _fade_in(backdrop, BACKGROUND_FADE_SECONDS)
+	if not is_inside_tree() or _entrance_complete:
+		return
 	for item: CanvasItem in heading_items:
 		_fade_in_without_wait(item, MENU_ITEM_FADE_SECONDS)
 	for button: Button in buttons:
 		await get_tree().create_timer(MENU_ITEM_STAGGER_SECONDS).timeout
+		if not is_inside_tree() or _entrance_complete:
+			return
 		_fade_in_without_wait(button, MENU_ITEM_FADE_SECONDS)
 	await get_tree().create_timer(MENU_ITEM_STAGGER_SECONDS).timeout
+	if not is_inside_tree() or _entrance_complete:
+		return
 	await _fade_in(mercy_box, MERCY_FADE_SECONDS)
+	if not is_inside_tree() or _entrance_complete:
+		return
+	_finish_entrance()
+
+
+func _finish_entrance() -> void:
 	_entrance_complete = true
+	for tween: Tween in _entrance_tweens:
+		if is_instance_valid(tween):
+			tween.kill()
+	_entrance_tweens.clear()
+	var backdrop: CanvasItem = background if background.visible else exterior_fallback
+	for item: CanvasItem in [backdrop, mercy_box, title, subtitle, rule,
+			start_button, settings_button, credits_button, quit_button]:
+		item.modulate.a = 1.0
+	if get_viewport() != null and get_viewport().gui_get_focus_owner() == null:
+		start_button.grab_focus()
 
 
 func _fade_in(item: CanvasItem, duration: float) -> void:
 	var tween := create_tween()
+	_entrance_tweens.append(tween)
 	tween.tween_property(item, "modulate:a", 1.0, duration)
 	await tween.finished
 
 
 func _fade_in_without_wait(item: CanvasItem, duration: float) -> void:
 	var tween := create_tween()
+	_entrance_tweens.append(tween)
 	tween.tween_property(item, "modulate:a", 1.0, duration)
 
 
 func _on_start_pressed() -> void:
 	if not _entrance_complete:
-		return
+		_finish_entrance()
 	start_requested.emit()
 
 
 func _on_settings_pressed() -> void:
 	if not _entrance_complete:
-		return
+		_finish_entrance()
 	settings_requested.emit()
 
 
@@ -93,11 +117,11 @@ func set_settings_open(is_open: bool) -> void:
 
 func _on_credits_pressed() -> void:
 	if not _entrance_complete:
-		return
+		_finish_entrance()
 	credits_requested.emit()
 
 
 func _on_quit_pressed() -> void:
 	if not _entrance_complete:
-		return
+		_finish_entrance()
 	quit_requested.emit()

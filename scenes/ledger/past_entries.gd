@@ -47,9 +47,9 @@ static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 	if record.has("reaction"):
 		content.add_child(ENTRY.label(ENTRY.speech(record.reaction)))
 	if record.get("illness_delta", 0) < 0:
-		content.add_child(ENTRY.label("Thomas's fever eased."))
+		content.add_child(ENTRY.label("Thomas’s fever eased."))
 	elif record.get("illness_delta", 0) > 0:
-		content.add_child(ENTRY.label("Thomas's fever got worse."))
+		content.add_child(ENTRY.label("Thomas’s fever got worse."))
 	if record.has("line"):
 		content.add_child(ENTRY.label(ENTRY.speech(record.line)))
 	for line: Dictionary in record.get("dialogue", []):
@@ -69,11 +69,11 @@ static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 
 static func _show_rations(content: VBoxContainer, record: Dictionary) -> void:
 	content.add_child(ENTRY.label("Rations", &"LedgerSubheading"))
-	content.add_child(ENTRY.label("Food eaten %d · Food left %d" % [record.food_spent, record.food_left]))
+	content.add_child(ENTRY.label("Food eaten: %d · Food left: %d" % [record.food_spent, record.food_left]))
 	for row: Dictionary in record.rows:
 		content.add_child(ENTRY.label("%s · %s" % [row.name, row.status]))
 		if row.has("weariness_after"):
-			content.add_child(ENTRY.label("Weariness  %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
+			content.add_child(ENTRY.label("Weariness %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
 		if row.get("needs_help", false) and not row.first_help:
 			content.add_child(ENTRY.label("%s is still at the end of their strength." % row.name, &"PaperCaption"))
 

@@ -37,6 +37,14 @@ var _ledger_seen := false
 func _ready() -> void:
 	var empty := StyleBoxEmpty.new()
 	_table_note.text = TABLE_NOTE
+	var ledger_focus := Panel.new()
+	ledger_focus.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ledger_focus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ledger_focus.visible = false
+	ledger_focus.add_theme_stylebox_override(&"panel", get_theme_stylebox(&"focus", &"Button"))
+	_ledger_button.add_child(ledger_focus)
+	_ledger_button.focus_entered.connect(ledger_focus.show)
+	_ledger_button.focus_exited.connect(ledger_focus.hide)
 	var focus_order: Array[Control] = [_ledger_button, _history_button, _pause_button]
 	for button: Button in _hotspots.get_children():
 		var id: String = button.get_meta("target_id")
@@ -77,7 +85,7 @@ func present(snapshot: Dictionary, reduce_motion := false) -> void:
 
 func _render() -> void:
 	_room.present(_snapshot, _reduce_motion)
-	_date.text = "Days %d–%d  ·  %s" % [
+	_date.text = "Days %d–%d · %s" % [
 		_snapshot.turn.start_day, _snapshot.turn.end_day, _snapshot.turn.date_label,
 	]
 	if _snapshot.phase == RunState.Phase.ENDING:
@@ -86,6 +94,12 @@ func _render() -> void:
 				and ResourceLoader.exists(WardRoom.THOMAS_AT_THRESHOLD):
 			_spots["CH02"].position = Vector2(1072, 400)
 			_spots["CH02"].size = Vector2(120, 220)
+			var thomas_tags: HBoxContainer = _spots["CH02"].get_node("Tags")
+			thomas_tags.anchor_left = 1.0
+			thomas_tags.anchor_right = 1.0
+			thomas_tags.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			thomas_tags.offset_left = -200.0
+			thomas_tags.offset_right = -4.0
 	_refresh_ledger_label()
 	_active_station = ""
 	if _snapshot.phase == RunState.Phase.ENCOUNTER:

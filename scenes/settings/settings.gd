@@ -15,6 +15,9 @@ signal back_requested
 
 
 func _ready() -> void:
+	var unchecked_icon := _hollow_box_icon()
+	for toggle: CheckBox in [large_text, reduce_motion, fullscreen]:
+		toggle.add_theme_icon_override(&"unchecked", unchecked_icon)
 	_refresh()
 	var focus_order: Array[Control] = [
 		effects, ambience, large_text, reduce_motion, fullscreen, reset_button, back_button,
@@ -24,6 +27,20 @@ func _ready() -> void:
 		control.focus_next = control.get_path_to(focus_order[(i + 1) % focus_order.size()])
 		control.focus_previous = control.get_path_to(focus_order[i - 1])
 	effects.grab_focus()
+
+
+static func _hollow_box_icon() -> ImageTexture:
+	var size := 16
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.11, 0.10, 0.13, 1.0))
+	var border := Color(0.82, 0.75, 0.67, 1.0)
+	for x in range(size):
+		for b in range(2):
+			image.set_pixel(x, b, border)
+			image.set_pixel(x, size - 1 - b, border)
+			image.set_pixel(b, x, border)
+			image.set_pixel(size - 1 - b, x, border)
+	return ImageTexture.create_from_image(image)
 
 
 func _refresh() -> void:

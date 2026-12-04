@@ -255,7 +255,10 @@ func _transition_to_next_turn(token: String) -> void:
 		var next_snapshot := _run.snapshot()
 		watch_audio.leave_turn(next_snapshot.turn.id)
 		transition_label.text = next_snapshot.turn.date_label.trim_suffix(" 1665").to_upper()
-		transition_label.add_theme_font_size_override(&"font_size", 96)
+		transition_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		transition_label.offset_left = 64.0
+		transition_label.offset_right = -64.0
+		transition_label.add_theme_font_size_override(&"font_size", 72)
 		transition_label.show()
 		_show_committed_result(result, true)
 		await get_tree().create_timer(TURN_CARD_HOLD_SECONDS).timeout
@@ -490,17 +493,32 @@ func _push_modal(view: Control, kind: StringName, first_focus: Control = null) -
 
 
 func _animate_panel_entrance(view: Control) -> void:
-	await get_tree().process_frame
-	if not is_instance_valid(view) or not view.is_visible_in_tree():
-		return
 	var panel := view.find_child("Panel", true, false) as Control
 	if panel == null:
 		return
-	var resting_position := panel.global_position
-	panel.global_position.y += PANEL_ENTER_LIFT
+	var center := view.find_child("Center", true, false) as CenterContainer
+	if center != null and center.is_ancestor_of(panel):
+		var resting_top := center.offset_top
+		var resting_bottom := center.offset_bottom
+		center.offset_top = resting_top + PANEL_ENTER_LIFT
+		center.offset_bottom = resting_bottom + PANEL_ENTER_LIFT
+		panel.modulate.a = 0.0
+		var tween := view.create_tween().set_parallel(true)
+		tween.tween_property(center, "offset_top", resting_top, PANEL_ENTER_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(center, "offset_bottom", resting_bottom, PANEL_ENTER_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(panel, "modulate:a", 1.0, PANEL_ENTER_SECONDS)
+		return
+	var panel_top := panel.offset_top
+	var panel_bottom := panel.offset_bottom
+	panel.offset_top = panel_top + PANEL_ENTER_LIFT
+	panel.offset_bottom = panel_bottom + PANEL_ENTER_LIFT
 	panel.modulate.a = 0.0
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(panel, "global_position:y", resting_position.y, PANEL_ENTER_SECONDS) \
+	var tween := view.create_tween().set_parallel(true)
+	tween.tween_property(panel, "offset_top", panel_top, PANEL_ENTER_SECONDS) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(panel, "offset_bottom", panel_bottom, PANEL_ENTER_SECONDS) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel, "modulate:a", 1.0, PANEL_ENTER_SECONDS)
 

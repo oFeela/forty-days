@@ -38,16 +38,20 @@ var _music_mix: Tween
 func _ready() -> void:
 	_title_music_db = music.volume_db
 	if ResourceLoader.exists(MUSIC_PATH):
-		music.stream = load(MUSIC_PATH) as AudioStream
-		music.play()
+		var stream := load(MUSIC_PATH) as AudioStream
+		if stream != null:
+			music.stream = stream
+			music.play()
 
 
 func start_watch(snapshot: Dictionary) -> void:
 	_clear_watch()
 	_fade_music_to(_title_music_db - WATCH_MUSIC_ATTENUATION_DB)
 	if ResourceLoader.exists(AMBIENCE_PATH):
-		ambience.stream = load(AMBIENCE_PATH) as AudioStream
-		ambience.play()
+		var stream := load(AMBIENCE_PATH) as AudioStream
+		if stream != null:
+			ambience.stream = stream
+			ambience.play()
 	if snapshot.phase == RunState.Phase.ENCOUNTER:
 		enter_turn(snapshot)
 
@@ -137,8 +141,10 @@ func show_ending(result: Dictionary, clearance: Dictionary) -> void:
 
 func play_street_sound(sound_id: String) -> void:
 	if has_effect(sound_id):
-		feedback.stream = load(STREAM_PATHS[sound_id]) as AudioStream
-		feedback.play()
+		var stream := load(STREAM_PATHS[sound_id]) as AudioStream
+		if stream != null:
+			feedback.stream = stream
+			feedback.play()
 
 
 func mourning_cue(person_id: String, death: bool, turn_id: String) -> void:
@@ -150,8 +156,11 @@ func _play_feedback(key: String, id: String) -> void:
 	# Keep input feedback immediate and leave story audio and its caption intact.
 	if _scheduled.has(key) or effects.playing or feedback.playing or not has_effect(id):
 		return
+	var stream := load(STREAM_PATHS[id]) as AudioStream
+	if stream == null:
+		return
 	_scheduled[key] = true
-	feedback.stream = load(STREAM_PATHS[id]) as AudioStream
+	feedback.stream = stream
 	feedback.play()
 
 
@@ -173,17 +182,19 @@ func _play_next() -> void:
 	var sound_id: String = cue.get("audio_id", "")
 	var duration := 0.05
 	if has_effect(sound_id):
-		feedback.stop()
-		effects.stream = load(STREAM_PATHS[sound_id]) as AudioStream
-		match sound_id:
-			"SFX07":
-				effects.volume_db = -15.0
-			"SFX09":
-				effects.volume_db = -17.0
-			_:
-				effects.volume_db = -8.0
-		effects.play()
-		duration = effects.stream.get_length()
+		var stream := load(STREAM_PATHS[sound_id]) as AudioStream
+		if stream != null:
+			feedback.stop()
+			effects.stream = stream
+			match sound_id:
+				"SFX07":
+					effects.volume_db = -15.0
+				"SFX09":
+					effects.volume_db = -17.0
+				_:
+					effects.volume_db = -8.0
+			effects.play()
+			duration = stream.get_length()
 	var text: String = cue.get("caption", "")
 	_set_caption(text)
 	if not text.is_empty():

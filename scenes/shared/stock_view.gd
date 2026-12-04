@@ -6,7 +6,7 @@ const ITEMS := {
 	"IT03": ["lamp_oil", "use", "Light the lamp or sit with the family."],
 	"IT04": ["vinegar", "use", "Offer it to Nell when she needs comfort."],
 	"IT05": ["wool_blanket", "", "Move it between Thomas and Nell."],
-	"IT06": ["mending_kit", "", "Prepare the baker's order when it comes."],
+	"IT06": ["mending_kit", "", "Prepare the baker’s order when it comes."],
 }
 
 

@@ -50,7 +50,7 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 	var traveler := VBoxContainer.new()
 	selectors.get_parent().add_child(traveler)
 	traveler.add_child(ENTRY.rule())
-	_add_picker(traveler, _person, "Traveler")
+	_add_picker(traveler, _person, "Traveller")
 	var selected := -1
 	for i in _people.size():
 		var p: Dictionary = _people[i]
@@ -204,8 +204,8 @@ func _select_person(i: int) -> void:
 	if _send.disabled:
 		_portrait.hide()
 		_condition.hide()
-		_walker.text = "No one can walk the lanes. Critical fever or Weariness 7–8 keeps a traveler home."
-		_send.text = "No traveler available"
+		_walker.text = "No one can walk the lanes. Critical fever or Weariness 7–8 keeps a traveller home."
+		_send.text = "No traveller available"
 		return
 	var p: Dictionary = _people[i]
 	var portrait_path: String = ENTRY.PORTRAITS[p.id]

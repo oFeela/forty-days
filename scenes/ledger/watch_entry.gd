@@ -106,9 +106,7 @@ static func scavenging_report(record: Dictionary) -> Control:
 	if record.has("street_notice"):
 		page.add_child(label("Street notice", &"LedgerSubheading"))
 		page.add_child(label(record.street_notice))
-	var sources: Array = record.get("evidence_ids", [])
-	if not sources.is_empty():
-		page.add_child(label("Sources and Credits · %s" % ", ".join(sources), &"PaperCaption"))
+	add_sources(page, record)
 	return page
 
 
@@ -139,9 +137,9 @@ static func reaction(snapshot: Dictionary) -> Control:
 		if result.weariness_deltas[id] != 0:
 			changes.append(weariness_change(id, result.weariness_deltas[id]))
 	if result.get("illness_delta", 0) < 0:
-		changes.append("Thomas's fever eased.")
+		changes.append("Thomas’s fever eased.")
 	elif result.get("illness_delta", 0) > 0:
-		changes.append("Thomas's fever got worse.")
+		changes.append("Thomas’s fever got worse.")
 	if not changes.is_empty():
 		page.add_child(label("What changed", &"LedgerSubheading"))
 		for change in changes:
@@ -160,12 +158,12 @@ static func turn_close(snapshot: Dictionary) -> Control:
 	var month := "September" if result.date.substr(5, 2) == "09" else "October"
 	page.add_child(label("Five days pass", &"LedgerHeading"))
 	page.add_child(label("Through %d %s 1665" % [int(result.date.right(2)), month], &"PaperDate"))
-	page.add_child(label("Food eaten %d · Food left %d" % [result.food_spent, result.food_left]))
+	page.add_child(label("Food eaten: %d · Food left: %d" % [result.food_spent, result.food_left]))
 	for row: Dictionary in result.rows:
 		page.add_child(rule())
 		page.add_child(label("%s · %s" % [row.name, row.status]))
 		if row.has("weariness_after"):
-			page.add_child(label("Weariness  %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
+			page.add_child(label("Weariness %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
 		if row.get("needs_help", false) and not row.get("died", false) and not row.get("left", false):
 			var message := "%s has reached the end of their strength." if row.first_help else "%s is still at the end of their strength."
 			page.add_child(label(message % row.name))

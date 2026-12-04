@@ -257,9 +257,10 @@ theme_type_variation = &"NextBadge"
 [node name="WorktableNote" type="Label" parent="."]
 visible = false
 offset_left = 580.0
-offset_top = 414.0
+offset_top = 416.0
 offset_right = 930.0
-offset_bottom = 450.0
+offset_bottom = 452.0
+grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"StationLabel"
 autowrap_mode = 3

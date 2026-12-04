@@ -3,7 +3,7 @@ extends RefCounted
 const PANEL := preload("res://scenes/house/modal_panel.gd")
 const STOCK := preload("res://scenes/shared/stock_view.gd")
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
-const WATCH_DATES := "The examiner counts from Thomas's last visible signs. A returning fever may move the release date."
+const WATCH_DATES := "The examiner counts from Thomas’s last visible signs. A returning fever may move the release date."
 
 
 static func build(target: String, snapshot: Dictionary) -> Dictionary:
@@ -62,7 +62,7 @@ static func _person(person: Dictionary) -> Control:
 		body.add_child(PANEL.label("Deceased"))
 		return body
 	if person.presence == "Left":
-		body.add_child(PANEL.label("Left to seek a life beyond the shut house"))
+		body.add_child(PANEL.label("Left to seek help beyond the shut house."))
 		return body
 	if person.presence == "Away":
 		body.add_child(PANEL.label("Away"))

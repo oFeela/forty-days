@@ -10,11 +10,11 @@
     },
     "END03": {
       "title": "Only Thomas",
-      "paragraph": "Thomas is the only one left in the house. The others went looking for a life beyond these boards. I hear no answer when I call their names."
+      "paragraph": "Thomas is the only one left in the house. The others went looking for a life beyond these boards. There is no answer when their names are called."
     },
     "END04": {
       "title": "Thomas Is Gone",
-      "paragraph": "Thomas died before the forty days were over. The rest of the household is listed below. I do not know what comes next."
+      "paragraph": "Thomas died before the forty days were over. Who remains is set down below; no one can say what comes next."
     },
     "END05": {
       "title": "The Last Line in Her Hand",
@@ -48,7 +48,7 @@
       "starting_stock": "Starting supplies",
       "first_request": "What you asked Pike to do",
       "parish_connection": "The City orders told watchmen to see to household needs. If a family could not pay, the parish could cover the cost. [H01]",
-      "baker_connection": "You asked Pike to keep your name before the baker. The baker here is fictional; a family's contacts shaped what work it could find. [H01, H07]",
+      "baker_connection": "You asked Pike to keep your name before the baker. The baker here is fictional; a family’s contacts shaped what work it could find. [H01, H07]",
       "missing_voices": "What help did the parish owe a family who could not pay? Whose story is missing here? [H01, H06, H07]"
     },
     "sources": {
@@ -56,11 +56,11 @@
       "sections": [
         {
           "label": "Evidence",
-          "text": "London's 1665 City order called for four weeks after everyone was well. Here, that follows twelve days of initial closure. If fever returns, the examiner must decide again. A separate Crown order in 1666 set out a forty-day rule. [H01, H05]"
+          "text": "London’s 1665 City order called for four weeks after everyone was well. Here, that follows twelve days of initial closure. If fever returns, the examiner must decide again. A separate Crown order in 1666 set out a forty-day rule. [H01, H05]"
         },
         {
           "label": "Interpretation and uncertainty",
-          "text": "The 19–26 September bill listed 7,165 deaths as plague and 101 as spotted fever. Those were the causes recorded at the time. Thomas's later fever is fictional and remains suspected; the story cannot say where it began. [H04, H09]"
+          "text": "The 19–26 September bill listed 7,165 deaths as plague and 101 as spotted fever. Those were the causes recorded at the time. Thomas’s later fever is fictional and remains suspected; the story cannot say where it began. [H04, H09]"
         },
         {
           "label": "Reconstruction",

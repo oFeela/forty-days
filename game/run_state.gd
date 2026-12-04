@@ -32,9 +32,9 @@ const TRAVELERS := {
 const THOMAS := "CH02"
 ## Why a choice is locked, in words that point back to the earlier decision.
 const MISSING_FLAG_REASONS := {
-	"word_sent_to_baker": "You didn't ask the baker to keep work for you.",
-	"parish_follow_up_requested": "You didn't ask the parish to check on you.",
-	"joan_helped": "You didn't help Joan.",
+	"word_sent_to_baker": "You didn’t ask the baker to keep work for you.",
+	"parish_follow_up_requested": "You didn’t ask the parish to check on you.",
+	"joan_helped": "You didn’t help Joan.",
 }
 
 var _content: RunContent
@@ -276,12 +276,17 @@ func _open_turn(number: int) -> void:
 	_result = {}
 	_entry_events.clear()
 	var thomas: Dictionary = _people[THOMAS]
+	var thomas_fever_before: int = thomas.illness_stage
+	var held_before_flare := _breach_reported or _people.values().any(func(p): return p.presence == "Deceased" or (p.presence == "Home" and p.illness_stage > 0))
 	if number in [4, 6, 8] and thomas.presence == "Home":
 		if thomas.illness_stage == 0:
 			_set_illness_stage(1)
 		_clearance_held = true
 	_resolve_entry_follow_ups()
-	if number == 8 and (_clearance_held or _people[THOMAS].illness_stage > 0):
+	if number == 4 and thomas_fever_before > 0:
+		_encounter.dialogue[0].text = "The fever has not left me. It feels sharper tonight."
+		_encounter.note = "The fever has not eased. No one knows which way it will go."
+	if number == 8 and held_before_flare:
 		_encounter.dialogue = [{"speaker_id": "CH04", "text": "The examiner has held the clearance. I must bring him another account of this house."}]
 	if _people["CH03"].presence != "Home":
 		_adapt_for_nells_absence()
@@ -319,8 +324,10 @@ func _adapt_for_nells_absence() -> void:
 	for choice: Dictionary in _encounter.actions:
 		if choice.id == "E05.A" or choice.id == "E06.C":
 			choice.reaction = {"speaker_id": "CH01", "text": "I draw my chair closer to the lamp."}
+		if choice.id == "E06.C":
+			choice.label = "Light the lamp and sit with Thomas"
 		if choice.id in ["E03.A", "E03.B"]:
-			choice.reaction = {"speaker_id": "CH05", "text": "I'll remember what you spared for me."}
+			choice.reaction = {"speaker_id": "CH05", "text": "I’ll remember what you spared for me."}
 
 
 func _can_open_map() -> bool:
@@ -329,7 +336,7 @@ func _can_open_map() -> bool:
 
 func _preview_departure(details: Dictionary) -> Dictionary:
 	if not _content.districts.has(details.get("district")) or not _people.has(details.get("person")):
-		return _blocked("invalid_route", "Choose a district and a traveler.")
+		return _blocked("invalid_route", "Choose a district and a traveller.")
 	var p: Dictionary = _people[details.person]
 	if p.presence != "Home":
 		return _blocked("absent", "%s · %s" % [p.name, p.presence])
@@ -392,7 +399,7 @@ func _settle_outing(d: Dictionary, packed: Dictionary) -> void:
 						patient = member
 				if patient.illness_stage > 0:
 					_set_illness_stage(patient.illness_stage - 1, patient.id)
-					notes.append("The herbs eased %s’s fever by one stage (game rule)." % patient.name)
+					notes.append("The herbs eased %s’s fever by one stage (a game rule, not a historical cure)." % patient.name)
 				else:
 					notes.append("The herbs scented the room. No one had a fever.")
 			else:
@@ -531,10 +538,10 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 		return _blocked("absent", "Nell is no longer in the house.")
 	for flag: String in choice.requires_flags:
 		if not _flags.has(flag):
-			return _blocked("missing_flag", MISSING_FLAG_REASONS.get(flag, "This depends on an earlier choice you didn't make."))
+			return _blocked("missing_flag", MISSING_FLAG_REASONS.get(flag, "This depends on an earlier choice you didn’t make."))
 	for item_id: String in choice.requires_stock:
 		if _stock[item_id] < choice.requires_stock[item_id]:
-			return _blocked("insufficient_stock", "You don't have what this needs.")
+			return _blocked("insufficient_stock", "You don’t have what this needs.")
 	for person_id: String in choice.get("requires_weariness_below", {}):
 		var threshold := int(choice.requires_weariness_below[person_id])
 		if _people[person_id].weariness >= threshold:
@@ -546,7 +553,7 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 	for item_id: String in choice.stock_costs:
 		var cost := int(choice.stock_costs[item_id])
 		if _stock[item_id] < cost:
-			return _blocked("insufficient_stock", "You don't have enough for this.")
+			return _blocked("insufficient_stock", "You don’t have enough for this.")
 		stock_deltas[item_id] = -cost
 	var illness_before: int = _people[THOMAS].illness_stage
 	var illness_delta := clampi(illness_before + int(choice.get("illness_delta", 0)), 0, MAX_ILLNESS) - illness_before

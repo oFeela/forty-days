@@ -13,7 +13,7 @@ const ROUTES := [
 	[Vector2i(4, 4), Vector2i(5, 4), Vector2i(6, 4)],
 	[Vector2i(3, 3), Vector2i(3, 4), Vector2i(2, 4)],
 ]
-const TAG_OFFSETS := [Vector2.ZERO, Vector2(-16, -15), Vector2(12, 4), Vector2(18, 4), Vector2.ZERO]
+const TAG_OFFSETS := [Vector2.ZERO, Vector2(-16, -15), Vector2(12, 4), Vector2(30, 4), Vector2.ZERO]
 const FONT := preload("res://assets/ui/fonts/eb_garamond_semibold.tres")
 var _tags: Array[String] = []
 var _label_size := 23

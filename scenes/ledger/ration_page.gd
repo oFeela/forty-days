@@ -3,7 +3,7 @@ extends VBoxContainer
 signal map_requested(draft: Array[String])
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
-const RULES := "Pick who eats. A portion lowers that person's Weariness by 1. Going without raises it by 1. " + \
+const RULES := "Pick who eats. A portion lowers that person’s Weariness by 1. Going without raises it by 1. " + \
 	"Worsening fever adds strain. At Weariness 8 a person is in crisis. " + \
 	"If they are still at 8 after the next five days, they may die or leave."
 
@@ -67,12 +67,41 @@ func _add_person(person: Dictionary) -> void:
 		var checkbox := CheckBox.new()
 		checkbox.theme_type_variation = &"RationCheck"
 		checkbox.custom_minimum_size.y = 44
+		checkbox.add_theme_constant_override(&"h_separation", 10)
+		checkbox.add_theme_icon_override(&"unchecked", _paper_box_icon(false))
+		checkbox.add_theme_icon_override(&"checked", _paper_box_icon(true))
+		checkbox.add_theme_icon_override(&"unchecked_disabled", _paper_box_icon(false, true))
+		checkbox.add_theme_icon_override(&"checked_disabled", _paper_box_icon(true, true))
 		checkbox.text = "Serve 1 portion"
 		checkbox.accessibility_name = "Serve 1 portion to %s" % person.name
 		checkbox.toggled.connect(_toggle.bind(person.id))
 		_checks[person.id] = checkbox
 		row.add_child(checkbox)
 	add_child(row)
+
+
+static func _paper_box_icon(checked: bool, disabled := false) -> ImageTexture:
+	var size := 16
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var bg := Color("#e4d1af") if disabled else Color("#f2e3c6")
+	var ink := Color("#7a6851") if disabled else Color("#302218")
+	image.fill(bg)
+	for i in range(size):
+		for b in range(2):
+			image.set_pixel(i, b, ink)
+			image.set_pixel(i, size - 1 - b, ink)
+			image.set_pixel(b, i, ink)
+			image.set_pixel(size - 1 - b, i, ink)
+	if checked:
+		var check_points := [
+			Vector2i(3, 8), Vector2i(4, 9), Vector2i(5, 10), Vector2i(6, 11),
+			Vector2i(7, 10), Vector2i(8, 9), Vector2i(9, 8), Vector2i(10, 7),
+			Vector2i(11, 6), Vector2i(12, 5),
+		]
+		for pt: Vector2i in check_points:
+			for dy in [0, 1]:
+				image.set_pixel(pt.x, pt.y + dy, ink)
+	return ImageTexture.create_from_image(image)
 
 
 func _toggle(enabled: bool, id: String) -> void:
@@ -94,7 +123,7 @@ func _clear_picks() -> void:
 	if _clear_selection.has_focus():
 		if not _serve_everyone.disabled:
 			_serve_everyone.grab_focus()
-		else:
+		elif not _eligible.is_empty():
 			_checks[_eligible[0]].grab_focus()
 
 
@@ -115,7 +144,7 @@ func _refresh() -> void:
 		var selected := _picked.has(row.id)
 		checkbox.set_pressed_no_signal(selected)
 		checkbox.disabled = not selected and preview.food_left == 0
-		projection.text = "Weariness  %d → %d" % [row.weariness_before, row.weariness_after]
+		projection.text = "Weariness %d → %d" % [row.weariness_before, row.weariness_after]
 		var condition_before := RunState.condition_label(row.weariness_before)
 		var condition_after := RunState.condition_label(row.weariness_after)
 		if condition_before == condition_after:
@@ -129,9 +158,9 @@ func _refresh() -> void:
 		if row.weariness_after >= RunState.MAX_WEARINESS - 2 and row.weariness_after < RunState.MAX_WEARINESS:
 			projection.text += " · Close to crisis"
 		if row.fever == RunState.MAX_ILLNESS and row.id == RunState.THOMAS:
-			projection.text += " · Critical fever can be fatal. Fever herbs may still help." if _map_available else " · Critical fever can be fatal."
+			projection.text += " · Critical fever can be fatal · Fever herbs may still help" if _map_available else " · Critical fever can be fatal"
 		if row.fever > 0 and row.id != RunState.THOMAS:
-			projection.text += " · Food eases fever" if selected else (" · Untended critical fever can kill" if row.fever == 3 else " · Fever will worsen")
+			projection.text += " · Food eases fever" if selected else (" · Untended critical fever can be fatal" if row.fever == 3 else " · Fever will worsen")
 		if row.weariness_after == RunState.MAX_WEARINESS:
 			projection.text += " · Unresolved crisis can be fatal" if row.crisis_due else " · Crisis begins"
 		checkbox.accessibility_description = projection.text
