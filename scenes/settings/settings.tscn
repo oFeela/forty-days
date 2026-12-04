@@ -74,7 +74,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(640, 0)
+custom_minimum_size = Vector2(660, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
@@ -86,7 +86,7 @@ theme_override_constants/margin_bottom = 0
 
 [node name="Content" type="VBoxContainer" parent="Center/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
@@ -173,9 +173,42 @@ layout_mode = 2
 mouse_filter = 2
 color = Color(0.44, 0.4, 0.38, 1)
 
+[node name="LanguageRow" type="HBoxContainer" parent="Center/Panel/Margin/Content"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/Content/LanguageRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Language"
+vertical_alignment = 1
+
+[node name="OldEnglish" type="Button" parent="Center/Panel/Margin/Content/LanguageRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Old English"
+
+[node name="SimpleEnglish" type="Button" parent="Center/Panel/Margin/Content/LanguageRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Simple English"
+
+[node name="LanguageRule" type="ColorRect" parent="Center/Panel/Margin/Content"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.44, 0.4, 0.38, 1)
+
 [node name="Toggles" type="VBoxContainer" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="LargeText" type="CheckBox" parent="Center/Panel/Margin/Content/Toggles"]
 unique_name_in_owner = true
@@ -233,6 +266,8 @@ text = "Back"
 
 [connection signal="value_changed" from="Center/Panel/Margin/Content/EffectsRow/Effects" to="." method="_on_setting_changed"]
 [connection signal="value_changed" from="Center/Panel/Margin/Content/AmbienceRow/Ambience" to="." method="_on_setting_changed"]
+[connection signal="pressed" from="Center/Panel/Margin/Content/LanguageRow/OldEnglish" to="." method="_on_language_selected" binds= ["old"]]
+[connection signal="pressed" from="Center/Panel/Margin/Content/LanguageRow/SimpleEnglish" to="." method="_on_language_selected" binds= ["simple"]]
 [connection signal="toggled" from="Center/Panel/Margin/Content/Toggles/LargeText" to="." method="_on_setting_changed"]
 [connection signal="toggled" from="Center/Panel/Margin/Content/Toggles/ReduceMotion" to="." method="_on_setting_changed"]
 [connection signal="toggled" from="Center/Panel/Margin/Content/Toggles/Fullscreen" to="." method="_on_setting_changed"]

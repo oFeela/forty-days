@@ -29,24 +29,24 @@ func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Cal
 	_token = snapshot.token
 	_submit = submit
 	add_theme_constant_override(&"separation", 8)
-	add_child(ENTRY.label("Who eats?", &"LedgerHeading"))
+	add_child(ENTRY.label(GameText.ui("ration.heading", "Who eats?"), &"LedgerHeading"))
 	if snapshot.turn.id == "T01":
-		add_child(ENTRY.label(RULES, &"PaperCaption"))
+		add_child(ENTRY.label(GameText.ui("ration.rules", RULES), &"PaperCaption"))
 	_food_summary = ENTRY.label("")
 	var tools := VBoxContainer.new()
 	tools.add_theme_constant_override(&"separation", 10)
 	for person: Dictionary in snapshot.people:
 		_add_person(person)
 
-	_serve_everyone = ENTRY.action("Serve everyone here", _select_everyone)
-	_clear_selection = ENTRY.action("Clear selection", _clear_picks)
+	_serve_everyone = ENTRY.action(GameText.ui("ration.serve_all", "Serve everyone here"), _select_everyone)
+	_clear_selection = ENTRY.action(GameText.ui("ration.clear", "Clear selection"), _clear_picks)
 	if snapshot.map_available:
-		tools.add_child(ENTRY.action("City map · Slip out at night", func(): map_requested.emit(_picked.duplicate())))
+		tools.add_child(ENTRY.action(GameText.ui("ration.city_map", "City map · Slip out at night"), func(): map_requested.emit(_picked.duplicate())))
 	tools.add_child(_serve_everyone)
-	_serve_reason = ENTRY.label("There are fewer portions than people here.", &"PaperCaption")
+	_serve_reason = ENTRY.label(GameText.ui("ration.shortage", "There are fewer portions than people here."), &"PaperCaption")
 	tools.add_child(_serve_reason)
 	tools.add_child(_clear_selection)
-	tools.add_child(ENTRY.action("Ration help", open_help))
+	tools.add_child(ENTRY.action(GameText.ui("ration.help", "Ration help"), open_help))
 	_confirmation = ENTRY.action("", _confirm)
 	_refresh()
 	return {"confirmation": _confirmation, "account_context": tools, "summary": _food_summary}
@@ -61,7 +61,7 @@ func _add_person(person: Dictionary) -> void:
 	_projections[person.id] = projection
 	row.add_child(projection)
 	if not person.first_help_date.is_empty() and person.presence not in ["Deceased", "Left"]:
-		row.add_child(ENTRY.label("Needed help during the watch", &"PaperCaption"))
+		row.add_child(ENTRY.label(GameText.ui("state.needed_help", "Needed help during the watch"), &"PaperCaption"))
 	if person.presence == "Home":
 		_eligible.append(person.id)
 		var checkbox := CheckBox.new()
@@ -72,7 +72,7 @@ func _add_person(person: Dictionary) -> void:
 		checkbox.add_theme_icon_override(&"checked", _paper_box_icon(true))
 		checkbox.add_theme_icon_override(&"unchecked_disabled", _paper_box_icon(false, true))
 		checkbox.add_theme_icon_override(&"checked_disabled", _paper_box_icon(true, true))
-		checkbox.text = "Serve 1 portion"
+		checkbox.text = GameText.ui("ration.serve_portion", "Serve 1 portion")
 		checkbox.accessibility_name = "Serve 1 portion to %s" % person.name
 		checkbox.toggled.connect(_toggle.bind(person.id))
 		_checks[person.id] = checkbox
@@ -134,17 +134,17 @@ func _refresh() -> void:
 		_food_summary.text = preview.reason
 		return
 	var food: int = preview.food_left + preview.food_spent
-	_food_summary.text = "Food · %d portions · %d chosen" % [food, preview.food_spent]
+	_food_summary.text = GameText.ui("ledger.food_portions_chosen", "Food · %d portions · %d chosen") % [food, preview.food_spent]
 	for row: Dictionary in preview.rows:
 		var projection: Label = _projections[row.id]
 		if not _checks.has(row.id):
-			projection.text = "Away · ration unavailable" if row.status == "Away" else row.status
+			projection.text = GameText.ui("ration.away", "Away · ration unavailable") if row.status == "Away" else row.status
 			continue
 		var checkbox: CheckBox = _checks[row.id]
 		var selected := _picked.has(row.id)
 		checkbox.set_pressed_no_signal(selected)
 		checkbox.disabled = not selected and preview.food_left == 0
-		projection.text = "Weariness %d → %d" % [row.weariness_before, row.weariness_after]
+		projection.text = "%s %d → %d" % [GameText.ui("ledger.weariness_word", "Weariness"), row.weariness_before, row.weariness_after]
 		var condition_before := RunState.condition_label(row.weariness_before)
 		var condition_after := RunState.condition_label(row.weariness_after)
 		if condition_before == condition_after:
@@ -152,17 +152,17 @@ func _refresh() -> void:
 		else:
 			projection.text += " · %s → %s" % [condition_before, condition_after]
 		if checkbox.disabled:
-			projection.text += " · No portions available"
+			projection.text += " · " + GameText.ui("ration.no_portions", "No portions available")
 		if row.get("illness_load", 0) > 0:
-			projection.text += " · Fever adds %d" % row.illness_load
+			projection.text += " · " + (GameText.ui("ration.fever_adds", "Fever adds %d") % row.illness_load)
 		if row.weariness_after >= RunState.MAX_WEARINESS - 2 and row.weariness_after < RunState.MAX_WEARINESS:
-			projection.text += " · Close to crisis"
+			projection.text += " · " + GameText.ui("ration.close_crisis", "Close to crisis")
 		if row.fever == RunState.MAX_ILLNESS and row.id == RunState.THOMAS:
-			projection.text += " · Critical fever can be fatal · Fever herbs may still help" if _map_available else " · Critical fever can be fatal"
+			projection.text += " · " + (GameText.ui("ration.critical_herbs", "Critical fever can be fatal · Fever herbs may still help") if _map_available else GameText.ui("ration.critical_fatal", "Critical fever can be fatal"))
 		if row.fever > 0 and row.id != RunState.THOMAS:
-			projection.text += " · Food eases fever" if selected else (" · Untended critical fever can be fatal" if row.fever == 3 else " · Fever will worsen")
+			projection.text += " · " + (GameText.ui("ration.food_eases", "Food eases fever") if selected else (GameText.ui("ration.untended_fatal", "Untended critical fever can be fatal") if row.fever == 3 else GameText.ui("ration.fever_worsens", "Fever will worsen")))
 		if row.weariness_after == RunState.MAX_WEARINESS:
-			projection.text += " · Unresolved crisis can be fatal" if row.crisis_due else " · Crisis begins"
+			projection.text += " · " + (GameText.ui("ration.crisis_fatal", "Unresolved crisis can be fatal") if row.crisis_due else GameText.ui("ration.crisis_begins", "Crisis begins"))
 		checkbox.accessibility_description = projection.text
 	_serve_everyone.disabled = _eligible.is_empty() or food < _eligible.size()
 	_serve_reason.visible = food < _eligible.size()
@@ -170,11 +170,13 @@ func _refresh() -> void:
 	_clear_selection.disabled = _picked.is_empty()
 	_confirmation.disabled = false
 	if food == 0:
-		_confirmation.text = "No food left · end these five days"
+		_confirmation.text = GameText.ui("ration.none_left", "No food left · end these five days")
 	elif _picked.is_empty():
-		_confirmation.text = "Serve no one this time"
+		_confirmation.text = GameText.ui("ration.serve_none", "Serve no one this time")
+	elif _picked.size() == 1:
+		_confirmation.text = GameText.ui("ration.serve_one", "Serve 1 portion")
 	else:
-		_confirmation.text = "Serve %d %s" % [_picked.size(), "portion" if _picked.size() == 1 else "portions"]
+		_confirmation.text = GameText.ui("ration.serve_many", "Serve %d portions") % _picked.size()
 
 
 func _confirm() -> void:

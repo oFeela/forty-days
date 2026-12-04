@@ -1,0 +1,568 @@
+{
+  "schema_version": 1,
+  "turns": {
+    "T01": {
+      "title": "Locked Inside",
+      "opening_line": "I’m still putting the bread away when the door locks from outside."
+    },
+    "T02": {
+      "title": "A Strong Smell",
+      "opening_line": "Nell counts the bowls again, running her fingers around each rim."
+    },
+    "T03": {
+      "title": "A Knock at the Door",
+      "opening_line": "A soft knock comes at the front door. I don’t recognize it."
+    },
+    "T04": {
+      "title": "Four More Weeks",
+      "opening_line": "Thomas asks for his shirt. Pike’s boots walk past outside."
+    },
+    "T05": {
+      "title": "An Empty Street",
+      "opening_line": "The street is quiet. The wagon tracks outside are empty."
+    },
+    "T06": {
+      "title": "Cold Night",
+      "opening_line": "By evening, the wooden floor feels freezing underfoot."
+    },
+    "T07": {
+      "title": "The Weekly Death Report",
+      "opening_line": "Pike holds a printed report at the door. He wants me to hear the numbers."
+    },
+    "T08": {
+      "title": "The Final Days",
+      "opening_line": "I try to remember what I used to do first on a normal work morning."
+    }
+  },
+  "room_cues": {
+    "T07": "[A church bell rings in the distance.]"
+  },
+  "encounters": {
+    "E01": {
+      "cue": {
+        "caption": "[A key turns outside the door.]"
+      },
+      "glossary": [
+        {
+          "term": "Local council (Parish)",
+          "definition": "the neighbourhood officials who can help families who cannot pay for food."
+        }
+      ],
+      "dialogue": [
+        "The health inspector ordered this house locked in quarantine. I’m your daytime guard; another guard watches the door at night.",
+        "And if we run out of food, who do we ask?",
+        "Ask me through the door. It’s my job to buy what you need. If you have money, you pay. If you can’t pay, the local council may help. I can deliver one message on my next round. Who should I send it to?"
+      ],
+      "actions": [
+        {
+          "label": "Ask the local council to check on us",
+          "reaction": "I’ll ask the local council to check in on your family."
+        },
+        {
+          "label": "Ask the baker to save sewing work for me",
+          "reaction": "I’ll tell the baker you’ll be ready to work once the door opens."
+        }
+      ],
+      "prompt": "Who should Pike deliver your message to?"
+    },
+    "E02": {
+      "cue": {
+        "caption": "[Blankets rustle on the bed.]"
+      },
+      "dialogue": [
+        "Joan next door says vinegar drives away bad air. Should I get it?",
+        "Leave it, Nell. Margaret, sit with me for a while. The fever keeps coming and going."
+      ],
+      "actions": [
+        {
+          "label": "Let Nell use the vinegar",
+          "reaction": "Here, Nell. Smell it if it helps you feel calmer. It’s only vinegar."
+        },
+        {
+          "label": "Sit with Nell",
+          "reaction": "I sit beside her and count the folds in the sheet until she calms down."
+        },
+        {
+          "label": "Sit with Thomas while he rests",
+          "reaction": "I stay by his bed until his breathing settles."
+        }
+      ],
+      "note": "Comfort lowers Tiredness. Thomas’s fever may get worse if no one cares for him.",
+      "prompt": "Nell is scared and Thomas wants company. What do you do?"
+    },
+    "E03": {
+      "cue": {
+        "caption": "[Two soft knocks on the door.]"
+      },
+      "dialogue": [
+        "Since they locked the house down the street, nobody sends me laundry work anymore. I barely have anything to cook. Pike said you might be able to spare something."
+      ],
+      "actions": [
+        {
+          "label": "Give Joan 1 portion of food",
+          "reaction": "That will make dinner tonight. I’ll come talk with Nell when I can."
+        },
+        {
+          "label": "Give Joan 1 coin",
+          "reaction": "One shop is still open. Tell Nell I’ll come visit when I can."
+        },
+        {
+          "label": "Keep what we have",
+          "reaction": "I understand. We’re all counting what little we have left."
+        }
+      ],
+      "prompt": "Joan needs help. What do you give her?"
+    },
+    "E04": {
+      "cue": {
+        "caption": "[Pike calls through the door.]"
+      },
+      "dialogue": [
+        "My fever went away for a few days. Now it’s back.",
+        "I can ask the health inspector to come back. He may just tell you to stay locked in longer.",
+        "I can’t tell if Thomas is getting sicker or is just exhausted."
+      ],
+      "actions": [
+        {
+          "label": "Ask Pike to call the health inspector",
+          "reaction": "I’ll send word. I can’t promise what he’ll decide."
+        },
+        {
+          "label": "Stay beside Thomas",
+          "reaction": "Stay a little longer. I’ll try to sleep."
+        },
+        {
+          "label": "Let him sleep and save your energy",
+          "reaction": "I turn the lamp down low and listen from nearby."
+        }
+      ],
+      "note": "The fever is back. No one knows if he will get better or worse.",
+      "record_label": "Thomas’s fever returned during quarantine.",
+      "prompt": "How do you care for Thomas?"
+    },
+    "E05": {
+      "cue": {
+        "caption": "[Wagon wheels roll past without stopping.]"
+      },
+      "dialogue": [
+        "Joan says the King left London. Why can’t we leave too?",
+        "Before they locked us in, I thought about going to my cousin’s place. But she has one small room and six people to feed. There was no room for us."
+      ],
+      "actions": [
+        {
+          "label": "Light the lamp and sit together",
+          "reaction": "Can we keep the light on a little longer?"
+        },
+        {
+          "label": "Pay to send a message to your cousin",
+          "reaction": "Pike knows a messenger. At least she’ll know we’re still alive."
+        },
+        {
+          "label": "Put your work down and listen to Nell",
+          "reaction": "Nell tells me how she remembers each wagon by the sound of its wheels."
+        },
+        {
+          "label": "Save your supplies and your energy",
+          "reaction": "We sit together as the room gets dark."
+        },
+        {
+          "label": "Sit with Thomas before he sleeps",
+          "reaction": "I can hear you right there. That’s enough for tonight."
+        }
+      ],
+      "critical_line": "The room keeps spinning. I can’t even stand up to walk across it.",
+      "prompt": "Nell is upset. How do you spend the evening?"
+    },
+    "E06": {
+      "cue": {
+        "caption": "[A blanket drags across the floor.]"
+      },
+      "dialogue": [
+        "Give the blanket to Nell. I can manage a little longer.",
+        "You said that last time."
+      ],
+      "actions": [
+        {
+          "label": "Put the blanket over Thomas",
+          "reaction": "Give me a little while. Then we’ll swap it back."
+        },
+        {
+          "label": "Give the blanket to Nell",
+          "reaction": "I can tuck my feet under it."
+        },
+        {
+          "label": "Light the lamp and sit with them both",
+          "reaction": "We sit close to the warm light and talk until they fall asleep."
+        }
+      ],
+      "critical_line": "My hands are shaking too much to hold the cup. Margaret, hold it for me.",
+      "prompt": "It’s freezing tonight, and you only have one blanket. What do you do?"
+    },
+    "E07": {
+      "cue": {
+        "caption": "[Pike calls from outside the door.]",
+        "audio_caption": "[Margaret turns a page.]"
+      },
+      "dialogue": [
+        "Here’s the printed death report from late September. 7,165 deaths from plague, and 101 from spotted fever.",
+        "How do they know what killed each person?",
+        "Women appointed by the city check each body and report the likely cause. Local clerks write down what they’re told."
+      ],
+      "actions": [
+        {
+          "label": "Light the lamp and finish your notes",
+          "reaction": "I write the numbers down. Now I don’t have to keep repeating them."
+        },
+        {
+          "label": "Let Nell use the vinegar",
+          "reaction": "I know that smell. Stay with me a little longer."
+        },
+        {
+          "label": "Put your notebook away and sit with Thomas",
+          "reaction": "The numbers can wait. I’ll sit beside him."
+        }
+      ],
+      "critical_line": "The fever is back. Don’t let Pike leave before he hears me.",
+      "prompt": "The news is heavy. What do you do tonight?"
+    },
+    "E08": {
+      "cue": {
+        "caption": "[A key scrapes softly against the lock.]"
+      },
+      "dialogue": [
+        "The health inspector says October 28 is your last day locked in. If everyone is well, I’ll unlock the door tomorrow morning.",
+        "If my fever comes back tonight, don’t leave me alone."
+      ],
+      "conditional_dialogue": [
+        "The baker has two aprons that need repairing. The job is yours as soon as the door opens, if you can start right away.",
+        "The baker is still open for business, but nobody asked him to save work for you."
+      ],
+      "actions": [
+        {
+          "label": "Take the baker’s sewing work",
+          "reaction": "Tell him I’ll be ready. I’ll set out my needles tonight."
+        },
+        {
+          "label": "Skip the work and stay with Thomas",
+          "reaction": "The work can wait. I’ll stay with him tonight."
+        }
+      ],
+      "critical_line": "His hands are burning hot. I need to stay with him.",
+      "prompt": "How do you spend the last night?"
+    }
+  },
+  "follow_ups": {
+    "F05": {
+      "line": "The local council got your message. Someone will check on your family so you aren’t forgotten.",
+      "record_label": "The local council received our request."
+    },
+    "F06": {
+      "line": "Nell, I have a few minutes. Tell me what you used to watch from the window.",
+      "record_label": "Joan came back to talk with Nell."
+    }
+  },
+  "scavenging": {
+    "margins": [
+      "The city marks our door. Someone is still selling fresh bread in the morning.",
+      "Another shop has closed its shutters. Finding bread means a longer walk.",
+      "Joan waits for laundry work that never comes. The bread wagon takes another street.",
+      "The health inspector visits again. A roadblock cuts off the short way to the market.",
+      "The street is empty by day. At night, body carts roll past for hours.",
+      "Two guard lanterns patrol where there used to be one. Another alley is boarded shut.",
+      "The clerk reads out the death report. We count the people we know on our fingers.",
+      "The last night. I could find the way home with my eyes closed."
+    ],
+    "districts": {
+      "bakers": {
+        "lore": "City rules told guards to bring basic supplies to locked houses. Families without income could ask the local council for help.",
+        "notice": "Under city rules, guards could run errands for locked houses. Who paid depended on whether the family had money. [H01]",
+        "street_notes": [
+          "A baker wrote an unpaid debt in chalk beside a closed shutter.",
+          "The oven is cold. New tally marks appear on the baker’s debt board.",
+          "The baker’s helper pushes a crust of bread through a closed shutter."
+        ]
+      },
+      "market": {
+        "lore": "Daniel Defoe later wrote about shoppers dropping coins into vinegar and picking up their own meat to avoid contact.",
+        "notice": "Defoe wrote about a shopper bringing exact change so he wouldn’t touch coins from the seller. His book came out in 1722, looking back at 1665. [H13]",
+        "street_notes": [
+          "By the public water pump, someone left a vinegar dish next to the market scales.",
+          "Pike waits by the water pump while a shopper counts out exact change.",
+          "The last apple seller works from behind a wooden barrier."
+        ]
+      },
+      "apothecary": {
+        "lore": "London doctors published advice on scenting the air. Strong herbs and perfumes made sense to people who believed bad air caused plague.",
+        "notice": "In May 1665, the College of Physicians printed a short plague guide covering both airing out rooms and herbal remedies. [H09]",
+        "street_notes": [
+          "A medicine jar sits in a shop window on Bucklersbury.",
+          "A paper packet of herbs lies outside the medicine shop door.",
+          "The shelves are empty. One oil jar catches the lantern light."
+        ]
+      },
+      "church": {
+        "lore": "Body inspectors reported causes of death for each neighbourhood. On the printed chart, all that loss fits into a few columns.",
+        "notice": "The report for 19–26 September lists 7,165 deaths from plague—the causes recorded by officials at the time. [H04]",
+        "street_notes": [
+          "A local clerk folds a printed death report against the damp air.",
+          "Freshly dug dirt sits beside the charity shelter wall.",
+          "The clerk carries another stack of death lists across the churchyard."
+        ]
+      },
+      "tenements": {
+        "lore": "People who had money often fled London. Those who stayed behind saw whole streets of familiar houses locked and empty.",
+        "notice": "Samuel Pepys saw London empty out unevenly. Leaving depended on having money, contacts, and somewhere else to stay. [H03, H06]",
+        "street_notes": [
+          "A strip of cloth hangs from an upstairs window.",
+          "The wind bangs a loose shutter against the windowsill.",
+          "An upstairs door swings open. Nobody comes down the stairs."
+        ]
+      }
+    }
+  },
+  "reflection": {
+    "endings": {
+      "END01": {
+        "title": "Everyone Made It",
+        "paragraph": "Three bowls sit on the table. All three of us are still here. The fever took its own time, and now we will take ours."
+      },
+      "END02": {
+        "title": "Not All of Us",
+        "paragraph": "Two bowls sit by the fire. I put the third one away today. Its faint ring is still left on the wooden table."
+      },
+      "END03": {
+        "title": "Only Thomas Left",
+        "paragraph": "Thomas is the only one left in the house. The others left to find a way to survive outside. Nobody answers when their names are called."
+      },
+      "END04": {
+        "title": "Thomas Is Gone",
+        "paragraph": "Thomas died before the forty days were over. Who is left is listed below; no one knows what happens next."
+      },
+      "END05": {
+        "title": "Margaret’s Last Entry",
+        "paragraph": "Margaret’s handwriting stops halfway down the page. Pike closes the notebook and reports her name to the local clerk."
+      },
+      "END06": {
+        "title": "An Empty House",
+        "paragraph": "Pike knocks twice. Nobody answers the door. He writes the address in the city record book and leaves a blank space next to it."
+      }
+    },
+    "clearance": {
+      "released": {
+        "status": "Released",
+        "caption": "[The door bolt slides open.]",
+        "text": "The health inspector has cleared this house. Quarantine is over."
+      },
+      "held": {
+        "status": "Still locked in",
+        "caption": "[The street is quiet.]",
+        "text": "I don’t have permission to unlock the door yet."
+      }
+    },
+    "notes": {
+      "household": {
+        "title": "Your household",
+        "rations": "You gave %d meals to Margaret, %d to Thomas, and %d to Nell.",
+        "stayed": "Your family stayed inside for the entire quarantine.",
+        "orders": "London’s 1665 rules ordered guards to keep houses locked and fetch basic supplies. Public funds could pay when families couldn’t afford food, and guards were ordered to bring back anyone who broke quarantine. [H01]",
+        "question": "What made sneaking out at night feel worth the risk? Who paid the price of waiting for city help? [H01, H06, H07]",
+        "starting_stock": "Starting supplies",
+        "first_request": "What you asked Pike to do",
+        "parish_connection": "City rules told guards to look after locked families’ needs. If a family couldn’t pay, local public funds could cover the cost. [H01]",
+        "baker_connection": "You asked Pike to keep your name with the baker. The baker is fictional, but real families depended heavily on personal contacts to find work. [H01, H07]",
+        "missing_voices": "What help did officials owe a family with no money? Whose story is left out of this game? [H01, H06, H07]"
+      },
+      "sources": {
+        "title": "Historical background",
+        "sections": [
+          {
+            "label": "Evidence",
+            "text": "London’s 1665 city order required four weeks of quarantine after everyone recovered—shown here after twelve initial days locked in. If fever returned, the inspector had to decide again. A separate royal order in 1666 set a forty-day rule. [H01, H05]"
+          },
+          {
+            "label": "Interpretation and uncertainty",
+            "text": "The 19–26 September report listed 7,165 deaths from plague and 101 from spotted fever. Those were the causes recorded at the time. Thomas’s later fever is fictional and unproven; the story cannot say where it came from. [H04, H09]"
+          },
+          {
+            "label": "Reconstruction",
+            "text": "The Ward family and their night routes are fictional. Lanterns, exposure, food, and fever herbs follow game rules. The street notices are based on the listed historical sources. Defoe wrote his Journal in 1722, looking back at 1665. [H01, H06, H07, H13]"
+          },
+          {
+            "label": "Glossary",
+            "text": "Parish · Local neighbourhood council and officers. Watchman · Door guard who also fetched supplies. Examiner · Health inspector checking suspected illness. Searcher · Woman hired to inspect bodies and report the likely cause of death. Mortality bill · Printed weekly chart of deaths by reported cause."
+          }
+        ]
+      }
+    }
+  },
+  "ui": {
+    "opening.0.kicker": "London · September 1665",
+    "opening.0.text": "Plague is spreading fast across London. Every week, thousands of people die from it.",
+    "opening.1.kicker": "Quarantine",
+    "opening.1.text": "When officials suspect plague in a home, everyone inside is locked in together. A red cross is painted on the door, and a guard watches it day and night.",
+    "opening.2.kicker": "The Ward family · near Cheapside",
+    "opening.2.text": "You play as Margaret Ward, a seamstress who repairs clothes. You live here with your husband, Thomas, and your daughter, Nell.",
+    "opening.3.kicker": "19 September 1665",
+    "opening.3.text": "Thomas has a fever, and the health inspector suspects plague. This morning, Pike the guard locked your door from the outside.",
+    "opening.4.kicker": "Forty days",
+    "opening.4.text": "Your home stays locked until the inspector clears it. Every 5 days, an event happens and you choose what to do. Then you decide who gets food.",
+    "opening.next": "Next",
+    "opening.last": "Check supplies",
+    "opening.skip": "Skip",
+    "intro.heading": "What we have",
+    "intro.summary": "There are 12 meals in the cupboard. Feeding three people every 5 days for 40 days would take 24.",
+    "intro.subheading": "Every 5 days",
+    "intro.step1": "1. An event happens. Read it and choose what to do.",
+    "intro.step2": "2. Choose who eats. Starting on Turn 2, you can use the city map to sneak out for extra supplies.",
+    "intro.caption": "Tiredness shows how exhausted someone is. Eating lowers it; skipping meals raises it. Fever can get worse without care.",
+    "intro.begin": "Start quarantine",
+    "intro.supplies_label": "Starting supplies",
+    "room.table_note": "Customers’ names used to fill this notebook.",
+    "room.read_door": "Talk at the door",
+    "room.read_bed": "Check the bed",
+    "room.read_window": "Look out the window",
+    "room.open_today": "Open today’s notebook",
+    "room.return_ledger": "Return to notebook",
+    "room.read_final": "Read the final entry",
+    "room.inspect.door_closed": "Pike holds the key. Outside, a red cross and a warning sign mark the locked door.",
+    "room.inspect.door_open": "The door is unlocked. Quarantine is over.",
+    "room.inspect.door_held": "Still waiting for release.",
+    "room.inspect.window": "The roofs across the lane almost touch, leaving only a thin strip of sky.",
+    "room.inspect.watch_dates": "The health inspector counts from Thomas’s last symptoms. If his fever returns, release can be delayed.",
+    "room.inspect.bed_threshold": "Thomas is standing by the open doorway.",
+    "room.inspect.bed_away": "His bed is empty. You keep glancing at the front door.",
+    "room.inspect.bed_left": "Thomas left to look for help outside the locked house.",
+    "room.inspect.bed_dead": "The bed is empty again.",
+    "room.inspect.bed_3": "Thomas can barely keep his eyes open. His fever is dangerously high.",
+    "room.inspect.bed_2": "His fever is getting worse. Thomas needs someone to stay with him.",
+    "room.inspect.bed_1": "Thomas has a fever. You keep an eye on him beside the bed.",
+    "room.inspect.left_house": "Left to look for help outside the locked house.",
+    "room.open_ledger_tag": "Open notebook",
+    "room.past_entries_btn": "History",
+    "speaker.CH01": "Margaret · you",
+    "speaker.CH02": "Thomas · your husband",
+    "speaker.CH03": "Nell · your daughter",
+    "speaker.CH04": "Pike · the door guard",
+    "speaker.CH05": "Joan · your neighbour",
+    "ledger.look_around": "Look around",
+    "ledger.past_entries": "History",
+    "ledger.go_choices": "Jump to choices",
+    "ledger.continue": "Continue",
+    "ledger.return_rations": "Back to meals",
+    "ledger.next_five": "Next 5 days",
+    "ledger.see_morning": "See the ending",
+    "ledger.historical_notes": "Historical notes",
+    "ledger.you_chose": "You chose",
+    "ledger.what_changed": "What changed",
+    "ledger.five_days_pass": "Five days pass",
+    "ledger.through_date": "Up to %d %s 1665",
+    "ledger.food_tally": "Food eaten: %d · Food left: %d",
+    "ledger.thomas_eased": "Thomas’s fever got better.",
+    "ledger.thomas_worse": "Thomas’s fever got worse.",
+    "ledger.thomas_critical_warn": "Thomas is dangerously sick. Pick an option that eases his fever, or he could die.",
+    "ledger.crisis_first": "%s is completely exhausted (crisis).",
+    "ledger.crisis_still": "%s is still completely exhausted (crisis).",
+    "ledger.crisis_hint": "If their Tiredness stays at 8 for another 5 days, they may die or leave.",
+    "ledger.fever_load": "%s’s fever added %d Tiredness.",
+    "ledger.died_night": "%s died during the night.",
+    "ledger.left_boards": "%s left to look for help outside.",
+    "ledger.past_empty": "You haven’t recorded any choices or meals yet.",
+    "ledger.past_heading": "History",
+    "ledger.food_portions": "Food · %d meals",
+    "ledger.food_portions_chosen": "Food · %d meals · %d chosen",
+    "ledger.weariness_word": "Tiredness",
+    "ration.heading": "Who eats?",
+    "ration.rules": "Pick who gets a meal. Eating lowers Tiredness by 1; skipping a meal raises it by 1. A worsening fever adds extra Tiredness. At 8 Tiredness, someone is in crisis. If they stay at 8 after the next 5 days, they may die or leave.",
+    "ration.serve_portion": "Give 1 meal",
+    "ration.serve_all": "Feed everyone here",
+    "ration.clear": "Clear choices",
+    "ration.help": "Meal rules",
+    "ration.help_title": "Meal rules",
+    "ration.city_map": "City map · Sneak out at night",
+    "ration.shortage": "Not enough meals for everyone here.",
+    "ration.none_left": "No food left · end these 5 days",
+    "ration.serve_none": "Feed no one this turn",
+    "ration.serve_one": "Give 1 meal",
+    "ration.serve_many": "Give %d meals",
+    "ration.away": "Away · cannot eat here",
+    "ration.no_portions": "No meals left",
+    "ration.fever_adds": "Fever adds %d",
+    "ration.close_crisis": "Near crisis",
+    "ration.critical_herbs": "Severe fever can be fatal · Fever herbs may still help",
+    "ration.critical_fatal": "Severe fever can be fatal",
+    "ration.food_eases": "Food eases fever",
+    "ration.untended_fatal": "Untended severe fever can be fatal",
+    "ration.fever_worsens": "Fever will get worse",
+    "ration.crisis_fatal": "Unresolved crisis can be fatal",
+    "ration.crisis_begins": "Crisis starts",
+    "map.heading": "London at night",
+    "map.stay": "Stay inside",
+    "map.send": "Send %s for 2 nights",
+    "map.no_traveller": "Nobody able to go",
+    "map.no_one_fit": "No one is well enough to go out. Severe fever or 7–8 Tiredness keeps them indoors.",
+    "map.disclaimer": "The routes and risks are fictional. Bracketed codes link to the historical sources.",
+    "map.caches": "Supplies · %s",
+    "map.district": "Area",
+    "map.traveller": "Person",
+    "map.patrol": "Guards",
+    "map.exposure": "Risk",
+    "map.traveller_stat": "%s · Tiredness %d/8 · +1 on return, +3 if caught",
+    "lanes.heading": "Back to the gate",
+    "lanes.controls": "Move with WASD, arrow keys, or hold the left mouse button. Pick up supply bags, then get back to the gate before sunrise.",
+    "lanes.hazards": "Buildings block guard lanterns. Red hazard zones and dirty bags raise infection risk.",
+    "lanes.opening_cue": "[A guard’s lantern sweeps down the street.]",
+    "lanes.bell_cue": "[A bell rings. Guards change shifts in 12 seconds.]",
+    "lanes.cart_cue": "[A body cart rolls past the marked door.]",
+    "lanes.spotted_cue": "[Footsteps speed up. Get out of the guard’s lantern light!]",
+    "lanes.notice_cue": "You folded a street notice into your coat. Bring it home to read.",
+    "lanes.time_left": "Time left",
+    "lanes.return_gate": "Return to the gate",
+    "lanes.watch_of": "%s’s run",
+    "lanes.bundles": "Bags",
+    "lanes.exposure": "Risk",
+    "lanes.key_bundle": "Supply bag",
+    "lanes.key_notice": "Street notice",
+    "lanes.key_exposure": "Risk zone",
+    "lanes.key_guard": "Guard",
+    "scav.report_title": "Night Trip Report",
+    "scav.escaped": "Home before sunrise",
+    "scav.dawn": "Home at sunrise",
+    "scav.caught": "Caught by the guards",
+    "scav.returned_sub": "Returned after 2 nights",
+    "scav.none": "Supplies found",
+    "scav.exposure": "Infection risk",
+    "scav.street_notice": "Street notice",
+    "tutorial.room.title": "Look around the room",
+    "tutorial.room.body": "Click people and objects to check your family and supplies. The spot marked Next opens today’s event. You can also open the notebook directly.",
+    "tutorial.ledger.title": "Read and choose",
+    "tutorial.ledger.body": "The left page shows the date, food, and family status. Read the event on the right, then pick what to do. Jump to choices scrolls straight to the options.",
+    "tutorial.rations.title": "Share the food",
+    "tutorial.rations.body": "Choose who gets a meal. Eating lowers Tiredness. Skipping a meal raises it, and Thomas’s fever adds extra strain. Check the preview, confirm meals, then move on 5 days.",
+    "state.t4_fever_persists": "My fever still hasn’t gone away. It feels worse tonight.",
+    "state.t4_note_persists": "The fever still hasn’t cleared. No one knows which way it will go.",
+    "state.t8_clearance_held": "The health inspector is keeping the house locked. I have to bring him another report on your family.",
+    "state.flag_baker": "You didn’t ask the baker to save sewing work for you.",
+    "state.flag_parish": "You didn’t ask the local council to check on you.",
+    "state.flag_joan": "You didn’t help Joan.",
+    "state.herbs_eased": "The fever herbs eased %s’s fever by one stage (a game rule, not a real historical cure).",
+    "state.herbs_none": "The herbs made the room smell pleasant, though nobody had a fever.",
+    "state.scav_caught": "The guards brought %s back empty-handed. Pike reported the rule break, so the house stays locked.",
+    "state.scav_dawn": "The guards changed shifts. %s dropped the bags and snuck home at sunrise.",
+    "state.scav_empty": "You slipped back inside quietly, without any supplies.",
+    "state.scav_home": "You slipped back inside quietly and put the supplies in the cupboard.",
+    "state.scav_shiver": "On the second night, %s started shivering. %s.",
+    "state.traveller.CH01": "Steady speed · holds 3 bags. If Margaret dies, the game ends.",
+    "state.traveller.CH02": "Slower · holds 4 bags. Infection risk is more likely to bring his fever back.",
+    "state.traveller.CH03": "Fast and harder to spot · holds 2 bags. Nell is a child—fever can be fatal for her.",
+    "state.unfit": "%s is too sick or tired to go out (severe fever or 7–8 Tiredness).",
+    "state.work_booked": "Sewing job lined up with the baker.",
+    "state.saved_reserve": "Two coins saved as an emergency fund.",
+    "state.needed_help": "Hit crisis earlier in quarantine",
+    "stock.hint.IT01": "One meal feeds one person. Joan may ask for one.",
+    "stock.hint.IT02": "Spend one for a gift or message. Keeping both builds savings.",
+    "stock.hint.IT03": "Light the lamp or sit with your family.",
+    "stock.hint.IT04": "Give it to Nell when she feels scared.",
+    "stock.hint.IT05": "Reusable. Share it between Thomas and Nell.",
+    "stock.hint.IT06": "Reusable. Needed for the baker’s sewing job later."
+  }
+}

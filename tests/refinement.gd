@@ -19,6 +19,7 @@ func _mutations() -> void:
 	var watch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RunContent.DEFAULT_PATH))
 	var reflection := REFLECTION.load_data()
 	_check(RunContent.validate(watch).is_empty() and not reflection.is_empty(), "Authored files validate")
+	_check(GameText.validate().is_empty(), "Simple English language pack validates")
 	var change := watch.duplicate(true)
 	change.encounters.pop_back()
 	_check(not RunContent.validate(change).is_empty(), "Missing encounter")
@@ -141,6 +142,27 @@ func _check_playtest_views() -> void:
 	await process_frame
 	_check(vp_rect.encloses(settings_panel.get_global_rect()) and settings_panel.global_position.y >= 24.0,
 		"Settings with SaveStatus stays inside viewport")
+
+	# Language toggle switches live between Old English (default) and Simple English, then resets cleanly.
+	_check(settings.language == settings.LANGUAGE_OLD and settings_view.get_node("%OldEnglish").button_pressed,
+		"Old English is selected by default")
+	settings_view.get_node("%SimpleEnglish").pressed.emit()
+	await process_frame
+	await process_frame
+	_check(settings.language == settings.LANGUAGE_SIMPLE and settings_view.get_node("%SimpleEnglish").button_pressed,
+		"Selecting Simple English updates settings")
+	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 12 meals · 0 chosen"),
+		"Live language switch updates the open ledger to Simple English")
+	_check_book_bounds(ledger, "Simple English rations ledger")
+	var simple_run := RunState.start_new()
+	_check(simple_run.snapshot().turn.title == "Locked Inside"
+		and "health inspector" in simple_run.snapshot().encounter.dialogue[0].text,
+		"Simple English applies to watch encounters")
+	settings_view.get_node("%OldEnglish").pressed.emit()
+	await process_frame
+	_check(settings.language == settings.LANGUAGE_OLD
+		and _has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 12 portions · 0 chosen"),
+		"Switching back restores Old English live")
 	app._pop_modal()
 	settings.reduce_motion = true
 

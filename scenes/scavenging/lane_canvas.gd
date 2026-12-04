@@ -132,7 +132,7 @@ func advance(delta: float, direction: Vector2) -> void:
 		_finish("dawn")
 		return
 	if seconds > 12 and remaining <= 12:
-		cue.emit("[A bell rings. The watch changes in twelve seconds.]", "SFX07")
+		cue.emit(GameText.ui("lanes.bell_cue", "[A bell rings. The watch changes in twelve seconds.]"), "SFX07")
 	for guard: Dictionary in guards:
 		_move_guard(guard, delta)
 		if guard.alert > 0 and guard.pos.distance_to(player) < 0.47 and _visible_to(guard.pos, player):
@@ -142,7 +142,7 @@ func advance(delta: float, direction: Vector2) -> void:
 		if player.distance_to(hazard) <= 1.15:
 			exposure = minf(100.0, exposure + delta * (4.0 + district.risk * 2))
 			if old_exposure == 0:
-				cue.emit("[A dead-cart passes the marked door.]", "SFX04")
+				cue.emit(GameText.ui("lanes.cart_cue", "[A dead-cart passes the marked door.]"), "SFX04")
 			break
 	for i in caches.size():
 		if i in collected or packed >= profile.capacity or player.distance_to(caches[i]) > 0.48:
@@ -157,7 +157,7 @@ func advance(delta: float, direction: Vector2) -> void:
 		cue.emit("%s × %d%s" % [item, amount, " · stained wrapping" if cache.tainted else " · packed"], "SFX05")
 	if not has_notice and player.distance_to(notice) < 0.48:
 		has_notice = true
-		cue.emit("Street notice folded into your coat. Bring it home to read it.", "SFX05")
+		cue.emit(GameText.ui("lanes.notice_cue", "Street notice folded into your coat. Bring it home to read it."), "SFX05")
 	if seconds != ceili(remaining) or old_exposure != ceili(exposure) or old_count != collected.size():
 		status_changed.emit()
 	queue_redraw()
@@ -219,7 +219,7 @@ func _move_guard(g: Dictionary, delta: float) -> void:
 	var target: Vector2 = g.route[g.next]
 	if sees:
 		if g.alert <= 0:
-			cue.emit("[Boots quicken. Break the watchman’s line of sight!]", "SFX02")
+			cue.emit(GameText.ui("lanes.spotted_cue", "[Boots quicken. Break the watchman’s line of sight!]"), "SFX02")
 		g.alert = 1.25
 		g.seen = player
 	if g.alert > 0:

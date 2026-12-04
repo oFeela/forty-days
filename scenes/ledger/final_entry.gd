@@ -17,20 +17,20 @@ static func ending(result: Dictionary, content: Dictionary, replay: Callable, me
 	for person: Dictionary in result.people:
 		var status: String = person.presence
 		if person.presence == "Home":
-			status = "%s · Weariness %d/%d" % [person.condition, person.weariness, RunState.MAX_WEARINESS]
+			status = "%s · %s %d/%d" % [person.condition, GameText.ui("ledger.weariness_word", "Weariness"), person.weariness, RunState.MAX_WEARINESS]
 		page.add_child(ENTRY.label("%s · %s" % [person.name, status]))
 		if not person.symptom.is_empty():
 			page.add_child(ENTRY.label(person.symptom, &"PaperCaption"))
 		if not person.first_help_date.is_empty():
 			page.add_child(ENTRY.label(
-				"Needed help during the watch · %s" % PAST_ENTRIES.date_label(person.first_help_date), &"PaperCaption"
+				"%s · %s" % [GameText.ui("state.needed_help", "Needed help during the watch"), PAST_ENTRIES.date_label(person.first_help_date)], &"PaperCaption"
 			))
 	for record: Dictionary in result.follow_ups:
 		page.add_child(ENTRY.label(record.record_label))
 	if result.work_booked:
-		page.add_child(ENTRY.label("Mending order booked."))
+		page.add_child(ENTRY.label(GameText.ui("state.work_booked", "Mending order booked.")))
 	if result.saved_reserve:
-		page.add_child(ENTRY.label("Two coins saved as a working reserve."))
+		page.add_child(ENTRY.label(GameText.ui("state.saved_reserve", "Two coins saved as a working reserve.")))
 	_add_trip_record(page, result.trip_journal, content.notes.household.stayed)
 	page.add_child(ENTRY.action("Play again", replay))
 	page.add_child(ENTRY.action("Main menu", menu))

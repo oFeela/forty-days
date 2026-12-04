@@ -36,8 +36,9 @@ static func row(id: String, count: int, paper: bool, show_usage_hint := false) -
 		amount += " " + item[1] + ("" if count == 1 else "s")
 	var quantity := _label("%s · %s" % [RunState.ITEM_NAMES[id], amount], &"PaperLabel" if paper else &"Label")
 	if show_usage_hint:
-		row.tooltip_text = item[2]
-		quantity.accessibility_description = item[2]
+		var hint := GameText.ui("stock.hint." + id, item[2])
+		row.tooltip_text = hint
+		quantity.accessibility_description = hint
 	prose.add_child(quantity)
 	return row
 

@@ -14,7 +14,7 @@ static func load_data() -> Dictionary:
 	if not problem.is_empty():
 		push_error("%s: %s" % [PATH, problem])
 		return {}
-	return json.data
+	return GameText.apply_reflection(json.data)
 
 
 static func validate(data: Variant) -> String:

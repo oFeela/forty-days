@@ -38,7 +38,7 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 				page.add_child(label(weariness_change(person_id, entry_event.weariness_deltas[person_id]), &"PaperCaption"))
 		add_sources(page, entry_event)
 	if snapshot.people[1].illness_stage == RunState.MAX_ILLNESS and encounter.actions.any(func(a): return a.get("illness_delta", 0) < 0):
-		page.add_child(label("Thomas is critically ill. Choose an action that eases his fever. Leaving him without care can end his life.", &"LedgerSubheading"))
+		page.add_child(label(GameText.ui("ledger.thomas_critical_warn", "Thomas is critically ill. Choose an action that eases his fever. Leaving him without care can end his life."), &"LedgerSubheading"))
 	var cue: Dictionary = encounter.get("cue", {})
 	if not cue.get("caption", "").is_empty():
 		page.add_child(label(cue.caption, &"PaperCaption"))
@@ -80,12 +80,16 @@ static func scavenging_report(record: Dictionary) -> Control:
 	var heading := VBoxContainer.new()
 	heading.add_theme_constant_override(&"separation", 0)
 	page.add_child(heading)
-	heading.add_child(label(record.title, &"SpeakerName"))
-	var outcomes := {"escaped": "Home before dawn", "dawn": "Home at daybreak", "caught": "Caught by the watch"}
+	heading.add_child(label(GameText.ui("scav.report_title", record.title), &"SpeakerName"))
+	var outcomes := {
+		"escaped": GameText.ui("scav.escaped", "Home before dawn"),
+		"dawn": GameText.ui("scav.dawn", "Home at daybreak"),
+		"caught": GameText.ui("scav.caught", "Caught by the watch"),
+	}
 	heading.add_child(label(outcomes.get(record.outcome, "Back at the house"), &"LedgerHeading"))
 	var route := str(record.record_label).trim_suffix(" · Returned after two nights")
 	heading.add_child(label(route, &"PaperDate"))
-	heading.add_child(label("Returned after two nights", &"PaperCaption"))
+	heading.add_child(label(GameText.ui("scav.returned_sub", "Returned after two nights"), &"PaperCaption"))
 	var tally_rule := rule()
 	tally_rule.custom_minimum_size.y = 2
 	page.add_child(tally_rule)
@@ -95,16 +99,16 @@ static func scavenging_report(record: Dictionary) -> Control:
 	tally.add_theme_constant_override(&"v_separation", 2)
 	page.add_child(tally)
 	if record.stock_deltas.is_empty():
-		_report_tally(tally, "Supplies added", "None")
+		_report_tally(tally, GameText.ui("scav.none", "Supplies added"), "None")
 	for item: String in record.stock_deltas:
 		_report_tally(tally, RunState.ITEM_NAMES[item], signed(record.stock_deltas[item]))
 	for id: String in record.weariness_deltas:
-		_report_tally(tally, "Weariness", signed(record.weariness_deltas[id]))
-	_report_tally(tally, "Exposure", "%d / 100" % record.exposure)
+		_report_tally(tally, GameText.ui("ledger.weariness_word", "Weariness"), signed(record.weariness_deltas[id]))
+	_report_tally(tally, GameText.ui("scav.exposure", "Exposure"), "%d / 100" % record.exposure)
 	page.add_child(tally_rule.duplicate())
 	page.add_child(label(record.note))
 	if record.has("street_notice"):
-		page.add_child(label("Street notice", &"LedgerSubheading"))
+		page.add_child(label(GameText.ui("scav.street_notice", "Street notice"), &"LedgerSubheading"))
 		page.add_child(label(record.street_notice))
 	add_sources(page, record)
 	return page
@@ -126,7 +130,7 @@ static func reaction(snapshot: Dictionary) -> Control:
 	page.add_theme_constant_override(&"separation", 12)
 	var result: Dictionary = snapshot.result
 	page.add_child(label(result.title, &"LedgerHeading"))
-	page.add_child(label("You chose", &"SpeakerName"))
+	page.add_child(label(GameText.ui("ledger.you_chose", "You chose"), &"SpeakerName"))
 	page.add_child(label(result.response))
 	page.add_child(rule())
 	add_line(page, result.reaction, {})
@@ -137,11 +141,11 @@ static func reaction(snapshot: Dictionary) -> Control:
 		if result.weariness_deltas[id] != 0:
 			changes.append(weariness_change(id, result.weariness_deltas[id]))
 	if result.get("illness_delta", 0) < 0:
-		changes.append("Thomas’s fever eased.")
+		changes.append(GameText.ui("ledger.thomas_eased", "Thomas’s fever eased."))
 	elif result.get("illness_delta", 0) > 0:
-		changes.append("Thomas’s fever got worse.")
+		changes.append(GameText.ui("ledger.thomas_worse", "Thomas’s fever got worse."))
 	if not changes.is_empty():
-		page.add_child(label("What changed", &"LedgerSubheading"))
+		page.add_child(label(GameText.ui("ledger.what_changed", "What changed"), &"LedgerSubheading"))
 		for change in changes:
 			page.add_child(label(change))
 	var evidence := evidence_panel(snapshot.encounter)
@@ -156,24 +160,24 @@ static func turn_close(snapshot: Dictionary) -> Control:
 	page.add_theme_constant_override(&"separation", 12)
 	var result: Dictionary = snapshot.result
 	var month := "September" if result.date.substr(5, 2) == "09" else "October"
-	page.add_child(label("Five days pass", &"LedgerHeading"))
-	page.add_child(label("Through %d %s 1665" % [int(result.date.right(2)), month], &"PaperDate"))
-	page.add_child(label("Food eaten: %d · Food left: %d" % [result.food_spent, result.food_left]))
+	page.add_child(label(GameText.ui("ledger.five_days_pass", "Five days pass"), &"LedgerHeading"))
+	page.add_child(label(GameText.ui("ledger.through_date", "Through %d %s 1665") % [int(result.date.right(2)), month], &"PaperDate"))
+	page.add_child(label(GameText.ui("ledger.food_tally", "Food eaten: %d · Food left: %d") % [result.food_spent, result.food_left]))
 	for row: Dictionary in result.rows:
 		page.add_child(rule())
 		page.add_child(label("%s · %s" % [row.name, row.status]))
 		if row.has("weariness_after"):
-			page.add_child(label("Weariness %d → %d" % [row.weariness_before, row.weariness_after], &"PaperCaption"))
+			page.add_child(label("%s %d → %d" % [GameText.ui("ledger.weariness_word", "Weariness"), row.weariness_before, row.weariness_after], &"PaperCaption"))
 		if row.get("needs_help", false) and not row.get("died", false) and not row.get("left", false):
-			var message := "%s has reached the end of their strength." if row.first_help else "%s is still at the end of their strength."
+			var message := GameText.ui("ledger.crisis_first", "%s has reached the end of their strength.") if row.first_help else GameText.ui("ledger.crisis_still", "%s is still at the end of their strength.")
 			page.add_child(label(message % row.name))
-			page.add_child(label("If their Weariness stays at 8 through the next five days, they may die or leave.", &"PaperCaption"))
+			page.add_child(label(GameText.ui("ledger.crisis_hint", "If their Weariness stays at 8 through the next five days, they may die or leave."), &"PaperCaption"))
 		if row.get("illness_load", 0) > 0:
-			page.add_child(label("%s’s fever added %d Weariness." % [row.name, row.illness_load], &"PaperCaption"))
+			page.add_child(label(GameText.ui("ledger.fever_load", "%s’s fever added %d Weariness.") % [row.name, row.illness_load], &"PaperCaption"))
 		if row.get("died", false) or row.get("fatal_fever", false):
-			page.add_child(label("%s died during the night." % row.name))
+			page.add_child(label(GameText.ui("ledger.died_night", "%s died during the night.") % row.name))
 		elif row.get("left", false):
-			page.add_child(label("%s left to seek help beyond the boards." % row.name))
+			page.add_child(label(GameText.ui("ledger.left_boards", "%s left to seek help beyond the boards.") % row.name))
 		elif row.has("fever_after") and row.fever_after != row.fever:
 			page.add_child(label("Fever · stage %d → %d" % [row.fever, row.fever_after]))
 	return page
@@ -250,7 +254,9 @@ static func add_line(page: Control, line: Dictionary, shown: Dictionary) -> void
 	block.add_theme_constant_override(&"separation", 4)
 	var first := not shown.has(speaker_id)
 	shown[speaker_id] = true
-	var speaker := label(SPEAKER_ROLES.get(speaker_id, SPEAKERS[speaker_id]) if first else SPEAKERS[speaker_id], &"SpeakerName")
+	var default_role: String = SPEAKER_ROLES.get(speaker_id, SPEAKERS[speaker_id])
+	var role_label: String = GameText.ui("speaker." + speaker_id, default_role) if first else SPEAKERS[speaker_id]
+	var speaker := label(role_label, &"SpeakerName")
 	var image := portrait(speaker_id, PORTRAIT_SIZE) if first else null
 	if image == null:
 		block.add_child(speaker)
@@ -283,7 +289,7 @@ static func stock_change(item_id: String, amount: int) -> String:
 
 
 static func weariness_change(person_id: String, amount: int) -> String:
-	return "%s · Weariness %s" % [RunState.HOUSEHOLD[person_id], signed(amount)]
+	return "%s · %s %s" % [RunState.HOUSEHOLD[person_id], GameText.ui("ledger.weariness_word", "Weariness"), signed(amount)]
 
 
 static func add_sources(page: Control, record: Dictionary) -> void:

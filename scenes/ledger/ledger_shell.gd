@@ -44,7 +44,10 @@ func _ready() -> void:
 
 func present_account(snapshot: Dictionary) -> void:
 	_date.text = snapshot.result.date_label if snapshot.phase == RunState.Phase.ENDING else snapshot.turn.date_label
-	_food.text = "Food · %d portions" % snapshot.stock[RunState.FOOD]
+	_food.text = GameText.ui("ledger.food_portions", "Food · %d portions") % snapshot.stock[RunState.FOOD]
+	if _history_button.visible:
+		_return_button.text = GameText.ui("ledger.look_around", "Look around")
+		_history_button.text = GameText.ui("ledger.past_entries", "Past entries")
 	_clear(_people)
 	for person: Dictionary in snapshot.people:
 		var status: String = person.presence
@@ -59,7 +62,7 @@ func present_account(snapshot: Dictionary) -> void:
 
 func present_intro(stock: Dictionary) -> void:
 	_date.text = "19 September 1665"
-	_food.text = "Starting supplies"
+	_food.text = GameText.ui("intro.supplies_label", "Starting supplies")
 	_clear(_people)
 	for id: String in RunContent.ITEM_IDS:
 		_people.add_child(STOCK.row(id, stock[id], true))
