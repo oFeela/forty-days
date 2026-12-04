@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/ui/fonts/source_sans_3_semibold.ttf" id="1"]
+[ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.95, 0.89, 0.77, 1)

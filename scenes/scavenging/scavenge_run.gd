@@ -1,6 +1,6 @@
 extends "res://scenes/scavenging/night_sheet.gd"
 
-const FIGURES := preload("res://assets/ui/fonts/source_sans_3_semibold.ttf")
+const FIGURES := preload("res://assets/ui/fonts/eb_garamond_semibold.tres")
 const LANES := preload("res://scenes/scavenging/lane_canvas.gd")
 const INK := Color("#30271e")
 const DEEP_TEAL := Color("#315953")

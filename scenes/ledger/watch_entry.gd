@@ -117,7 +117,7 @@ static func _report_tally(tally: GridContainer, name: String, amount: String) ->
 	entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tally.add_child(entry)
 	var value := label(amount)
-	value.add_theme_font_override(&"font", preload("res://assets/ui/fonts/source_sans_3_semibold.ttf"))
+	value.add_theme_font_override(&"font", preload("res://assets/ui/fonts/eb_garamond_semibold.tres"))
 	value.autowrap_mode = TextServer.AUTOWRAP_OFF
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tally.add_child(value)

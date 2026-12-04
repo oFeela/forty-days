@@ -24,6 +24,10 @@ UserSettings="*res://scenes/settings/user_settings.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 
+[gui]
+
+theme/custom="res://assets/ui/ui01_forty_days_theme.tres"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

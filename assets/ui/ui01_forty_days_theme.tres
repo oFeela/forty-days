@@ -1,7 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://tee0xkjmk1iy"]
 
-[ext_resource type="FontFile" uid="uid://cisip06ksvu0b" path="res://assets/ui/fonts/source_sans_3_regular.ttf" id="1_regular"]
-[ext_resource type="FontFile" uid="uid://btwf7nx08kr8a" path="res://assets/ui/fonts/source_sans_3_semibold.ttf" id="2_semibold"]
+[ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_regular.tres" id="1_regular"]
 [ext_resource type="FontVariation" path="res://assets/ui/fonts/eb_garamond_semibold.tres" id="3_eb_semibold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_disabled"]
@@ -224,7 +223,7 @@ Button/colors/font_hover_color = Color(0.9373, 0.8863, 0.8, 1)
 Button/colors/font_hover_pressed_color = Color(0.9373, 0.8863, 0.8, 1)
 Button/colors/font_pressed_color = Color(0.9373, 0.8863, 0.8, 1)
 Button/font_sizes/font_size = 22
-Button/fonts/font = ExtResource("2_semibold")
+Button/fonts/font = ExtResource("3_eb_semibold")
 Button/styles/disabled = SubResource("StyleBoxFlat_button_disabled")
 Button/styles/focus = SubResource("StyleBoxFlat_button_focus")
 Button/styles/hover = SubResource("StyleBoxFlat_button_hover")
@@ -247,14 +246,14 @@ ModalHeading/fonts/font = ExtResource("3_eb_semibold")
 ModalSubheading/base_type = &"Label"
 ModalSubheading/colors/font_color = Color(0.7882, 0.7216, 0.6275, 1)
 ModalSubheading/font_sizes/font_size = 18
-ModalSubheading/fonts/font = ExtResource("2_semibold")
+ModalSubheading/fonts/font = ExtResource("3_eb_semibold")
 NeedsHelpBadge/base_type = &"Label"
 NeedsHelpBadge/font_sizes/font_size = 18
-NeedsHelpBadge/fonts/font = ExtResource("2_semibold")
+NeedsHelpBadge/fonts/font = ExtResource("3_eb_semibold")
 NeedsHelpBadge/styles/normal = SubResource("StyleBoxFlat_needs_help")
 NextBadge/base_type = &"Label"
 NextBadge/font_sizes/font_size = 18
-NextBadge/fonts/font = ExtResource("2_semibold")
+NextBadge/fonts/font = ExtResource("3_eb_semibold")
 NextBadge/styles/normal = SubResource("StyleBoxFlat_next")
 NoticePanel/base_type = &"PanelContainer"
 NoticePanel/styles/panel = SubResource("StyleBoxFlat_notice")
@@ -268,7 +267,7 @@ PaperButton/colors/font_hover_color = Color(0.1451, 0.1137, 0.098, 1)
 PaperButton/colors/font_hover_pressed_color = Color(0.1451, 0.1137, 0.098, 1)
 PaperButton/colors/font_pressed_color = Color(0.1451, 0.1137, 0.098, 1)
 PaperButton/font_sizes/font_size = 22
-PaperButton/fonts/font = ExtResource("2_semibold")
+PaperButton/fonts/font = ExtResource("3_eb_semibold")
 PaperButton/styles/disabled = SubResource("StyleBoxFlat_paper_disabled")
 PaperButton/styles/focus = SubResource("StyleBoxFlat_paper_focus")
 PaperButton/styles/hover = SubResource("StyleBoxFlat_paper_hover")
@@ -306,7 +305,7 @@ RationCheck/styles/pressed = SubResource("StyleBoxFlat_paper_pressed")
 SpeakerName/base_type = &"PaperLabel"
 SpeakerName/colors/font_color = Color(0.3373, 0.2196, 0.1451, 1)
 SpeakerName/font_sizes/font_size = 18
-SpeakerName/fonts/font = ExtResource("2_semibold")
+SpeakerName/fonts/font = ExtResource("3_eb_semibold")
 StationLabel/base_type = &"Label"
 StationLabel/font_sizes/font_size = 18
 StationLabel/fonts/font = ExtResource("3_eb_semibold")
