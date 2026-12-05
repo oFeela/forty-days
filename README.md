@@ -12,7 +12,7 @@
 
 ## Summary
 
-London, September 1665. You are Margaret Ward, a mender near Cheapside. When your husband Thomas develops a fever, Pike the watchman locks the front door. You, Thomas and your daughter Nell have twelve portions of food between you. Your mending ledger becomes a record of how the three of you get by.
+London, September 1665. You are Margaret Ward, a mender near Cheapside. When your husband Thomas develops a fever, Pike the watchman locks the front door. You, Thomas and your daughter Nell have nine portions of food between you. Your mending ledger becomes a record of how the three of you get by.
 
 | In the ledger | What you decide |
 |---|---|
@@ -24,7 +24,7 @@ London, September 1665. You are Margaret Ward, a mender near Cheapside. When you
 
 The story spans up to eight five-day watches. Open the ledger to make a decision, see what changed and serve rations. You can put it down to visit the bedside or check the cupboard. At the end, the ledger records who remains and whether the parish has cleared the house.
 
-<img src="docs/gameplay/ward-house.png" alt="The Ward family's room near Cheapside" width="49%"> <img src="docs/gameplay/mending-ledger.png" alt="The first ledger entry, with twelve food portions and Pike at the door" width="49%">
+<img src="docs/gameplay/ward-house.png" alt="The Ward family's room near Cheapside" width="49%"> <img src="docs/gameplay/mending-ledger.png" alt="The household's supplies beside the first ledger entry about Pike at the door" width="49%">
 
 ## 2 · London, after dark
 

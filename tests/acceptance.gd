@@ -43,7 +43,7 @@ func _check_start() -> void:
 	var original := RunState.start_new().snapshot()
 	var replay := RunState.start_new()
 	var start := replay.snapshot()
-	_check(start.stock.keys() == RunContent.ITEM_IDS and start.stock.values() == [12, 2, 1, 1, 1, 1],
+	_check(start.stock.keys() == RunContent.ITEM_IDS and start.stock.values() == [9, 2, 1, 1, 1, 1],
 		"Fresh stock and order")
 	_check(start.people.map(func(person): return person.id) == [M, T, N], "Fresh household and order")
 	_check(_weariness(start.people) == [1, 3, 1], "Fresh Weariness")
@@ -119,10 +119,10 @@ func _check_rations() -> void:
 
 
 func _check_stay_routes() -> void:
-	# A household can survive on twelve portions with care and uneven meals.
+	# Keep all three home for eight watches on the opening pantry alone.
 	var run := RunState.start_new()
 	var choices := ["E01.A", "E02.C", "E03.B", "E04.A", "E05.E", "E06.A", "E07.C", "E08.B"]
-	var meals := [[M,T], [M,N], [T], [M,N], [T], [M,N], [T], [N]]
+	var meals := [[T], [M,N], [T], [M], [T], [M,N], [], [N]]
 	for i in 8:
 		var before := run.snapshot()
 		_check(before.turn.start_day == i * 5 + 1 and before.encounter.id == "E%02d" % (i + 1), "Eight dated encounters")

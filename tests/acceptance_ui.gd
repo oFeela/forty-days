@@ -206,7 +206,7 @@ func _prepare_trip() -> RunState:
 	for turn in range(1, 5):
 		_commit(run, "E%02d.A" % turn)
 		_commit(run, RunState.CONTINUE)
-		_commit(run, RunState.COMMIT_RATIONS, ["CH01", "CH02", "CH03"] if turn < 4 else ["CH02"])
+		_commit(run, RunState.COMMIT_RATIONS, ["CH01", "CH02"] if turn < 4 else ["CH02"])
 		_commit(run, RunState.CONTINUE)
 	_commit(run, "E05.D")
 	_commit(run, RunState.CONTINUE)
