@@ -32,12 +32,13 @@ const TRAVELERS := {
 const THOMAS := "CH02"
 ## Why a choice is locked, in words that point back to the earlier decision.
 const MISSING_FLAG_REASONS := {
-	"word_sent_to_baker": "You didn't ask the baker to keep work for you.",
-	"parish_follow_up_requested": "You didn't ask the parish to check on you.",
-	"joan_helped": "You didn't help Joan.",
+	"word_sent_to_baker": "You didn’t ask the baker to keep work for you.",
+	"parish_follow_up_requested": "You didn’t ask the parish to check on you.",
+	"joan_helped": "You didn’t help Joan.",
 }
 
 var _content: RunContent
+var _content_path: String = RunContent.DEFAULT_PATH
 var _stock := START_STOCK.duplicate()
 var _people: Dictionary = {}
 var _flags: Dictionary = {}
@@ -45,6 +46,8 @@ var _history: Array[Dictionary] = []
 var _entry_events: Array[Dictionary] = []
 var _turn: Dictionary
 var _turn_number := 0
+var _t4_fever_persisted := false
+var _t8_held_on_entry := false
 var _encounter: Dictionary
 var _phase := Phase.ENCOUNTER
 var _result: Dictionary = {}
@@ -67,6 +70,7 @@ static func start_new(content_path: String = RunContent.DEFAULT_PATH, forced_tri
 		return null
 	var run := RunState.new()
 	run._content = content
+	run._content_path = content_path
 	run._forced_trip_roll = forced_trip_roll
 	run._trip_rng.randomize()
 	for id: String in RunContent.HOUSEHOLD_IDS:
@@ -266,6 +270,33 @@ func _date_label(date: String) -> String:
 	return "%d %s 1665" % [int(date.right(2)), month]
 
 
+func reload_language() -> void:
+	var updated := RunContent.load_file(_content_path)
+	if updated == null:
+		return
+	_content = updated
+	if _turn_number >= 1:
+		_turn = _content.turn(_turn_number)
+		_encounter = _content.encounter(_turn.encounter_id)
+		_apply_turn_dialogue_adaptations(_turn_number, _t4_fever_persisted, _t8_held_on_entry)
+
+
+func _apply_turn_dialogue_adaptations(number: int, fever_persisted: bool, held_on_entry: bool) -> void:
+	if number == 4 and fever_persisted:
+		_encounter.dialogue[0].text = GameText.ui("state.t4_fever_persists", "The fever has not left me. It feels sharper tonight.")
+		_encounter.note = GameText.ui("state.t4_note_persists", "The fever has not eased. No one knows which way it will go.")
+	if number == 8 and held_on_entry:
+		_encounter.dialogue = [{"speaker_id": "CH04", "text": GameText.ui("state.t8_clearance_held", "The examiner has held the clearance. I must bring him another account of this house.")}]
+	if _people["CH03"].presence != "Home":
+		_adapt_for_nells_absence()
+	if _people["CH01"].presence != "Home":
+		_adapt_for_margarets_absence()
+	var thomas_now: Dictionary = _people[THOMAS]
+	var critical_line: Dictionary = _encounter.get("critical_line", {})
+	if thomas_now.presence == "Home" and thomas_now.illness_stage >= MAX_ILLNESS and not critical_line.is_empty():
+		_encounter.dialogue.append(critical_line.duplicate(true))
+
+
 func _open_turn(number: int) -> void:
 	_turn_number = number
 	_map_used = false
@@ -276,21 +307,16 @@ func _open_turn(number: int) -> void:
 	_result = {}
 	_entry_events.clear()
 	var thomas: Dictionary = _people[THOMAS]
+	var thomas_fever_before: int = thomas.illness_stage
+	var held_before_flare := _breach_reported or _people.values().any(func(p): return p.presence == "Deceased" or (p.presence == "Home" and p.illness_stage > 0))
+	_t4_fever_persisted = number == 4 and thomas_fever_before > 0
+	_t8_held_on_entry = number == 8 and held_before_flare
 	if number in [4, 6, 8] and thomas.presence == "Home":
 		if thomas.illness_stage == 0:
 			_set_illness_stage(1)
 		_clearance_held = true
 	_resolve_entry_follow_ups()
-	if number == 8 and (_clearance_held or _people[THOMAS].illness_stage > 0):
-		_encounter.dialogue = [{"speaker_id": "CH04", "text": "The examiner has held the clearance. I must bring him another account of this house."}]
-	if _people["CH03"].presence != "Home":
-		_adapt_for_nells_absence()
-	if _people["CH01"].presence != "Home":
-		_adapt_for_margarets_absence()
-	var thomas_now: Dictionary = _people[THOMAS]
-	var critical_line: Dictionary = _encounter.get("critical_line", {})
-	if thomas_now.presence == "Home" and thomas_now.illness_stage >= MAX_ILLNESS and not critical_line.is_empty():
-		_encounter.dialogue.append(critical_line.duplicate(true))
+	_apply_turn_dialogue_adaptations(number, _t4_fever_persisted, _t8_held_on_entry)
 
 
 ## When the keeper of the book has left, Pike records the surviving household.
@@ -319,8 +345,10 @@ func _adapt_for_nells_absence() -> void:
 	for choice: Dictionary in _encounter.actions:
 		if choice.id == "E05.A" or choice.id == "E06.C":
 			choice.reaction = {"speaker_id": "CH01", "text": "I draw my chair closer to the lamp."}
+		if choice.id == "E06.C":
+			choice.label = "Light the lamp and sit with Thomas"
 		if choice.id in ["E03.A", "E03.B"]:
-			choice.reaction = {"speaker_id": "CH05", "text": "I'll remember what you spared for me."}
+			choice.reaction = {"speaker_id": "CH05", "text": "I’ll remember what you spared for me."}
 
 
 func _can_open_map() -> bool:
@@ -329,12 +357,12 @@ func _can_open_map() -> bool:
 
 func _preview_departure(details: Dictionary) -> Dictionary:
 	if not _content.districts.has(details.get("district")) or not _people.has(details.get("person")):
-		return _blocked("invalid_route", "Choose a district and a traveler.")
+		return _blocked("invalid_route", "Choose a district and a traveller.")
 	var p: Dictionary = _people[details.person]
 	if p.presence != "Home":
 		return _blocked("absent", "%s · %s" % [p.name, p.presence])
 	if p.illness_stage >= MAX_ILLNESS or p.weariness >= 7:
-		return _blocked("unfit", "%s cannot walk the lanes with critical fever or Weariness 7–8." % p.name)
+		return _blocked("unfit", GameText.ui("state.unfit", "%s cannot walk the lanes with critical fever or Weariness 7–8.") % p.name)
 	return {"ok": true}
 
 
@@ -368,20 +396,20 @@ func _settle_outing(d: Dictionary, packed: Dictionary) -> void:
 	if caught:
 		_breach_reported = true
 		_clearance_held = true
-		notes.append("The watch brought %s back empty-handed. Pike reported the breach. Clearance is held." % traveler.name)
+		notes.append(GameText.ui("state.scav_caught", "The watch brought %s back empty-handed. Pike reported the breach. Clearance is held.") % traveler.name)
 	elif not escaped:
-		notes.append("The watch changed. %s dropped the bundles and slipped home at dawn." % traveler.name)
+		notes.append(GameText.ui("state.scav_dawn", "The watch changed. %s dropped the bundles and slipped home at dawn.") % traveler.name)
 	elif d.caches.is_empty():
-		notes.append("The latch lifted quietly. No provisions came back.")
+		notes.append(GameText.ui("state.scav_empty", "The latch lifted quietly. No provisions came back."))
 	else:
-		notes.append("The latch lifted quietly. The bundles are in the cupboard.")
+		notes.append(GameText.ui("state.scav_home", "The latch lifted quietly. The bundles are in the cupboard."))
 	var weariness := _change_weariness(id, 3 if caught else 1)
 	if d.exposure > 0:
 		var chance := mini(95, d.exposure + (15 if id == THOMAS else 0))
 		var roll := _forced_trip_roll if _forced_trip_roll > 0 else _trip_rng.randi_range(1, 100)
 		if roll <= chance:
 			_set_illness_stage(traveler.illness_stage + 1, id)
-			notes.append("On the second night %s began to shiver. %s." % [traveler.name, traveler.symptom])
+			notes.append(GameText.ui("state.scav_shiver", "On the second night %s began to shiver. %s.") % [traveler.name, traveler.symptom])
 	if escaped:
 		for index: int in d.caches:
 			var cache: Dictionary = district.loot[index]
@@ -392,9 +420,9 @@ func _settle_outing(d: Dictionary, packed: Dictionary) -> void:
 						patient = member
 				if patient.illness_stage > 0:
 					_set_illness_stage(patient.illness_stage - 1, patient.id)
-					notes.append("The herbs eased %s’s fever by one stage (game rule)." % patient.name)
+					notes.append(GameText.ui("state.herbs_eased", "The herbs eased %s’s fever by one stage (a game rule, not a historical cure).") % patient.name)
 				else:
-					notes.append("The herbs scented the room. No one had a fever.")
+					notes.append(GameText.ui("state.herbs_none", "The herbs scented the room. No one had a fever."))
 			else:
 				_stock[cache.item] += packed[index]
 				deltas[cache.item] = deltas.get(cache.item, 0) + packed[index]
@@ -531,10 +559,14 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 		return _blocked("absent", "Nell is no longer in the house.")
 	for flag: String in choice.requires_flags:
 		if not _flags.has(flag):
-			return _blocked("missing_flag", MISSING_FLAG_REASONS.get(flag, "This depends on an earlier choice you didn't make."))
+			var flag_key: String = {"word_sent_to_baker": "state.flag_baker", "parish_follow_up_requested": "state.flag_parish", "joan_helped": "state.flag_joan"}.get(flag, "")
+			var reason: String = MISSING_FLAG_REASONS.get(flag, "This depends on an earlier choice you didn’t make.")
+			if not flag_key.is_empty():
+				reason = GameText.ui(flag_key, reason)
+			return _blocked("missing_flag", reason)
 	for item_id: String in choice.requires_stock:
 		if _stock[item_id] < choice.requires_stock[item_id]:
-			return _blocked("insufficient_stock", "You don't have what this needs.")
+			return _blocked("insufficient_stock", "You don’t have what this needs.")
 	for person_id: String in choice.get("requires_weariness_below", {}):
 		var threshold := int(choice.requires_weariness_below[person_id])
 		if _people[person_id].weariness >= threshold:
@@ -546,7 +578,7 @@ func _preview_choice(choice: Dictionary) -> Dictionary:
 	for item_id: String in choice.stock_costs:
 		var cost := int(choice.stock_costs[item_id])
 		if _stock[item_id] < cost:
-			return _blocked("insufficient_stock", "You don't have enough for this.")
+			return _blocked("insufficient_stock", "You don’t have enough for this.")
 		stock_deltas[item_id] = -cost
 	var illness_before: int = _people[THOMAS].illness_stage
 	var illness_delta := clampi(illness_before + int(choice.get("illness_delta", 0)), 0, MAX_ILLNESS) - illness_before

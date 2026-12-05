@@ -76,10 +76,11 @@ func show_card(index: int) -> void:
 	var last := _index == CARDS.size() - 1
 	_street.visible = card.place == "street"
 	_room.visible = not _street.visible
-	_kicker.text = card.kicker
-	_text.text = card.text
+	_kicker.text = GameText.ui("opening.%d.kicker" % _index, card.kicker)
+	_text.text = GameText.ui("opening.%d.text" % _index, card.text)
 	_progress.text = "%d of %d" % [_index + 1, CARDS.size()]
-	_next.text = "See what we have" if last else "Next"
+	_next.text = GameText.ui("opening.last", "See what we have") if last else GameText.ui("opening.next", "Next")
+	_skip.text = GameText.ui("opening.skip", "Skip")
 	_skip.visible = not last
 	if last and not _next.has_focus():
 		_next.grab_focus()
@@ -91,6 +92,10 @@ func show_card(index: int) -> void:
 		_card.modulate.a = 0.0
 		_fade = create_tween()
 		_fade.tween_property(_card, "modulate:a", 1.0, FADE_SECONDS)
+
+
+func refresh_language() -> void:
+	show_card(_index)
 
 
 func advance() -> void:

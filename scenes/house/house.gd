@@ -37,6 +37,14 @@ var _ledger_seen := false
 func _ready() -> void:
 	var empty := StyleBoxEmpty.new()
 	_table_note.text = TABLE_NOTE
+	var ledger_focus := Panel.new()
+	ledger_focus.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ledger_focus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ledger_focus.visible = false
+	ledger_focus.add_theme_stylebox_override(&"panel", get_theme_stylebox(&"focus", &"Button"))
+	_ledger_button.add_child(ledger_focus)
+	_ledger_button.focus_entered.connect(ledger_focus.show)
+	_ledger_button.focus_exited.connect(ledger_focus.hide)
 	var focus_order: Array[Control] = [_ledger_button, _history_button, _pause_button]
 	for button: Button in _hotspots.get_children():
 		var id: String = button.get_meta("target_id")
@@ -76,8 +84,12 @@ func present(snapshot: Dictionary, reduce_motion := false) -> void:
 
 
 func _render() -> void:
+	_table_note.text = GameText.ui("room.table_note", TABLE_NOTE)
+	_history_button.text = GameText.ui("room.past_entries_btn", "Past entries")
+	if _spots.has("ST05"):
+		_spots["ST05"].accessibility_description = _table_note.text
 	_room.present(_snapshot, _reduce_motion)
-	_date.text = "Days %d–%d  ·  %s" % [
+	_date.text = "Days %d–%d · %s" % [
 		_snapshot.turn.start_day, _snapshot.turn.end_day, _snapshot.turn.date_label,
 	]
 	if _snapshot.phase == RunState.Phase.ENDING:
@@ -86,6 +98,12 @@ func _render() -> void:
 				and ResourceLoader.exists(WardRoom.THOMAS_AT_THRESHOLD):
 			_spots["CH02"].position = Vector2(1072, 400)
 			_spots["CH02"].size = Vector2(120, 220)
+			var thomas_tags: HBoxContainer = _spots["CH02"].get_node("Tags")
+			thomas_tags.anchor_left = 1.0
+			thomas_tags.anchor_right = 1.0
+			thomas_tags.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			thomas_tags.offset_left = -200.0
+			thomas_tags.offset_right = -4.0
 	_refresh_ledger_label()
 	_active_station = ""
 	if _snapshot.phase == RunState.Phase.ENCOUNTER:
@@ -95,7 +113,10 @@ func _render() -> void:
 
 	for id: String in RunContent.STATION_IDS:
 		var is_active := id == _active_station
-		var label: String = ENCOUNTER_LABELS.get(id, _labels[id]) if is_active else _labels[id]
+		var base_label: String = GameText.ui("room.open_ledger_tag", _labels[id]) if id == "ST05" else _labels[id]
+		var active_key: String = {"ST01": "room.read_door", "ST03": "room.read_bed", "ST04": "room.read_window"}.get(id, "")
+		var active_label: String = GameText.ui(active_key, ENCOUNTER_LABELS.get(id, base_label)) if not active_key.is_empty() else base_label
+		var label: String = active_label if is_active else base_label
 		_set_tag(id, label, "Next" if is_active else "", &"NextBadge")
 	for person: Dictionary in _snapshot.people:
 		var status := ""
@@ -178,10 +199,10 @@ func set_ledger_open(is_open: bool) -> void:
 func _refresh_ledger_label() -> void:
 	var label := ""
 	if _snapshot.phase == RunState.Phase.ENDING:
-		label = "Read the final ledger"
+		label = GameText.ui("room.read_final", "Read the final ledger")
 	else:
 		var seen: bool = _ledger_seen or _snapshot.phase != RunState.Phase.ENCOUNTER
-		label = "Return to ledger" if seen else "Open today’s ledger"
+		label = GameText.ui("room.return_ledger", "Return to ledger") if seen else GameText.ui("room.open_today", "Open today’s ledger")
 	_ledger_button.accessibility_name = label
 	_ledger_button.tooltip_text = label
 

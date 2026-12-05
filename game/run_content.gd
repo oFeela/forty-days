@@ -40,19 +40,21 @@ static func load_file(path: String = DEFAULT_PATH) -> RunContent:
 		push_error("%s: %s" % [path, error])
 		return null
 
+	var localized_watch: Dictionary = GameText.apply_watch(json.data)
 	var content := RunContent.new()
-	content._turns = json.data.turns
-	for encounter: Dictionary in json.data.encounters:
+	content._turns = localized_watch.turns
+	for encounter: Dictionary in localized_watch.encounters:
 		content._encounters[encounter.id] = encounter
-	for follow_up: Dictionary in json.data.get("follow_ups", []):
+	for follow_up: Dictionary in localized_watch.get("follow_ups", []):
 		content._follow_ups[follow_up.id] = follow_up
 	var city: Variant = JSON.parse_string(FileAccess.get_file_as_string(DISTRICTS_PATH))
 	error = validate_scavenging(city)
 	if not error.is_empty():
 		push_error("%s: %s" % [DISTRICTS_PATH, error])
 		return null
-	content.margins = city.margins
-	for district: Dictionary in city.districts:
+	var localized_city: Dictionary = GameText.apply_scavenging(city)
+	content.margins = localized_city.margins
+	for district: Dictionary in localized_city.districts:
 		content.districts[district.id] = district
 	return content
 

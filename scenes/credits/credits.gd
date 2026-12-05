@@ -62,7 +62,7 @@ func _open_link(url: Variant) -> void:
 
 
 func _copy_focused_link(event: InputEvent, url: String, link: Button) -> void:
-	if event is InputEventKey and event.pressed and event.ctrl_pressed and event.keycode == KEY_C:
+	if event is InputEventKey and event.pressed and (event.ctrl_pressed or event.meta_pressed) and event.keycode == KEY_C:
 		DisplayServer.clipboard_set(url)
 		%Status.text = "Link copied."
 		%Status.show()

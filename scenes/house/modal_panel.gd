@@ -17,10 +17,16 @@ func build(title: String, body: Control, actions: Dictionary, reading_height := 
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(scrim)
 	var center := CenterContainer.new()
+	center.name = "Center"
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.offset_left = 24.0
+	center.offset_top = 24.0
+	center.offset_right = -24.0
+	center.offset_bottom = -24.0
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
+	panel.name = "Panel"
 	panel.custom_minimum_size.x = 600
 	center.add_child(panel)
 	var content := VBoxContainer.new()

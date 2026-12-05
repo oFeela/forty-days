@@ -44,6 +44,7 @@ func _ready() -> void:
 	_reflection = REFLECTION_CONTENT.load_data()
 	watch_audio.caption_changed.connect(_update_room_caption)
 	UserSettings.motion_changed.connect(_apply_motion_preference)
+	UserSettings.language_changed.connect(_apply_language_preference)
 	_show_screen(MAIN_MENU)
 
 
@@ -96,9 +97,11 @@ func _begin_watch() -> void:
 	_run = new_run
 	_ration_draft.clear()
 	await _show_screen_with_fade(HOUSE)
-	_show_tutorial(UserSettings.TutorialStep.ROOM, UserSettings.TutorialStep.LEDGER, "Look around the room",
-		"Select people and objects to check on the household and your supplies. " +
-		"The spot marked Next takes you to today’s ledger. You can also open the book directly.")
+	_show_tutorial(UserSettings.TutorialStep.ROOM, UserSettings.TutorialStep.LEDGER,
+		GameText.ui("tutorial.room.title", "Look around the room"),
+		GameText.ui("tutorial.room.body",
+			"Select people and objects to check on the household and your supplies. " +
+			"The spot marked Next takes you to today’s ledger. You can also open the book directly."))
 
 
 func _show_content_error() -> void:
@@ -148,9 +151,11 @@ func _open_ledger(_phase: RunState.Phase) -> void:
 	watch_audio.open_ledger(snapshot)
 	_update_room_caption()
 	if snapshot.turn.id == "T01" and snapshot.phase == RunState.Phase.ENCOUNTER:
-		_show_tutorial(UserSettings.TutorialStep.LEDGER, UserSettings.TutorialStep.RATIONS, "Read and choose",
-			"The left page shows the date, food and household. Read the conversation on the right, " +
-			"then choose how to answer. Go to the choices takes you straight to the answers.")
+		_show_tutorial(UserSettings.TutorialStep.LEDGER, UserSettings.TutorialStep.RATIONS,
+			GameText.ui("tutorial.ledger.title", "Read and choose"),
+			GameText.ui("tutorial.ledger.body",
+				"The left page shows the date, food and household. Read the conversation on the right, " +
+				"then choose how to answer. Go to the choices takes you straight to the answers."))
 
 
 func _present_ledger(snapshot: Dictionary) -> void:
@@ -166,9 +171,9 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			)
 			var footer: Button
 			if entry.read_only:
-				footer = WATCH_ENTRY.action("Continue", advance)
+				footer = WATCH_ENTRY.action(GameText.ui("ledger.continue", "Continue"), advance)
 			elif entry.first_choice != null:
-				footer = WATCH_ENTRY.action("Go to the choices", _ledger.focus_reading_control.bind(entry.first_choice))
+				footer = WATCH_ENTRY.action(GameText.ui("ledger.go_choices", "Go to the choices"), _ledger.focus_reading_control.bind(entry.first_choice))
 			_ledger.set_page(entry.body, footer)
 		RunState.Phase.CITY_MAP:
 			var map := CITY_MAP.instantiate()
@@ -184,9 +189,9 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			_push_modal(night, &"night_run", night.first_focus)
 			watch_audio.play_street_sound("SFX08")
 		RunState.Phase.SCAVENGING_REPORT:
-			_ledger.set_page(WATCH_ENTRY.scavenging_report(snapshot.result), WATCH_ENTRY.action("Return to rations", advance))
+			_ledger.set_page(WATCH_ENTRY.scavenging_report(snapshot.result), WATCH_ENTRY.action(GameText.ui("ledger.return_rations", "Return to rations"), advance))
 		RunState.Phase.ENCOUNTER_RESULT:
-			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action("Continue", advance))
+			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action(GameText.ui("ledger.continue", "Continue"), advance))
 		RunState.Phase.RATIONS:
 			var rations := RATION_PAGE.new()
 			var page := rations.build(_run, snapshot, _submit_ledger, _open_ration_help, _ration_draft)
@@ -196,10 +201,10 @@ func _present_ledger(snapshot: Dictionary) -> void:
 		RunState.Phase.TURN_CLOSE:
 			var page: Control = WATCH_ENTRY.turn_close(snapshot)
 			if snapshot.turn.id == "T08":
-				var morning := WATCH_ENTRY.action("See the morning after", _submit_ledger.bind(RunState.SEE_MORNING, snapshot.token))
+				var morning := WATCH_ENTRY.action(GameText.ui("ledger.see_morning", "See the morning after"), _submit_ledger.bind(RunState.SEE_MORNING, snapshot.token))
 				_ledger.set_page(page, morning)
 				return
-			var next := WATCH_ENTRY.action("Next five days", advance)
+			var next := WATCH_ENTRY.action(GameText.ui("ledger.next_five", "Next five days"), advance)
 			var preview := _run.preview_action(RunState.CONTINUE, snapshot.token)
 			next.disabled = not preview.ok
 			if next.disabled:
@@ -209,7 +214,7 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			var page := FINAL_ENTRY.ending(snapshot.result, _reflection,
 				_leave_ending.bind(INTRO), _leave_ending.bind(MAIN_MENU)
 			)
-			_ledger.set_page(page, WATCH_ENTRY.action("Historical notes", _open_household_notes),
+			_ledger.set_page(page, WATCH_ENTRY.action(GameText.ui("ledger.historical_notes", "Historical notes"), _open_household_notes),
 				FINAL_ENTRY.remaining_stock(snapshot.result.stock)
 			)
 
@@ -255,7 +260,10 @@ func _transition_to_next_turn(token: String) -> void:
 		var next_snapshot := _run.snapshot()
 		watch_audio.leave_turn(next_snapshot.turn.id)
 		transition_label.text = next_snapshot.turn.date_label.trim_suffix(" 1665").to_upper()
-		transition_label.add_theme_font_size_override(&"font_size", 96)
+		transition_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		transition_label.offset_left = 64.0
+		transition_label.offset_right = -64.0
+		transition_label.add_theme_font_size_override(&"font_size", 72)
 		transition_label.show()
 		_show_committed_result(result, true)
 		await get_tree().create_timer(TURN_CARD_HOLD_SECONDS).timeout
@@ -287,9 +295,11 @@ func _show_committed_result(_result: Dictionary, close_immediately := false) -> 
 	else:
 		_present_ledger(snapshot)
 		if snapshot.turn.id == "T01" and snapshot.phase == RunState.Phase.RATIONS:
-			_show_tutorial(UserSettings.TutorialStep.RATIONS, UserSettings.TutorialStep.COMPLETE, "Share the food",
-				"Choose who gets one portion. Eating lowers Weariness. Going without raises it, " +
-				"and Thomas’s fever can add strain. Check the numbers, confirm who eats, then select Next five days.")
+			_show_tutorial(UserSettings.TutorialStep.RATIONS, UserSettings.TutorialStep.COMPLETE,
+				GameText.ui("tutorial.rations.title", "Share the food"),
+				GameText.ui("tutorial.rations.body",
+					"Choose who gets one portion. Eating lowers Weariness. Going without raises it, " +
+					"and Thomas’s fever can add strain. Check the numbers, confirm who eats, then select Next five days."))
 		if snapshot.phase == RunState.Phase.ENDING:
 			var clearance: Dictionary = _reflection.clearance.released if snapshot.result.cleared else _reflection.clearance.held
 			watch_audio.show_ending(snapshot.result, clearance)
@@ -309,6 +319,18 @@ func _apply_motion_preference(reduced: bool) -> void:
 		_screen.apply_motion_preference(reduced)
 		if reduced and _ledger != null:
 			_ledger.finish_motion()
+
+
+func _apply_language_preference(_language: String) -> void:
+	_reflection = REFLECTION_CONTENT.load_data()
+	if _run != null:
+		_run.reload_language()
+		if _screen_scene == HOUSE and _screen != null:
+			_screen.present(_run.snapshot(), UserSettings.reduce_motion)
+		if _ledger != null and _run.snapshot().phase not in [RunState.Phase.CITY_MAP, RunState.Phase.NIGHT_RUN]:
+			_present_ledger(_run.snapshot())
+	elif _screen != null and _screen.has_method("refresh_language"):
+		_screen.refresh_language()
 
 
 func _close_ledger(immediate := false) -> void:
@@ -347,7 +369,11 @@ func _open_ration_help() -> void:
 	if not _can_open_gameplay_view():
 		return
 	var panel := MODAL_PANEL.new()
-	panel.build("Ration help", MODAL_PANEL.label(RATION_PAGE.RULES), {"Close": _pop_modal})
+	panel.build(
+		GameText.ui("ration.help_title", "Ration help"),
+		MODAL_PANEL.label(GameText.ui("ration.rules", RATION_PAGE.RULES)),
+		{"Close": _pop_modal}
+	)
 	_push_modal(panel, &"inspection", panel.initial_focus)
 
 
@@ -490,17 +516,32 @@ func _push_modal(view: Control, kind: StringName, first_focus: Control = null) -
 
 
 func _animate_panel_entrance(view: Control) -> void:
-	await get_tree().process_frame
-	if not is_instance_valid(view) or not view.is_visible_in_tree():
-		return
 	var panel := view.find_child("Panel", true, false) as Control
 	if panel == null:
 		return
-	var resting_position := panel.global_position
-	panel.global_position.y += PANEL_ENTER_LIFT
+	var center := view.find_child("Center", true, false) as CenterContainer
+	if center != null and center.is_ancestor_of(panel):
+		var resting_top := center.offset_top
+		var resting_bottom := center.offset_bottom
+		center.offset_top = resting_top + PANEL_ENTER_LIFT
+		center.offset_bottom = resting_bottom + PANEL_ENTER_LIFT
+		panel.modulate.a = 0.0
+		var tween := view.create_tween().set_parallel(true)
+		tween.tween_property(center, "offset_top", resting_top, PANEL_ENTER_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(center, "offset_bottom", resting_bottom, PANEL_ENTER_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(panel, "modulate:a", 1.0, PANEL_ENTER_SECONDS)
+		return
+	var panel_top := panel.offset_top
+	var panel_bottom := panel.offset_bottom
+	panel.offset_top = panel_top + PANEL_ENTER_LIFT
+	panel.offset_bottom = panel_bottom + PANEL_ENTER_LIFT
 	panel.modulate.a = 0.0
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(panel, "global_position:y", resting_position.y, PANEL_ENTER_SECONDS) \
+	var tween := view.create_tween().set_parallel(true)
+	tween.tween_property(panel, "offset_top", panel_top, PANEL_ENTER_SECONDS) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(panel, "offset_bottom", panel_bottom, PANEL_ENTER_SECONDS) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel, "modulate:a", 1.0, PANEL_ENTER_SECONDS)
 

@@ -33,11 +33,11 @@ func configure(snapshot: Dictionary) -> void:
 	mount_plan(lanes)
 	lanes.configure(district, RunState.TRAVELERS[id])
 	_build_watch_panel()
-	side.add_child(ENTRY.label("Back to the gate", &"LedgerSubheading"))
-	side.add_child(ENTRY.label("Use WASD, arrow keys, or hold the left mouse button. Touch bundles, then return to the gate before dawn.", &"PaperCaption"))
+	side.add_child(ENTRY.label(GameText.ui("lanes.heading", "Back to the gate"), &"LedgerSubheading"))
+	side.add_child(ENTRY.label(GameText.ui("lanes.controls", "Use WASD, arrow keys, or hold the left mouse button. Touch bundles, then return to the gate before dawn."), &"PaperCaption"))
 	_add_key()
-	side.add_child(ENTRY.label("Buildings block lanterns. Red rings and stained bundles raise exposure.", &"PaperCaption"))
-	caption = ENTRY.label("[A watchman’s lantern sweeps the lane.]", &"PaperCaption")
+	side.add_child(ENTRY.label(GameText.ui("lanes.hazards", "Buildings block lanterns. Red rings and stained bundles raise exposure."), &"PaperCaption"))
+	caption = ENTRY.label(GameText.ui("lanes.opening_cue", "[A watchman’s lantern sweeps the lane.]"), &"PaperCaption")
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(caption)
 	var pause := ENTRY.action("Pause", pause_requested.emit)
@@ -60,8 +60,11 @@ func _add_key() -> void:
 	key.add_theme_constant_override(&"h_separation", 8)
 	key.add_theme_constant_override(&"v_separation", 2)
 	side.add_child(key)
-	for mark in [["◆", "Bundle", OCHRE], ["▤", "Street notice", INK],
-			["×", "Exposure", BLOOD_INK], ["▲", "Watchman", INK]]:
+	for mark in [
+			["◆", GameText.ui("lanes.key_bundle", "Bundle"), OCHRE],
+			["▤", GameText.ui("lanes.key_notice", "Street notice"), INK],
+			["×", GameText.ui("lanes.key_exposure", "Exposure"), BLOOD_INK],
+			["▲", GameText.ui("lanes.key_guard", "Watchman"), INK]]:
 		var symbol := ENTRY.label(mark[0], &"SpeakerName")
 		symbol.autowrap_mode = TextServer.AUTOWRAP_OFF
 		symbol.custom_minimum_size.x = 20
@@ -109,7 +112,7 @@ func _build_watch_panel() -> void:
 	clock_copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	clock_copy.add_theme_constant_override(&"separation", 0)
 	clock_row.add_child(clock_copy)
-	clock_copy.add_child(ENTRY.label("Time left", &"LedgerSubheading"))
+	clock_copy.add_child(ENTRY.label(GameText.ui("lanes.time_left", "Time left"), &"LedgerSubheading"))
 	clock_copy.add_child(_clock_note)
 	clock_label.add_theme_font_override(&"font", FIGURES)
 	clock_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -118,10 +121,10 @@ func _build_watch_panel() -> void:
 	metrics.add_child(ENTRY.rule())
 
 	bundle_slots.draw.connect(_draw_slots)
-	_add_metric(metrics, "Bundles", bundle_slots, bundle_label)
+	_add_metric(metrics, GameText.ui("lanes.bundles", "Bundles"), bundle_slots, bundle_label)
 	exposure_bar.max_value = 100
 	exposure_bar.show_percentage = false
-	exposure_bar.accessibility_name = "Exposure"
+	exposure_bar.accessibility_name = GameText.ui("lanes.exposure", "Exposure")
 	var track_style := StyleBoxFlat.new()
 	track_style.bg_color = TRACK
 	track_style.border_color = Color("#827052")
@@ -130,7 +133,7 @@ func _build_watch_panel() -> void:
 	fill.bg_color = BLOOD_INK
 	exposure_bar.add_theme_stylebox_override(&"background", track_style)
 	exposure_bar.add_theme_stylebox_override(&"fill", fill)
-	_add_metric(metrics, "Exposure", exposure_bar, exposure_label)
+	_add_metric(metrics, GameText.ui("lanes.exposure", "Exposure"), exposure_bar, exposure_label)
 
 
 func _add_metric(parent: VBoxContainer, title: String, gauge: Control, value: Label) -> void:
@@ -168,7 +171,7 @@ func _status() -> void:
 	clock_label.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	clock_label.accessibility_description = "%d seconds until the watch changes" % seconds
 	clock_label.add_theme_color_override(&"font_color", BLOOD_INK if urgent else DEEP_TEAL)
-	_clock_note.text = "Return to the gate" if urgent else "%s’s watch" % _traveler
+	_clock_note.text = GameText.ui("lanes.return_gate", "Return to the gate") if urgent else (GameText.ui("lanes.watch_of", "%s’s watch") % _traveler)
 	clock_dial.queue_redraw()
 
 	bundle_label.text = "%d / %d" % [lanes.packed, lanes.profile.capacity]

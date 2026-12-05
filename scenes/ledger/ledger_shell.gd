@@ -8,6 +8,9 @@ signal closed
 const MOTION_SECONDS := 0.18
 const SETTLED_TOP_OFFSET := -304.0
 const LIFT_DISTANCE := 12.0
+const PAGE_TOP := 40.0
+const PAGE_BOTTOM := 570.0
+const FOOTER_GAP := 12.0
 const STOCK := preload("res://scenes/shared/stock_view.gd")
 const PAPER_PATH := "res://assets/ui/ui07_ledger_open.png"
 
@@ -23,6 +26,7 @@ var _previous_focus: Control
 @onready var _people: VBoxContainer = $Book/Account/Scroll/Entries/People
 @onready var _account_context: VBoxContainer = $Book/Account/Scroll/Entries/Context
 @onready var _reading: ScrollContainer = $Book/Reading
+@onready var _reading_focus: Panel = $Book/ReadingFocus
 @onready var _page: VBoxContainer = $Book/Reading/PageMargin/Page
 @onready var _footer: HBoxContainer = $Book/Footer
 @onready var _return_button: Button = $Book/Account/Navigation/LookAround
@@ -33,11 +37,17 @@ func _ready() -> void:
 	if ResourceLoader.exists(PAPER_PATH):
 		$Book/Paper.texture = load(PAPER_PATH) as Texture2D
 		$Book/PaperFallback.hide()
+	_footer.minimum_size_changed.connect(_layout_right_page)
+	theme_changed.connect(_layout_right_page)
+	_layout_right_page()
 
 
 func present_account(snapshot: Dictionary) -> void:
 	_date.text = snapshot.result.date_label if snapshot.phase == RunState.Phase.ENDING else snapshot.turn.date_label
-	_food.text = "Food · %d portions" % snapshot.stock[RunState.FOOD]
+	_food.text = GameText.ui("ledger.food_portions", "Food · %d portions") % snapshot.stock[RunState.FOOD]
+	if _history_button.visible:
+		_return_button.text = GameText.ui("ledger.look_around", "Look around")
+		_history_button.text = GameText.ui("ledger.past_entries", "Past entries")
 	_clear(_people)
 	for person: Dictionary in snapshot.people:
 		var status: String = person.presence
@@ -52,7 +62,7 @@ func present_account(snapshot: Dictionary) -> void:
 
 func present_intro(stock: Dictionary) -> void:
 	_date.text = "19 September 1665"
-	_food.text = "Starting supplies"
+	_food.text = GameText.ui("intro.supplies_label", "Starting supplies")
 	_clear(_people)
 	for id: String in RunContent.ITEM_IDS:
 		_people.add_child(STOCK.row(id, stock[id], true))
@@ -94,11 +104,42 @@ func set_page(body: Control, footer: Control = null, account_context: Control = 
 	if footer != null:
 		_footer.add_child(footer)
 	if account_context != null:
-		_account_context.add_child(account_context)
+		var padded := MarginContainer.new()
+		padded.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		padded.add_theme_constant_override(&"margin_right", 10)
+		padded.add_child(account_context)
+		_account_context.add_child(padded)
+	_layout_right_page()
+	call_deferred("_layout_right_page")
 	_account_scroll.scroll_vertical = 0
 	_reading.scroll_vertical = 0
 	if visible:
 		_reading.grab_focus()
+
+
+func _layout_right_page() -> void:
+	if _footer == null or _reading == null:
+		return
+	var has_footer := false
+	for child in _footer.get_children():
+		if child is Control and child.visible:
+			has_footer = true
+			break
+	_footer.visible = has_footer
+	if not has_footer:
+		_reading.offset_top = PAGE_TOP
+		_reading.offset_bottom = PAGE_BOTTOM
+	else:
+		var footer_height := maxf(44.0, _footer.get_combined_minimum_size().y)
+		_footer.offset_top = PAGE_BOTTOM - footer_height
+		_footer.offset_bottom = PAGE_BOTTOM
+		_reading.offset_top = PAGE_TOP
+		_reading.offset_bottom = _footer.offset_top - FOOTER_GAP
+	if _reading_focus != null:
+		_reading_focus.offset_left = _reading.offset_left
+		_reading_focus.offset_top = _reading.offset_top
+		_reading_focus.offset_right = _reading.offset_right
+		_reading_focus.offset_bottom = _reading.offset_bottom
 
 
 func focus_reading_control(control: Control) -> void:

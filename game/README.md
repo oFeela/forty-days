@@ -1,6 +1,6 @@
 # Run state and watch content
 
-[RunState](run_state.gd) owns the rules and committed history. [RunContent](run_content.gd) loads and validates [watch.json](../data/watch.json). The [game specification](../GAME_DESIGN_AND_DEVELOPMENT_SPEC.md) is the source for dates, copy, and gameplay rules.
+[RunState](run_state.gd) owns the rules and committed history. [RunContent](run_content.gd) loads and validates [watch.json](../data/watch.json), and [GameText](game_text.gd) applies the optional [Simple English pack](../data/simple_english.json) when the player switches away from the default Old English text in Settings. The [game specification](../GAME_DESIGN_AND_DEVELOPMENT_SPEC.md) is the source for dates, copy, and gameplay rules.
 
 ## Using RunState
 
@@ -11,7 +11,7 @@
 
 Turns 2–7 offer `OPEN_MAP` before confirming rations. Use `STAY` to close the map or `DEPART` with a fourth argument containing the chosen `person` and `district`. The street scene submits `RETURN` with an outcome, collected cache indices, exposure and a notice flag. RunState validates the haul, records the two-night absence and settles the return before rations. Tests can fix the exposure roll by passing a value from 1 to 100 as the second argument to `start_new()`.
 
-Each household member has four fever stages. Encounter choices govern Thomas’s fever. Food helps Margaret and Nell recover, and going hungry can worsen an existing fever. Unresolved critical fever can kill. Weariness 8 starts a crisis, with the final ration close as the last chance to recover. Margaret’s or Thomas’s death ends the watch. [Reflection content](../data/reflection.json) holds the endings and historical notes.
+Each household member has four fever stages. Encounter choices govern Thomas’s fever. Food helps Margaret and Nell recover, and going hungry can worsen an existing fever. Unresolved critical fever can kill. Weariness 8 starts a crisis, with the final ration close as the last chance to recover. Margaret’s or Thomas’s death ends the watch. Turn 4 adapts Thomas’s dialogue if his fever never eased, and Turn 8 preserves its last-watch dialogue unless clearance was already held entering the watch. [Reflection content](../data/reflection.json) holds the endings and historical notes.
 
 ## JSON version 1
 

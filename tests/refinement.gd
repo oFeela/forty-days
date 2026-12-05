@@ -19,6 +19,7 @@ func _mutations() -> void:
 	var watch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RunContent.DEFAULT_PATH))
 	var reflection := REFLECTION.load_data()
 	_check(RunContent.validate(watch).is_empty() and not reflection.is_empty(), "Authored files validate")
+	_check(GameText.validate().is_empty(), "Simple English language pack validates")
 	var change := watch.duplicate(true)
 	change.encounters.pop_back()
 	_check(not RunContent.validate(change).is_empty(), "Missing encounter")
@@ -80,6 +81,7 @@ func _check_playtest_views() -> void:
 	var intro: Control = app._screen
 	var intro_book := intro.get_node("LedgerShell/Book") as Control
 	_check(intro_book.get_rect().get_center().is_equal_approx(intro.size / 2.0), "Intro ledger is centered")
+	_check_book_bounds(intro.get_node("LedgerShell") as LedgerShell, "Intro ledger")
 	var inventory := intro.get_node("LedgerShell/Book/Account/Scroll/Entries/People")
 	_check(inventory.get_child_count() == 6, "Six intro supply quantities")
 	_check(inventory.find_children("*", "TextureRect", true, false).size() == (5 if fallback else 6), "Intro stock icons and text fallback")
@@ -114,15 +116,77 @@ func _check_playtest_views() -> void:
 	var ledger: LedgerShell = app._ledger
 	var room_book := ledger.get_node("Book") as Control
 	_check(room_book.get_rect().get_center().is_equal_approx(house.size / 2.0), "In-game ledger is centered")
+	_check_book_bounds(ledger, "Encounter ledger")
 	var turn := run.snapshot()
 	app._submit_ledger("E04.A", turn.token)
 	app._submit_ledger(RunState.CONTINUE, run.snapshot().token)
 	run._people["CH01"].first_help_date = "1665-09-23"
 	app._present_ledger(run.snapshot())
 	await process_frame
+	_check_book_bounds(ledger, "Rations ledger")
 	_check(_has_text(ledger, "Needed help during the watch"), "Recovered help marker on rations")
 	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · %d portions · 0 chosen" % run.snapshot().stock.IT01),
 		"Ration summary outside the scrolled account")
+
+	# Animated Settings stays centered and inside the viewport even after toggling Large text and SaveStatus.
+	settings.reduce_motion = false
+	app._open_settings()
+	await create_timer(0.28).timeout
+	var settings_view: Control = app._modals.back().view
+	var settings_panel: Control = settings_view.get_node("Center/Panel")
+	var vp_rect: Rect2 = app.get_viewport_rect()
+	_check(vp_rect.encloses(settings_panel.get_global_rect()) and settings_panel.global_position.y > 24.0,
+		"Animated Settings stays centered inside viewport")
+	settings_view.get_node("%SaveStatus").visible = true
+	await process_frame
+	await process_frame
+	_check(vp_rect.encloses(settings_panel.get_global_rect()) and settings_panel.global_position.y >= 24.0,
+		"Settings with SaveStatus stays inside viewport")
+
+	# Language toggle switches live between Old English (default) and Simple English, then resets cleanly.
+	_check(settings.language == settings.LANGUAGE_OLD and settings_view.get_node("%OldEnglish").button_pressed,
+		"Old English is selected by default")
+	settings_view.get_node("%SimpleEnglish").pressed.emit()
+	await process_frame
+	await process_frame
+	_check(settings.language == settings.LANGUAGE_SIMPLE and settings_view.get_node("%SimpleEnglish").button_pressed,
+		"Selecting Simple English updates settings")
+	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 12 meals · 0 chosen"),
+		"Live language switch updates the open ledger to Simple English")
+	_check_book_bounds(ledger, "Simple English rations ledger")
+	var simple_run := RunState.start_new()
+	_check(simple_run.snapshot().turn.title == "Locked Inside"
+		and "health inspector" in simple_run.snapshot().encounter.dialogue[0].text,
+		"Simple English applies to watch encounters")
+	settings_view.get_node("%OldEnglish").pressed.emit()
+	await process_frame
+	_check(settings.language == settings.LANGUAGE_OLD
+		and _has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 12 portions · 0 chosen"),
+		"Switching back restores Old English live")
+	app._pop_modal()
+	settings.reduce_motion = true
+
+	# Dialogue & state consistency checks: Turn 4 persistent fever, E05.C with exhausted Nell, Turn 8 clean vs breach.
+	var persistent := RunState.start_new()
+	persistent._set_illness_stage(2, RunState.THOMAS)
+	persistent._open_turn(4)
+	_check("not left me" in persistent.snapshot().encounter.dialogue[0].text,
+		"Turn 4 adapts when Thomas’s fever never eased")
+	persistent._people["CH03"].weariness = RunState.MAX_WEARINESS
+	persistent._open_turn(5)
+	_check(persistent.preview_action("E05.C", persistent.snapshot().token).ok,
+		"Margaret can still comfort an exhausted Nell in E05.C")
+	var clean_t8 := RunState.start_new()
+	clean_t8._set_illness_stage(0, RunState.THOMAS)
+	clean_t8._open_turn(8)
+	_check("twenty-eighth" in clean_t8.snapshot().encounter.dialogue[0].text,
+		"Turn 8 keeps its last-watch dialogue when clearance was not already held")
+	var breached_t8 := RunState.start_new()
+	breached_t8._set_illness_stage(0, RunState.THOMAS)
+	breached_t8._breach_reported = true
+	breached_t8._open_turn(8)
+	_check("held the clearance" in breached_t8.snapshot().encounter.dialogue[0].text,
+		"Turn 8 warns of held clearance after a quarantine breach")
 
 	run._open_turn(8)
 	_commit(run, "E08.B")
@@ -130,6 +194,8 @@ func _check_playtest_views() -> void:
 	_commit(run, RunState.COMMIT_RATIONS)
 	app._present_ledger(run.snapshot())
 	app._submit_ledger(RunState.SEE_MORNING, run.snapshot().token)
+	await process_frame
+	_check_book_bounds(ledger, "Ending ledger")
 	app._open_household_notes()
 	var household: Control = app._modals.back().view
 	_check(_has_text(household, "Food · %d portions" % RunState.START_STOCK[RunState.FOOD]) and _has_text(household, "What you asked Pike to do · Ask the parish to check on us"), "Starting stock and actual choice in the debrief")
@@ -142,6 +208,17 @@ func _check_playtest_views() -> void:
 	if not _failed:
 		print("PASS playtest refinements", " with missing art" if fallback else "")
 	quit(1 if _failed else 0)
+
+
+func _check_book_bounds(ledger: LedgerShell, label: String) -> void:
+	var reading := ledger.get_node("Book/Reading") as Control
+	var footer := ledger.get_node("Book/Footer") as Control
+	var account := ledger.get_node("Book/Account") as Control
+	_check(reading.offset_top >= account.offset_top and reading.offset_bottom <= account.offset_bottom,
+		"%s reading stays inside page" % label)
+	if footer.visible:
+		_check(footer.offset_bottom <= account.offset_bottom + 0.5 and footer.offset_top >= reading.offset_bottom,
+			"%s footer stays inside book margin below reading" % label)
 
 
 func _has_text(node: Node, text: String) -> bool:

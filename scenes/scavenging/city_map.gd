@@ -30,18 +30,18 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 	_period = clampi((int(snapshot.turn.id.right(2)) - 2) / 2, 0, 2)
 	_districts = snapshot.districts.values()
 	_people = snapshot.people
-	build_sheet("London, after dark", snapshot.turn.date_label)
+	build_sheet(GameText.ui("map.heading", "London, after dark"), snapshot.turn.date_label)
 	_build_atlas(snapshot)
 	selectors.show()
-	_add_picker(selectors, _district, "District")
+	_add_picker(selectors, _district, GameText.ui("map.district", "District"))
 	for d: Dictionary in _districts:
 		_district.add_item(d.name)
 	_district.item_selected.connect(_select_district)
 	_observation = ENTRY.label("", &"CityObservation")
 	side.add_child(_observation)
 	side.add_child(ENTRY.rule())
-	_patrol = _rating_row("Patrol")
-	_exposure = _rating_row("Exposure")
+	_patrol = _rating_row(GameText.ui("map.patrol", "Patrol"))
+	_exposure = _rating_row(GameText.ui("map.exposure", "Exposure"))
 	_goods = ENTRY.label("", &"SpeakerName")
 	side.add_child(_goods)
 	side.add_child(ENTRY.rule())
@@ -50,7 +50,7 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 	var traveler := VBoxContainer.new()
 	selectors.get_parent().add_child(traveler)
 	traveler.add_child(ENTRY.rule())
-	_add_picker(traveler, _person, "Traveler")
+	_add_picker(traveler, _person, GameText.ui("map.traveller", "Traveller"))
 	var selected := -1
 	for i in _people.size():
 		var p: Dictionary = _people[i]
@@ -59,7 +59,7 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 		if p.presence == "Home":
 			status = p.symptom if p.illness_stage > 0 else p.condition
 			if p.weariness >= 7:
-				status = "Weariness %d/8" % p.weariness
+				status = "%s %d/8" % [GameText.ui("ledger.weariness_word", "Weariness"), p.weariness]
 		_person.add_item("%s · %s" % [p.name, status])
 		_person.set_item_disabled(i, not available)
 		if not available:
@@ -69,7 +69,7 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 	_person.select(selected)
 	_person.item_selected.connect(_select_person)
 	_build_traveler_footer()
-	first_focus = ENTRY.action("Stay inside", func(): decision.emit(RunState.STAY, {}))
+	first_focus = ENTRY.action(GameText.ui("map.stay", "Stay inside"), func(): decision.emit(RunState.STAY, {}))
 	first_focus.size_flags_horizontal = SIZE_SHRINK_END
 	first_focus.size_flags_vertical = SIZE_SHRINK_CENTER
 	first_focus.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -96,7 +96,7 @@ func _build_atlas(snapshot: Dictionary) -> void:
 	_plan.district_selected.connect(_select_district)
 	atlas.add_child(_plan)
 	atlas.add_child(ENTRY.label("“%s”" % snapshot.margin, &"CityObservation"))
-	atlas.add_child(ENTRY.label("The routes and risks are fictional. Bracketed references identify the historical sources.", &"PaperCaption"))
+	atlas.add_child(ENTRY.label(GameText.ui("map.disclaimer", "The routes and risks are fictional. Bracketed references identify the historical sources."), &"PaperCaption"))
 
 
 func _rating_row(title: String) -> HBoxContainer:
@@ -195,7 +195,7 @@ func _select_district(i: int) -> void:
 		var item: String = RunState.ITEM_NAMES.get(cache.item, "Fever herbs")
 		if item not in goods:
 			goods.append(item)
-	_goods.text = "Caches · " + ", ".join(goods)
+	_goods.text = GameText.ui("map.caches", "Caches · %s") % ", ".join(goods)
 	_select_person(_person.selected)
 
 
@@ -204,17 +204,17 @@ func _select_person(i: int) -> void:
 	if _send.disabled:
 		_portrait.hide()
 		_condition.hide()
-		_walker.text = "No one can walk the lanes. Critical fever or Weariness 7–8 keeps a traveler home."
-		_send.text = "No traveler available"
+		_walker.text = GameText.ui("map.no_one_fit", "No one can walk the lanes. Critical fever or Weariness 7–8 keeps a traveller home.")
+		_send.text = GameText.ui("map.no_traveller", "No traveller available")
 		return
 	var p: Dictionary = _people[i]
 	var portrait_path: String = ENTRY.PORTRAITS[p.id]
 	_portrait.texture = load(portrait_path) if ResourceLoader.exists(portrait_path) else null
 	_portrait.visible = _portrait.texture != null
 	_condition.show()
-	_condition.text = "%s · Weariness %d/8 · +1 on return, +3 if caught" % [p.name, p.weariness]
-	_walker.text = RunState.TRAVELERS[p.id].description
-	_send.text = "Send %s for two nights" % p.name
+	_condition.text = GameText.ui("map.traveller_stat", "%s · Weariness %d/8 · +1 on return, +3 if caught") % [p.name, p.weariness]
+	_walker.text = GameText.ui("state.traveller." + p.id, RunState.TRAVELERS[p.id].description)
+	_send.text = GameText.ui("map.send", "Send %s for two nights") % p.name
 
 
 func _depart() -> void:

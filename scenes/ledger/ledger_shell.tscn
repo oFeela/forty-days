@@ -158,10 +158,10 @@ text = "Past entries"
 
 [node name="Reading" type="ScrollContainer" parent="Book"]
 layout_mode = 0
-offset_left = 442.0
-offset_top = 32.0
-offset_right = 816.0
-offset_bottom = 522.0
+offset_left = 450.0
+offset_top = 40.0
+offset_right = 810.0
+offset_bottom = 502.0
 focus_mode = 2
 accessibility_name = "Ledger entry"
 follow_focus = true
@@ -171,10 +171,10 @@ script = ExtResource("4_reading")
 [node name="PageMargin" type="MarginContainer" parent="Book/Reading"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
 
 [node name="Page" type="VBoxContainer" parent="Book/Reading/PageMargin"]
 layout_mode = 2
@@ -183,19 +183,19 @@ theme_override_constants/separation = 12
 [node name="ReadingFocus" type="Panel" parent="Book"]
 visible = false
 layout_mode = 0
-offset_left = 442.0
-offset_top = 32.0
-offset_right = 816.0
-offset_bottom = 522.0
+offset_left = 450.0
+offset_top = 40.0
+offset_right = 810.0
+offset_bottom = 502.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_reading_focus")
 
 [node name="Footer" type="HBoxContainer" parent="Book"]
 layout_mode = 0
-offset_left = 442.0
-offset_top = 530.0
-offset_right = 816.0
-offset_bottom = 586.0
+offset_left = 450.0
+offset_top = 514.0
+offset_right = 810.0
+offset_bottom = 570.0
 alignment = 2
 
 [connection signal="pressed" from="Book/Account/Navigation/LookAround" to="." method="_on_look_around_pressed"]

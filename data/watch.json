@@ -9,7 +9,7 @@
       "end_date": "1665-09-23",
       "date_label": "19–23 September 1665",
       "title": "Turn of the Key",
-      "opening_line": "I'm still putting the bread away when the key turns.",
+      "opening_line": "I’m still putting the bread away when the key turns.",
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t01_key_turn.png",
       "encounter_id": "E01",
@@ -37,7 +37,7 @@
       "end_date": "1665-10-03",
       "date_label": "29 September–3 October 1665",
       "title": "Across the Boards",
-      "opening_line": "A soft knock comes through the door. I don't know it.",
+      "opening_line": "A soft knock comes through the door. I don’t know it.",
       "station_id": "ST01",
       "tint": "res://assets/lighting/bg03_t03_across_the_boards.png",
       "encounter_id": "E03",
@@ -51,7 +51,7 @@
       "end_date": "1665-10-08",
       "date_label": "4–8 October 1665",
       "title": "Four Weeks More",
-      "opening_line": "Thomas asks for his shirt. Pike's boots pass outside.",
+      "opening_line": "Thomas asks for his shirt. Pike’s boots pass outside.",
       "station_id": "ST03",
       "tint": "res://assets/lighting/bg03_t04_four_weeks_more.png",
       "encounter_id": "E04",
@@ -134,13 +134,13 @@
       "glossary": [
         {
           "term": "Parish",
-          "definition": "the local district, and the officers who can help families who can't pay."
+          "definition": "the local district, and the officers who can help families who can’t pay."
         }
       ],
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The examiner says this house must stay shut. I'm your watchman. I guard the door by day; another man takes the night."
+          "text": "The examiner says this house must stay shut. I’m your watchman. I guard the door by day; another man takes the night."
         },
         {
           "speaker_id": "CH01",
@@ -148,7 +148,7 @@
         },
         {
           "speaker_id": "CH04",
-          "text": "Ask me at the door. It's my job to fetch what you need. If you can pay, you pay. If you can't, the parish may help. I can take one message on my next round. Who should hear from you?"
+          "text": "Ask me at the door. It’s my job to fetch what you need. If you can pay, you pay. If you can’t, the parish may help. I can take one message on my next round. Who should hear from you?"
         }
       ],
       "actions": [
@@ -168,7 +168,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I'll ask the parish to look in on you."
+            "text": "I’ll ask the parish to look in on you."
           }
         },
         {
@@ -187,7 +187,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I'll tell the baker you'll be ready to work when the door opens."
+            "text": "I’ll tell the baker you’ll be ready to work when the door opens."
           }
         }
       ],
@@ -234,7 +234,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "Here, Nell. Smell it if you like. It's only vinegar."
+            "text": "Here, Nell. Smell it if you like. It’s only vinegar."
           },
           "illness_delta": 1
         },
@@ -280,7 +280,7 @@
           "illness_delta": -1
         }
       ],
-      "note": "Comfort can ease someone's Weariness. Thomas's fever may get worse if no one tends him.",
+      "note": "Comfort can ease someone’s Weariness. Thomas’s fever may get worse if no one tends him.",
       "evidence_ids": [
         "H03",
         "H09"
@@ -298,7 +298,7 @@
       "dialogue": [
         {
           "speaker_id": "CH05",
-          "text": "Since they shut up the house down the lane, nobody sends me washing. There's hardly anything for the pot. Pike says you might spare something."
+          "text": "Since they shut up the house down the lane, nobody sends me washing. There’s hardly anything for the pot. Pike says you might spare something."
         }
       ],
       "actions": [
@@ -322,7 +322,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "That will go in the pot tonight. I'll come and see Nell when I can."
+            "text": "That will go in the pot tonight. I’ll come and see Nell when I can."
           }
         },
         {
@@ -345,7 +345,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "There's a shop still selling. Tell Nell I'll come and see her if I can."
+            "text": "There’s a shop still selling. Tell Nell I’ll come and see her if I can."
           }
         },
         {
@@ -362,7 +362,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH05",
-            "text": "I know. We're all counting what's left."
+            "text": "I know. We’re all counting what’s left."
           }
         }
       ],
@@ -381,7 +381,7 @@
       "dialogue": [
         {
           "speaker_id": "CH02",
-          "text": "The fever went away for a few days. Now it's back."
+          "text": "The fever went away for a few days. Now it’s back."
         },
         {
           "speaker_id": "CH04",
@@ -389,7 +389,7 @@
         },
         {
           "speaker_id": "CH01",
-          "text": "I can't tell if Thomas is getting worse or is only tired."
+          "text": "I can’t tell if Thomas is getting worse or is only tired."
         }
       ],
       "actions": [
@@ -408,7 +408,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH04",
-            "text": "I'll send word. I can't promise what he'll say."
+            "text": "I’ll send word. I can’t promise what he’ll say."
           }
         },
         {
@@ -428,7 +428,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH02",
-            "text": "Stay a little longer. I'll try to sleep."
+            "text": "Stay a little longer. I’ll try to sleep."
           },
           "requires_weariness_below": {
             "CH01": 8
@@ -471,7 +471,7 @@
       "dialogue": [
         {
           "speaker_id": "CH03",
-          "text": "Joan says the King has left London. Why can't we leave too?"
+          "text": "Joan says the King has left London. Why can’t we leave too?"
         },
         {
           "speaker_id": "CH01",
@@ -522,7 +522,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "Pike knows a messenger. At least she'll know we're still here."
+            "text": "Pike knows a messenger. At least she’ll know we’re still here."
           }
         },
         {
@@ -543,9 +543,6 @@
           "reaction": {
             "speaker_id": "CH01",
             "text": "Nell remembers the carts by their wheels."
-          },
-          "requires_weariness_below": {
-            "CH03": 8
           }
         },
         {
@@ -596,7 +593,7 @@
       ],
       "critical_line": {
         "speaker_id": "CH02",
-        "text": "The room keeps spinning. I can't stand long enough to cross it."
+        "text": "The room keeps spinning. I can’t stand long enough to cross it."
       },
       "prompt": "Nell is upset. How do you spend the evening?"
     },
@@ -637,7 +634,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH02",
-            "text": "Give me a while. Then we'll swap it back."
+            "text": "Give me a while. Then we’ll swap it back."
           },
           "illness_delta": -1
         },
@@ -695,9 +692,9 @@
       ],
       "critical_line": {
         "speaker_id": "CH02",
-        "text": "I can't hold the cup steady. Margaret, hold it for me."
+        "text": "I can’t hold the cup steady. Margaret, hold it for me."
       },
-      "prompt": "It's cold tonight, and there is one blanket. What do you do?"
+      "prompt": "It’s cold tonight, and there is one blanket. What do you do?"
     },
     {
       "id": "E07",
@@ -710,7 +707,7 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "Last week's bill of deaths. Seven thousand, one hundred and sixty-five from plague. A hundred and one from spotted fever."
+          "text": "The printed bill from late September. Seven thousand, one hundred and sixty-five from plague. A hundred and one from spotted fever."
         },
         {
           "speaker_id": "CH03",
@@ -718,7 +715,7 @@
         },
         {
           "speaker_id": "CH01",
-          "text": "Women called searchers look at each body and name the cause. The parish clerks write down what they're told."
+          "text": "Women called searchers look at each body and name the cause. The parish clerks write down what they’re told."
         }
       ],
       "evidence_panel": {
@@ -756,7 +753,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "I write the figures down. Now I don't have to keep saying them."
+            "text": "I write the figures down. Now I don’t have to keep saying them."
           },
           "illness_delta": 1
         },
@@ -800,7 +797,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "The figures can wait. I'll sit beside him."
+            "text": "The figures can wait. I’ll sit beside him."
           },
           "illness_delta": -1
         }
@@ -811,7 +808,7 @@
       ],
       "critical_line": {
         "speaker_id": "CH02",
-        "text": "The fever's back. Don't let Pike leave before he hears me."
+        "text": "The fever’s back. Don’t let Pike leave before he hears me."
       },
       "prompt": "The news is heavy. What do you do tonight?"
     },
@@ -825,11 +822,11 @@
       "dialogue": [
         {
           "speaker_id": "CH04",
-          "text": "The examiner says the twenty-eighth is your last day shut in. If all is well, I'll unlock the door the morning after."
+          "text": "The examiner says the twenty-eighth is your last day shut in. If all is well, I’ll unlock the door the morning after."
         },
         {
           "speaker_id": "CH02",
-          "text": "If the fever comes back tonight, don't leave me alone."
+          "text": "If the fever comes back tonight, don’t leave me alone."
         }
       ],
       "conditional_dialogue": [
@@ -838,7 +835,7 @@
           "when_set": true,
           "line": {
             "speaker_id": "CH04",
-            "text": "The baker has two aprons that need mending. They're yours once the door opens, if you can start straight away."
+            "text": "The baker has two aprons that need mending. They’re yours once the door opens, if you can start straight away."
           }
         },
         {
@@ -856,7 +853,7 @@
           "tags": [
             "work"
           ],
-          "label": "Take the baker's mending work",
+          "label": "Take the baker’s mending work",
           "requires_flags": [
             "word_sent_to_baker"
           ],
@@ -876,7 +873,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "Tell him I'll be ready. I'll lay out the needles tonight."
+            "text": "Tell him I’ll be ready. I’ll lay out the needles tonight."
           },
           "illness_delta": 1
         },
@@ -896,7 +893,7 @@
           "preview": "",
           "reaction": {
             "speaker_id": "CH01",
-            "text": "The work can wait. I'll stay here tonight."
+            "text": "The work can wait. I’ll stay here tonight."
           },
           "illness_delta": -1
         }
@@ -921,7 +918,7 @@
       ],
       "line": {
         "speaker_id": "CH04",
-        "text": "The parish has your request. Someone will look in on you, so you're not forgotten."
+        "text": "The parish has your request. Someone will look in on you, so you’re not forgotten."
       },
       "weariness_deltas": {
         "CH01": -2
