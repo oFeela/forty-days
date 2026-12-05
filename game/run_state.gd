@@ -11,7 +11,7 @@ const SEE_MORNING := "see_morning"
 const MORNING_LABEL := "29 October 1665 · Morning after Day 40"
 const FOOD := "IT01"
 const COIN := "IT02"
-const START_STOCK := {"IT01": 12, "IT02": 2, "IT03": 1, "IT04": 1, "IT05": 1, "IT06": 1}
+const START_STOCK := {"IT01": 9, "IT02": 2, "IT03": 1, "IT04": 1, "IT05": 1, "IT06": 1}
 const ITEM_NAMES := {
 	"IT01": "Food", "IT02": "Coin", "IT03": "Lamp oil", "IT04": "Vinegar",
 	"IT05": "Wool blanket", "IT06": "Mending kit",

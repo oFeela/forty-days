@@ -63,7 +63,6 @@ func _state_checks() -> void:
 			check(after.people == before.people and after.stock == before.stock and before.history == after.history and rng_state == run._trip_rng.state, "Staying inside costs nothing")
 			check(not after.map_available, "One map decision per turn")
 	var run := rations_at(2)
-	check(run.snapshot().stock.IT01 == 12, "Twelve opening portions")
 	act(run, RunState.OPEN_MAP)
 	var token: String = run.snapshot().token
 	for condition: String in ["Away", "Deceased", "Left", "weary", "fever"]:
@@ -78,7 +77,7 @@ func _state_checks() -> void:
 	for bags in [[0, 0], [0, 1, 2], [8]]:
 		check(not run.commit_action(RunState.RETURN, sent.token, [], account("escaped", bags, 20)).ok and run.snapshot() == sent, "Reject invalid or oversized haul")
 	var report := act(run, RunState.RETURN, account("caught", [0], 40, true))
-	check(report.stock.IT01 == 12 and report.result.weariness_deltas.CH03 == 3 and report.clearance_held, "Capture confiscates loot and holds clearance")
+	check(report.stock.IT01 == sent.stock.IT01 and report.result.weariness_deltas.CH03 == 3 and report.clearance_held, "Capture confiscates loot and holds clearance")
 	check(report.people[2].illness_stage == 1 and not report.result.has("street_notice"), "Exposure on return and confiscated notice")
 	check(not run.commit_action(RunState.RETURN, sent.token, [], account("caught", [], 0)).ok, "Return is idempotent")
 	act(run, RunState.CONTINUE)
@@ -100,8 +99,9 @@ func _state_checks() -> void:
 		var fatal := rations_at(3)
 		fatal._set_illness_stage(2, id)
 		depart(fatal, id, "tenements")
+		var food_before: int = fatal.snapshot().stock.IT01
 		var infected := act(fatal, RunState.RETURN, account("escaped", [2], 85))
-		check(infected.people[0 if id == "CH01" else 1].illness_stage == 3 and infected.stock.IT01 == 13, "Tainted haul and fever")
+		check(infected.people[0 if id == "CH01" else 1].illness_stage == 3 and infected.stock.IT01 == food_before + 2, "Tainted haul and fever")
 		act(fatal, RunState.CONTINUE)
 		act(fatal, RunState.COMMIT_RATIONS, {}, ["CH02"])
 		act(fatal, RunState.CONTINUE)
@@ -300,9 +300,10 @@ func _run() -> void:
 		"The return journey shows a loaded traveler with exposure and time pressure")
 	_check_hud(night)
 	await _shot("return-before-dawn")
+	var food_before: int = run.snapshot().stock.IT01
 	_walk(lane, KEY_LEFT, 133)
 	var back := run.snapshot()
-	check(back.phase == RunState.Phase.SCAVENGING_REPORT and back.stock.IT01 == 13, "Return to the gate banks the bread")
+	check(back.phase == RunState.Phase.SCAVENGING_REPORT and back.stock.IT01 == food_before + 1, "Return to the gate banks the bread")
 	check(back.result.record_label.ends_with("Returned after two nights") and back.history.back() == back.result, "Dated report recorded once in Past Entries")
 	await _shot("scavenging-report")
 	_check_paper_text(app._ledger.get_node("Book/Reading/PageMargin/Page"), Color("#e8d5b0"))

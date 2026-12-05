@@ -171,7 +171,7 @@ func _first_watch() -> void:
 		"Keyboard dismissal completes the tutorial")
 	await _click(_button(ledger, "Serve everyone here"))
 	await _click(_button(ledger, "Serve 3 portions"))
-	_check(run.snapshot().phase == RunState.Phase.TURN_CLOSE and run.snapshot().stock[RunState.FOOD] == 9,
+	_check(run.snapshot().phase == RunState.Phase.TURN_CLOSE and run.snapshot().stock[RunState.FOOD] == RunState.START_STOCK[RunState.FOOD] - 3,
 		"First-turn rations apply exactly once")
 	await _click(_button(ledger, "Next five days"))
 	if _settings.reduce_motion:
