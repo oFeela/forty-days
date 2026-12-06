@@ -192,7 +192,12 @@ func _check_playtest_views() -> void:
 	run._open_turn(8)
 	_commit(run, "E08.B")
 	_commit(run, RunState.CONTINUE)
+	run._people["CH03"].weariness = RunState.MAX_WEARINESS - 1
+	app._present_ledger(run.snapshot())
+	_check(_has_text(ledger, "Weariness 7 → 8 · Worn down → Exhausted · Will leave after this watch"),
+		"A healthy person’s final-watch crisis forecasts departure")
 	_commit(run, RunState.COMMIT_RATIONS)
+	_check(run.snapshot().people[2].presence == "Left", "The ending records the predicted departure")
 	app._present_ledger(run.snapshot())
 	app._submit_ledger(RunState.SEE_MORNING, run.snapshot().token)
 	await process_frame
@@ -200,6 +205,8 @@ func _check_playtest_views() -> void:
 	app._open_household_notes()
 	var household: Control = app._modals.back().view
 	_check(_has_text(household, "Food · %d portions" % RunState.START_STOCK[RunState.FOOD]) and _has_text(household, "What you asked Pike to do · Ask the parish to check on us"), "Starting stock and actual choice in the debrief")
+	_check(_has_text(household, "No one went out on a supply trip during the quarantine."),
+		"The debrief distinguishes leaving the household from taking a supply trip")
 	app._open_source_notes()
 	var notes: Control = app._modals.back().view
 	_check(_has_text(notes, "7,165") and _has_text(notes, "101") \

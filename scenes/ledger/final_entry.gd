@@ -30,7 +30,7 @@ static func ending(result: Dictionary, content: Dictionary, replay: Callable, me
 	if result.work_booked:
 		page.add_child(ENTRY.label(GameText.ui("state.work_booked", "Mending order booked.")))
 	if result.saved_reserve:
-		page.add_child(ENTRY.label(GameText.ui("state.saved_reserve", "Two coins saved as a working reserve.")))
+		page.add_child(ENTRY.label(GameText.ui("state.saved_reserve", "Two coins remain as a working reserve.")))
 	_add_trip_record(page, result.trip_journal, content.notes.household.stayed)
 	page.add_child(ENTRY.action("Play again", replay))
 	page.add_child(ENTRY.action("Main menu", menu))

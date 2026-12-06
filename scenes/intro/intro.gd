@@ -18,10 +18,11 @@ func refresh_language() -> void:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override(&"separation", 14)
 	page.add_child(ENTRY.label(GameText.ui("intro.heading", "What we have"), &"LedgerHeading"))
+	var full_rations := RunContent.TURN_COUNT * RunContent.HOUSEHOLD_IDS.size()
 	page.add_child(ENTRY.label(GameText.ui(
 		"intro.summary",
-		"There are %d portions in the cupboard. Three people eating every five days would need 24." % RunState.START_STOCK[RunState.FOOD]
-	)))
+		"There are %d portions in the cupboard. Feeding everyone at every watch would take %d."
+	) % [RunState.START_STOCK[RunState.FOOD], full_rations]))
 	page.add_child(ENTRY.label(GameText.ui("intro.subheading", "Every five days"), &"LedgerSubheading"))
 	page.add_child(ENTRY.label(GameText.ui("intro.step1", "1. Something happens. Read it, then choose what to do.")))
 	page.add_child(ENTRY.label(GameText.ui("intro.step2", "2. Decide who eats. From the second watch, the city map offers a chance to look for supplies.")))

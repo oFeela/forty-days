@@ -1,6 +1,6 @@
 # Run state and watch content
 
-[RunState](run_state.gd) owns the rules and committed history. [RunContent](run_content.gd) loads and validates [watch.json](../data/watch.json), and [GameText](game_text.gd) applies the optional [Simple English pack](../data/simple_english.json) when the player switches away from the default Old English text in Settings. The [game specification](../GAME_DESIGN_AND_DEVELOPMENT_SPEC.md) is the source for dates, copy, and gameplay rules.
+[RunState](run_state.gd) owns the rules and committed history. [RunContent](run_content.gd) loads and validates [watch.json](../data/watch.json), and [GameText](game_text.gd) applies the optional [Simple English pack](../data/simple_english.json) when the player switches away from the default Old English text in Settings. The [game specification](../GAME_DESIGN_AND_DEVELOPMENT_SPEC.md) records the earlier design and historical references.
 
 ## Using RunState
 

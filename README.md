@@ -22,7 +22,7 @@ London, September 1665. You are Margaret Ward, a mender near Cheapside. When you
 
 ## 1 · Inside the Ward house
 
-The story spans up to eight five-day watches. Open the ledger to make a decision, see what changed and serve rations. You can put it down to visit the bedside or check the cupboard. At the end, the ledger records who remains and whether the parish has cleared the house.
+The story spans up to eight five-day watches and has six possible endings. Open the ledger on the table to make a decision, see what changed and serve rations. You can put it down to visit the bedside or check the cupboard. At the end, the ledger records who remains and whether the parish has cleared the house.
 
 <img src="docs/gameplay/ward-house.png" alt="The Ward family's room near Cheapside" width="49%"> <img src="docs/gameplay/mending-ledger.png" alt="The household's supplies beside the first ledger entry about Pike at the door" width="49%">
 
@@ -34,7 +34,7 @@ On watches two through seven, you can stay inside or send one household member o
 
 ## 3 · History behind the ledger
 
-The Wards are fictional. Their encounters draw on London’s plague orders, parish relief and bills of mortality. In the game, **Sources and Credits** connects the ledger’s bracketed references to 16 sources. The closing notes look back at the family’s experience alongside the historical evidence.
+The Wards are fictional. Their encounters draw on London’s plague orders, parish relief and bills of mortality. **Sources and Credits** lists 16 historical sources. The closing notes look back at the family’s experience alongside the historical evidence.
 
 ## 4 · UI polish, accessibility and bug fixes
 
@@ -51,7 +51,11 @@ Recent refinement focused on layout symmetry, dialogue consistency and accessibi
 
 ---
 
-## Play locally
+## Play
+
+[Play Forty Days in your browser](https://ofeela.github.io/forty-days/).
+
+### Run locally
 
 1. Open `project.godot` in Godot **4.7.2** and press **F5** to run the project.
 2. Choose **Start Game**. In the streets, move with **WASD**, the **arrow keys**, or by holding the **left mouse button**.

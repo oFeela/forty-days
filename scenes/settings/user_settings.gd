@@ -3,7 +3,8 @@ extends Node
 signal motion_changed(reduced: bool)
 signal language_changed(language: String)
 
-enum TutorialStep { ROOM, LEDGER, RATIONS, COMPLETE }
+# Keep the existing values for saved settings, including COMPLETE for players who skipped the tips.
+enum TutorialStep { ROOM, LEDGER, RATIONS, COMPLETE, SCAVENGING, CITY_MAP, NIGHT_RUN }
 
 const SAVE_PATH := "user://settings.cfg"
 const DEFAULT_EFFECTS := 70

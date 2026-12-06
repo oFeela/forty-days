@@ -6,11 +6,11 @@
     },
     "END02": {
       "title": "Not All of Us",
-      "paragraph": "Two bowls by the hearth. I put the third away today. Its round mark is still there on the wood."
+      "paragraph": "Two bowls stand by the hearth. The third is gone. Its round mark is still there on the wood."
     },
     "END03": {
       "title": "Only Thomas",
-      "paragraph": "Thomas is the only one left in the house. The others went looking for a life beyond these boards. There is no answer when their names are called."
+      "paragraph": "Thomas is the only one left in the house. One bowl stands by the hearth. There is no answer when he calls the others’ names."
     },
     "END04": {
       "title": "Thomas Is Gone",
@@ -42,9 +42,9 @@
     "household": {
       "title": "Your household",
       "rations": "You served %d portions to Margaret, %d to Thomas and %d to Nell.",
-      "stayed": "The household kept the door shut throughout the watch.",
+      "stayed": "No one went out on a supply trip during the quarantine.",
       "orders": "The 1665 City orders charged watchmen with keeping houses shut and attending to necessities. They provided for common expense where a household could not pay, and for bringing back people who had left an infected house.",
-      "question": "What made it worth risking two nights outside? Who bore the cost of waiting for parish help?",
+      "question": "When, if ever, did two nights outside seem worth the risk? Who bore the cost of waiting for parish help?",
       "starting_stock": "Starting supplies",
       "first_request": "What you asked Pike to do",
       "parish_connection": "The City orders told watchmen to see to household needs. If a family could not pay, the parish could cover the cost.",

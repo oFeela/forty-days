@@ -3,6 +3,8 @@
 
 **Pre-production revision with gloomy cartoon pixel art and household ledger · GEC2110**
 
+This document records the earlier design. The [current game overview](README.md) describes the released build, which starts with nine portions, allows nighttime scavenging on watches two through seven, and has six endings.
+
 | Build target | Final design |
 |---|---|
 | Team and duration | Four students, seven working days |

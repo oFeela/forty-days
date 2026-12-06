@@ -101,8 +101,9 @@ func _begin_watch() -> void:
 	_show_tutorial(UserSettings.TutorialStep.ROOM, UserSettings.TutorialStep.LEDGER,
 		GameText.ui("tutorial.room.title", "Look around the room"),
 		GameText.ui("tutorial.room.body",
-			"Select people and objects to check on the household and your supplies. " +
-			"Click the ledger on the table to read the next entry."))
+			"Select people and objects to check on the household and your supplies. Open the ledger on the table to continue. " +
+			"Use Tab to move between controls and Enter to select.\n\n" +
+			"Open Pause → Settings any time to switch to Simple English, enlarge the text, reduce motion, or change the volume."))
 
 
 func _show_content_error() -> void:
@@ -155,8 +156,10 @@ func _open_ledger(_phase: RunState.Phase) -> void:
 		_show_tutorial(UserSettings.TutorialStep.LEDGER, UserSettings.TutorialStep.RATIONS,
 			GameText.ui("tutorial.ledger.title", "Read and choose"),
 			GameText.ui("tutorial.ledger.body",
-				"The left page shows the date, food and household. Read the conversation on the right, " +
-				"then choose how to answer. Go to the choices takes you straight to the answers."))
+				"Read the entry and check what each choice costs. Go to the choices jumps to your answers. " +
+				"After you choose, read what changed, then select Continue.\n\n" +
+				"Past entries (L) shows what you did earlier. Look around puts the ledger down without losing your place. " +
+				"At the end, Historical notes explains what the game draws from real sources."))
 
 
 func _present_ledger(snapshot: Dictionary) -> void:
@@ -182,6 +185,12 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			map.configure(_run, snapshot)
 			map.decision.connect(_night_decision.bind(snapshot.token))
 			_push_modal(map, &"city_map", map.first_focus)
+			_show_tutorial(UserSettings.TutorialStep.CITY_MAP, UserSettings.TutorialStep.NIGHT_RUN,
+				GameText.ui("tutorial.map.title", "Plan a night trip"),
+				GameText.ui("tutorial.map.body",
+					"Compare the supplies, patrols and exposure in each district. Travellers vary in speed, carrying capacity and vulnerability to fever. " +
+					"Check who is well enough to go before you dispatch them.\n\n" +
+					"Stay inside returns you to the same ration page. You can make one trip decision per watch."))
 		RunState.Phase.NIGHT_RUN:
 			var night := NIGHT_RUN.instantiate()
 			night.configure(snapshot)
@@ -190,6 +199,12 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			night.sound_requested.connect(watch_audio.play_street_sound)
 			_push_modal(night, &"night_run", night.first_focus)
 			watch_audio.play_street_sound("SFX08")
+			_show_tutorial(UserSettings.TutorialStep.NIGHT_RUN, UserSettings.TutorialStep.COMPLETE,
+				GameText.ui("tutorial.lanes.title", "Get back before dawn"),
+				GameText.ui("tutorial.lanes.body",
+					"Move with WASD, the arrow keys, or by holding the left mouse button. Touch bundles to collect them. " +
+					"Use buildings as cover from lanterns and avoid red exposure zones. Stained bundles also raise your risk of fever.\n\n" +
+					"Watch the clock and return to the gate before dawn to keep your supplies. Pause (Esc) stops the clock."))
 		RunState.Phase.SCAVENGING_REPORT:
 			_ledger.set_page(WATCH_ENTRY.scavenging_report(snapshot.result), WATCH_ENTRY.action(GameText.ui("ledger.return_rations", "Return to rations"), advance))
 		RunState.Phase.ENCOUNTER_RESULT:
@@ -297,12 +312,8 @@ func _show_committed_result(_result: Dictionary, close_immediately := false) -> 
 			watch_audio.enter_turn(snapshot, true)
 	else:
 		_present_ledger(snapshot)
-		if snapshot.turn.id == "T01" and snapshot.phase == RunState.Phase.RATIONS:
-			_show_tutorial(UserSettings.TutorialStep.RATIONS, UserSettings.TutorialStep.COMPLETE,
-				GameText.ui("tutorial.rations.title", "Share the food"),
-				GameText.ui("tutorial.rations.body",
-					"Choose who gets one portion. Eating lowers Weariness. Going without raises it, " +
-					"and Thomas’s fever can add strain. Check the numbers, confirm who eats, then select Next five days."))
+		if snapshot.phase == RunState.Phase.RATIONS:
+			_show_ration_tutorial(snapshot)
 		if snapshot.phase == RunState.Phase.ENDING:
 			var clearance: Dictionary = _reflection.clearance.released if snapshot.result.cleared else _reflection.clearance.held
 			watch_audio.show_ending(snapshot.result, clearance)
@@ -381,6 +392,22 @@ func _open_ration_help() -> void:
 		{"Close": _pop_modal}
 	)
 	_push_modal(panel, &"inspection", panel.initial_focus)
+
+
+func _show_ration_tutorial(snapshot: Dictionary) -> void:
+	if UserSettings.tutorial_step == UserSettings.TutorialStep.RATIONS:
+		_show_tutorial(UserSettings.TutorialStep.RATIONS, UserSettings.TutorialStep.SCAVENGING,
+			GameText.ui("tutorial.rations.title", "Share the food"),
+			GameText.ui("tutorial.rations.body",
+				"Choose who gets one portion. Eating lowers Weariness. Going without raises it, and fever can add strain. " +
+				"Check the preview before you confirm.\n\n" +
+				"If someone is in crisis, use Ration help to check the risks. Once you confirm, select Next five days to advance the watch."))
+	elif snapshot.map_available:
+		_show_tutorial(UserSettings.TutorialStep.SCAVENGING, UserSettings.TutorialStep.CITY_MAP,
+			GameText.ui("tutorial.scavenging.title", "Look for supplies outside"),
+			GameText.ui("tutorial.scavenging.body",
+				"The City map on the left page lets you send someone out for supplies before you confirm rations. " +
+				"Scavenging is optional. It can bring food home, but exposure can cause fever and getting caught can delay your release."))
 
 
 func _show_tutorial(step: int, next_step: int, title: String, copy: String) -> void:

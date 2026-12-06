@@ -32,7 +32,10 @@ static func row(id: String, count: int, paper: bool, show_usage_hint := false) -
 	prose.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(prose)
 	var amount := str(count)
-	if not item[1].is_empty():
+	if id == RunState.FOOD:
+		var format := GameText.ui("stock.food_one", "%d portion") if count == 1 else GameText.ui("stock.food_many", "%d portions")
+		amount = format % count
+	elif not item[1].is_empty():
 		amount += " " + item[1] + ("" if count == 1 else "s")
 	var quantity := _label("%s · %s" % [RunState.ITEM_NAMES[id], amount], &"PaperLabel" if paper else &"Label")
 	if show_usage_hint:

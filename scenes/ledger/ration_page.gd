@@ -3,9 +3,10 @@ extends VBoxContainer
 signal map_requested(draft: Array[String])
 
 const ENTRY := preload("res://scenes/ledger/watch_entry.gd")
-const RULES := "Pick who eats. A portion lowers that person’s Weariness by 1. Going without raises it by 1. " + \
-	"Worsening fever adds strain. At Weariness 8 a person is in crisis. " + \
-	"If they are still at 8 after the next five days, they may die or leave."
+const RULES := "Food reduces Weariness by 1. Going without raises it by 1. A bad fever can add enough strain to outweigh a meal. " + \
+	"Food can help Margaret or Nell recover from fever. Thomas’s fever responds to encounter choices.\n\n" + \
+	"At Weariness 8 a person is in crisis. They may die or leave if they are still at 8 after the next watch. " + \
+	"On the last watch, reaching 8 can have that consequence immediately."
 
 var _map_available := false
 var _run: RunState
@@ -77,7 +78,7 @@ func _add_person(person: Dictionary) -> void:
 		checkbox.add_theme_icon_override(&"unchecked_disabled", _paper_box_icon(false, true))
 		checkbox.add_theme_icon_override(&"checked_disabled", _paper_box_icon(true, true))
 		checkbox.text = GameText.ui("ration.serve_portion", "Serve 1 portion")
-		checkbox.accessibility_name = "Serve 1 portion to %s" % person.name
+		checkbox.accessibility_name = GameText.ui("ration.serve_portion_to", "Serve 1 portion to %s") % person.name
 		checkbox.toggled.connect(_toggle.bind(person.id))
 		_checks[person.id] = checkbox
 		row.add_child(checkbox)
@@ -166,7 +167,11 @@ func _refresh() -> void:
 		if row.fever > 0 and row.id != RunState.THOMAS:
 			projection.text += " · " + (GameText.ui("ration.food_eases", "Food eases fever") if selected else (GameText.ui("ration.untended_fatal", "Untended critical fever can be fatal") if row.fever == 3 else GameText.ui("ration.fever_worsens", "Fever will worsen")))
 		if row.weariness_after == RunState.MAX_WEARINESS:
-			projection.text += " · " + (GameText.ui("ration.crisis_fatal", "Unresolved crisis can be fatal") if row.crisis_due else GameText.ui("ration.crisis_begins", "Crisis begins"))
+			var crisis := GameText.ui("ration.crisis_begins", "Crisis begins")
+			if row.crisis_due:
+				crisis = GameText.ui("ration.crisis_departure", "Will leave after this watch") if row.id != RunState.THOMAS and row.fever == 0 \
+					else GameText.ui("ration.crisis_fatal", "Unresolved crisis can be fatal")
+			projection.text += " · " + crisis
 		checkbox.accessibility_description = projection.text
 	_serve_everyone.disabled = _eligible.is_empty() or food < _eligible.size()
 	_serve_reason.visible = food < _eligible.size()

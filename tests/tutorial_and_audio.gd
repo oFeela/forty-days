@@ -63,7 +63,14 @@ func _start_watch() -> void:
 	await _finish_start_fade()
 	await _click(_button(_app._screen, "Skip"))
 	await _finish_start_fade()
-	await _click(_button(_app._screen, "Begin the watch"))
+	var expected := "There are %d " % RunState.START_STOCK[RunState.FOOD]
+	_check(_has_text(_app._screen, expected), "The intro explains the actual starting food")
+	var full_rations := RunContent.TURN_COUNT * RunContent.HOUSEHOLD_IDS.size()
+	_check(_has_text(_app._screen, "take %d" % full_rations), "The intro shows the full-run food requirement")
+	var unit := "meals" if _settings.language == _settings.LANGUAGE_SIMPLE else "portions"
+	_check(_has_text(_app._screen, "Food · %d %s" % [RunState.START_STOCK[RunState.FOOD], unit]),
+		"Starting stock uses the same food units as the intro")
+	await _click(_button(_app._screen, GameText.ui("intro.begin", "Begin the watch")))
 	await _finish_start_fade()
 
 
@@ -95,6 +102,8 @@ func _run_checks() -> void:
 			_shots = arg.trim_prefix("screenshots=")
 	root.size = Vector2i(1280, 720) if args.has("normal") else Vector2i(960, 540)
 	_settings = root.get_node("UserSettings")
+	if args.has("simple"):
+		_settings.language = _settings.LANGUAGE_SIMPLE
 	_settings.large_text = not args.has("normal")
 	_settings.reduce_motion = not args.has("animated")
 	_settings._apply_text_size()
@@ -121,7 +130,7 @@ func _run_checks() -> void:
 	_app.watch_audio.stop_all()
 	await create_timer(0.35).timeout
 	if _failures == 0:
-		print("PASS tutorial persistence" if args.has("verify-saved") else "PASS first-turn tutorial and audio")
+		print("PASS tutorial persistence" if args.has("verify-saved") else "PASS tutorial, scavenging onboarding and audio")
 	quit(_failures)
 
 
@@ -131,6 +140,8 @@ func _first_watch() -> void:
 	var audio: Node = _app.watch_audio
 	var run: RunState = _app._run
 	_check(_tip("Look around the room") != null, "Begin the watch shows the room tip")
+	var language_hint := "change the language" if _settings.language == _settings.LANGUAGE_SIMPLE else "Simple English"
+	_check(_has_text(_app._modals.back().view, language_hint), "Room tip explains where to change language")
 	await _shot("tutorial_room")
 	_check(audio.ambience.playing and audio.ambience.stream.loop and audio.music.playing
 		and audio.music.stream.loop, "Room ambience and music are looped")
@@ -162,20 +173,20 @@ func _first_watch() -> void:
 		"Reopening the same ledger repeats neither the sound nor the tip")
 	if not _settings.reduce_motion:
 		await create_timer(0.22).timeout
-	await _click(_button(ledger, "Go to the choices"))
+	await _click(_button(ledger, GameText.ui("ledger.go_choices", "Go to the choices")))
 	await _enter()
 	_check(run.snapshot().phase == RunState.Phase.ENCOUNTER_RESULT, "A first-time player can commit a choice")
 	await _click(_button(ledger, "Continue"))
 	_check(_tip("Share the food") != null, "The ration tip appears when food can be allocated")
 	await _shot("tutorial_rations")
 	await _enter()
-	_check(_app._modals.is_empty() and _settings.tutorial_step == _settings.TutorialStep.COMPLETE,
-		"Keyboard dismissal completes the tutorial")
-	await _click(_button(ledger, "Serve everyone here"))
-	await _click(_button(ledger, "Serve 3 portions"))
+	_check(_app._modals.is_empty() and _settings.tutorial_step == _settings.TutorialStep.SCAVENGING,
+		"Keyboard dismissal leaves optional scavenging guidance pending")
+	await _click(_button(ledger, GameText.ui("ration.serve_all", "Serve everyone here")))
+	await _click(_button(ledger, GameText.ui("ration.serve_many", "Serve %d portions") % 3))
 	_check(run.snapshot().phase == RunState.Phase.TURN_CLOSE and run.snapshot().stock[RunState.FOOD] == RunState.START_STOCK[RunState.FOOD] - 3,
 		"First-turn rations apply exactly once")
-	await _click(_button(ledger, "Next five days"))
+	await _click(_button(ledger, GameText.ui("ledger.next_five", "Next five days")))
 	if _settings.reduce_motion:
 		_check(not _app.transition_fade.visible, "Reduced motion skips the date animation")
 	else:
@@ -202,6 +213,11 @@ func _first_watch() -> void:
 		"Setting both sliders to zero mutes effects, ambience and music")
 	_check(not audio.caption.is_empty(), "Mute leaves the story caption intact")
 	await _click(_button(panel, "Back"))
+	await _click(_button(_app._modals.back().view, "Resume"))
+	await _scavenging_tips(run, launcher)
+
+	_app._open_pause()
+	await process_frame
 	await _click(_button(_app._modals.back().view, "Restart run"))
 	await _click(_button(_app._modals.back().view, "Restart run"))
 	await _finish_start_fade()
@@ -213,3 +229,61 @@ func _first_watch() -> void:
 	await _click(_app._screen.get_node("Hotspots/Worktable"))
 	_check(_settings.tutorial_step == _settings.TutorialStep.COMPLETE and _app._modals.is_empty(),
 		"Skip tutorial also suppresses the remaining tips")
+
+
+func _scavenging_tips(run: RunState, launcher: BaseButton) -> void:
+	await _click(launcher)
+	_app._submit_ledger("E02.A", run.snapshot().token)
+	_app._submit_ledger(RunState.CONTINUE, run.snapshot().token)
+	await process_frame
+	_check(_tip("Look for supplies outside") != null and run.snapshot().map_available,
+		"Scavenging is introduced on the first eligible ration page")
+	await _enter()
+	await _click_map()
+	_check(_tip("Plan a night trip") != null, "First map visit introduces districts and travellers")
+	await _enter()
+	var map: Control = _app._modals.back().view
+	_check(map.first_focus.has_focus(), "The map tip returns focus to Stay inside")
+	await _click(_button(map, "Stay inside"))
+	_check(_app._modals.is_empty() and run.snapshot().phase == RunState.Phase.RATIONS,
+		"Staying home preserves rations and defers the movement tutorial")
+	_app._submit_ledger(RunState.COMMIT_RATIONS, run.snapshot().token)
+	_app._submit_ledger(RunState.CONTINUE, run.snapshot().token)
+	await _finish_start_fade()
+	await _click(launcher)
+	_app._submit_ledger("E03.C", run.snapshot().token)
+	_app._submit_ledger(RunState.CONTINUE, run.snapshot().token)
+	_check(_app._modals.is_empty(), "The first scavenging tip does not repeat")
+	await _click_map()
+	_check(_app._modals.size() == 1 and _app._modals.back().kind == &"city_map", "The map tip does not repeat")
+	map = _app._modals.back().view
+	await _click(_button(map, GameText.ui("map.send", "Send %s for two nights") % "Margaret"))
+	_check(_tip("Get back before dawn") != null, "Movement instructions appear at the first departure")
+	var night: Control = _app._modals[_app._modals.size() - 2].view
+	var time_before: float = night.lanes.remaining
+	await create_timer(0.15).timeout
+	_check(is_equal_approx(night.lanes.remaining, time_before), "The trip clock waits while the tip is open")
+	await _enter()
+	await create_timer(0.15).timeout
+	_check(night.lanes.has_focus() and night.lanes.remaining < time_before, "Dismissing the tip starts the clock and focuses movement")
+	_check(_settings.tutorial_step == _settings.TutorialStep.COMPLETE, "The final tip completes onboarding")
+	night.lanes._finish("dawn")
+	await process_frame
+	_check(_app._modals.is_empty() and run.snapshot().phase == RunState.Phase.SCAVENGING_REPORT,
+		"Closing the trip leads to its report")
+
+
+func _click_map() -> void:
+	var ledger: LedgerShell = _app._ledger
+	var map_button := _button(ledger, GameText.ui("ration.city_map", "City map · Slip out at night"))
+	var account := ledger.get_node("Book/Account/Scroll") as ScrollContainer
+	await process_frame
+	account.ensure_control_visible(map_button)
+	await _click(map_button)
+
+
+func _has_text(view: Control, copy: String) -> bool:
+	for label: Label in view.find_children("*", "Label", true, false):
+		if copy in label.text:
+			return true
+	return false
