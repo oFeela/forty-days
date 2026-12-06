@@ -49,7 +49,7 @@ func _tap(code: Key) -> void:
 
 func _button(node: Node, caption: String) -> BaseButton:
 	for child in node.find_children("*", "BaseButton", true, false):
-		if child.is_visible_in_tree() and (child.text == caption or child.accessibility_name == caption):
+		if child.is_visible_in_tree() and (child.accessibility_name == caption or (child is Button and child.text == caption)):
 			return child
 	return null
 
@@ -97,9 +97,8 @@ func _run_checks() -> void:
 		_app._run._stock[RunState.FOOD] = 1
 	var before := _app._run.snapshot() as Dictionary
 	var door := room.get_node("Hotspots/Door") as Button
-	var table := room.get_node("Hotspots/Worktable") as Button
-	var launcher := room.get_node("OpenLedger") as BaseButton
-	_check(launcher is TextureButton and launcher.tooltip_text == "Open today’s ledger", "Illustrated ledger launcher has an action tooltip")
+	var launcher := room.get_node("Hotspots/Worktable") as Button
+	_check(not room.has_node("OpenLedger") and launcher.get_node("Tags/Name").text == "Open the ledger to continue", "The tabletop ledger is the only launcher and shows a direct instruction")
 	var cupboard := room.get_node("Hotspots/Cupboard") as Button
 	await _click(cupboard)
 	if _app._modals.is_empty():
@@ -117,21 +116,26 @@ func _run_checks() -> void:
 		_check(food_rows == 1, "Cupboard shows a single food row")
 		_check(has_usage_hint, "Compact cupboard keeps the refined supply description as a hint")
 		await _click(_button(inspection, "Close"))
-	for source in [door, table, launcher]:
-		await _click(source)
-		var ledger: LedgerShell = _app._ledger
-		_check(ledger != null and ledger.visible and _app._run.snapshot() == before,
-			"Door, table and fallback open the same uncommitted page")
-		_check(not room.get_node("Hotspots").visible and room.get_node("Room").visible,
-			"Book leaves the room visible and suppresses its inputs")
-		_mouse(door.get_global_rect().get_center())
-		_check(_app._modals.is_empty() and _app._run.snapshot() == before, "No input leaks to the door")
-		await _click(_button(ledger, "Look around"))
-		_check(source.has_focus(), "Look around restores the room caller")
-	_check(launcher.tooltip_text == "Return to ledger", "Ledger launcher shows the return action")
-
+	for point: Vector2 in [door.get_global_rect().get_center(), Vector2(798, 370), Vector2(800, 200)]:
+		_mouse(point)
+		await process_frame
+		_check(_app._ledger == null and not _app._modals.is_empty() and _app._modals.back().kind == &"inspection", "Door, bed and window only open inspections")
+		if not _app._modals.is_empty():
+			await _click(_button(_app._modals.back().view, "Close"))
+	_mouse(Vector2(88, 656))
+	_check(_app._ledger == null, "The old corner button does not open the book")
 	await _click(launcher)
 	var ledger: LedgerShell = _app._ledger
+	_check(ledger != null and ledger.visible and _app._run.snapshot() == before, "Only the tabletop ledger opens the uncommitted page")
+	_check(ledger.get_node("Book/Reading").get_theme_stylebox(&"focus") is StyleBoxEmpty, "Focused paper has no page outline")
+	_check(not room.get_node("Hotspots").visible and room.get_node("Room").visible, "Book leaves the room visible and suppresses its inputs")
+	_mouse(door.get_global_rect().get_center())
+	_check(_app._modals.is_empty() and _app._run.snapshot() == before, "No input leaks to the door")
+	await _click(_button(ledger, "Look around"))
+	_check(launcher.has_focus() and launcher.get_node("Tags/Name").text == "Open the ledger to continue", "Look around restores focus and the same tabletop ledger prompt")
+	_check(launcher.get_theme_stylebox(&"focus") is StyleBoxEmpty, "The tabletop ledger has no visible focus rectangle")
+
+	await _click(launcher)
 	await _choose(ledger, "Ask the parish to check on us")
 	await _choose(ledger, "Continue")
 	var next_choice := "Serve 1 portion to Margaret" if args.has("short") else "Serve everyone here"

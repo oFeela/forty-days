@@ -1,17 +1,31 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/ledger/ledger_shell.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/ui01_forty_days_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scenes/shared/reading_scroll.gd" id="4_reading"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reading_focus"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.337, 0.22, 0.145, 1)
-anti_aliasing = false
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_page_focus"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_scroll_track"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll_thumb"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.57, 0.42, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll_thumb_active"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.43, 0.29, 0.18, 1)
+
+[sub_resource type="Theme" id="Theme_paper_scroll"]
+VScrollBar/styles/scroll = SubResource("StyleBoxEmpty_scroll_track")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxEmpty_scroll_track")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_scroll_thumb")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_scroll_thumb_active")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_scroll_thumb_active")
 
 [node name="LedgerShell" type="Control"]
 visible = false
@@ -23,6 +37,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
+paper_scroll_theme = SubResource("Theme_paper_scroll")
 
 [node name="Scrim" type="ColorRect" parent="."]
 layout_mode = 1
@@ -121,7 +136,7 @@ focus_mode = 2
 accessibility_name = "Ledger account"
 follow_focus = true
 horizontal_scroll_mode = 0
-theme_override_styles/focus = SubResource("StyleBoxFlat_reading_focus")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_page_focus")
 script = ExtResource("4_reading")
 
 [node name="Entries" type="VBoxContainer" parent="Book/Account/Scroll"]
@@ -166,6 +181,7 @@ focus_mode = 2
 accessibility_name = "Ledger entry"
 follow_focus = true
 horizontal_scroll_mode = 0
+theme_override_styles/focus = SubResource("StyleBoxEmpty_page_focus")
 script = ExtResource("4_reading")
 
 [node name="PageMargin" type="MarginContainer" parent="Book/Reading"]
@@ -180,16 +196,6 @@ theme_override_constants/margin_bottom = 12
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ReadingFocus" type="Panel" parent="Book"]
-visible = false
-layout_mode = 0
-offset_left = 450.0
-offset_top = 40.0
-offset_right = 810.0
-offset_bottom = 502.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_reading_focus")
-
 [node name="Footer" type="HBoxContainer" parent="Book"]
 layout_mode = 0
 offset_left = 450.0
@@ -200,5 +206,3 @@ alignment = 2
 
 [connection signal="pressed" from="Book/Account/Navigation/LookAround" to="." method="_on_look_around_pressed"]
 [connection signal="pressed" from="Book/Account/Navigation/PastEntries" to="." method="_on_past_entries_pressed"]
-[connection signal="focus_entered" from="Book/Reading" to="Book/ReadingFocus" method="show"]
-[connection signal="focus_exited" from="Book/Reading" to="Book/ReadingFocus" method="hide"]

@@ -127,20 +127,27 @@ func _run_checks() -> void:
 
 func _first_watch() -> void:
 	var house: HouseView = _app._screen
-	var launcher := house.get_node("OpenLedger") as BaseButton
+	var launcher := house.get_node("Hotspots/Worktable") as BaseButton
 	var audio: Node = _app.watch_audio
 	var run: RunState = _app._run
 	_check(_tip("Look around the room") != null, "Begin the watch shows the room tip")
 	await _shot("tutorial_room")
 	_check(audio.ambience.playing and audio.ambience.stream.loop and audio.music.playing
 		and audio.music.stream.loop, "Room ambience and music are looped")
-	await _click(launcher)
-	_check(_app._modals.is_empty() and _app._ledger == null and launcher.has_focus(),
-		"Clicking the tutorial backdrop dismisses it without opening the ledger underneath")
-	await create_timer(1.2).timeout
+	await _click(house.get_node("Hotspots/Door"))
+	_check(_app._modals.is_empty() and _app._ledger == null and launcher.has_focus()
+		and _settings.tutorial_step == _settings.TutorialStep.LEDGER,
+		"Clicking the tutorial backdrop advances one tip without activating controls underneath")
+	await create_timer(1.45).timeout
 	await _click(house.get_node("Hotspots/Door"))
 	_check(audio.feedback.playing and audio.feedback.stream.resource_path.ends_with("sfx08_door_touch.wav"),
 		"Door interaction plays the timber sound")
+	_check(_app._ledger == null, "The door only opens its inspection")
+	await _click(_button(_app._modals.back().view, "Close"))
+	await create_timer(0.8).timeout
+	await _click(launcher)
+	_check(audio.feedback.playing and audio.feedback.stream.resource_path.ends_with("sfx05_paper_shift.wav"),
+		"Opening the ledger plays a quiet paper sound")
 	var ledger: LedgerShell = _app._ledger
 	var ledger_tip := _tip("Read and choose")
 	_check(is_equal_approx(ledger.modulate.a, 1.0), "The book is visible during the ledger tip")
@@ -148,11 +155,6 @@ func _first_watch() -> void:
 	await _click(ledger_tip)
 	_check(_app._modals.is_empty() and ledger.get_node("Book/Reading").has_focus(),
 		"Clicking the tutorial panel restores ledger focus")
-	await _click(_button(ledger, "Look around"))
-	await create_timer(0.45).timeout
-	await _click(launcher)
-	_check(audio.feedback.playing and audio.feedback.stream.resource_path.ends_with("sfx05_paper_shift.wav"),
-		"Opening the ledger plays a quiet paper sound")
 	await _click(_button(ledger, "Look around"))
 	await create_timer(0.9).timeout
 	await _click(launcher)
@@ -208,6 +210,6 @@ func _first_watch() -> void:
 	await _app._begin_watch()
 	_check(_tip("Look around the room") != null, "A fresh profile can opt out from the first tip")
 	await _click(_button(_app._modals.back().view, "Skip tutorial"))
-	await _click(_app._screen.get_node("OpenLedger"))
+	await _click(_app._screen.get_node("Hotspots/Worktable"))
 	_check(_settings.tutorial_step == _settings.TutorialStep.COMPLETE and _app._modals.is_empty(),
 		"Skip tutorial also suppresses the remaining tips")

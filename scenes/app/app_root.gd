@@ -28,6 +28,7 @@ var _modals: Array[Dictionary] = []
 var _screen_scene: PackedScene
 var _run: RunState
 var _ledger: LedgerShell
+var _ration_page: RATION_PAGE
 var _ledger_token := ""
 var _ration_draft: Array[String] = []
 var _turn_transition_active := false
@@ -101,7 +102,7 @@ func _begin_watch() -> void:
 		GameText.ui("tutorial.room.title", "Look around the room"),
 		GameText.ui("tutorial.room.body",
 			"Select people and objects to check on the household and your supplies. " +
-			"The spot marked Next takes you to today’s ledger. You can also open the book directly."))
+			"Click the ledger on the table to read the next entry."))
 
 
 func _show_content_error() -> void:
@@ -160,6 +161,7 @@ func _open_ledger(_phase: RunState.Phase) -> void:
 
 func _present_ledger(snapshot: Dictionary) -> void:
 	_ledger_token = snapshot.token
+	_ration_page = null
 	_ledger.present_account(snapshot)
 	var advance := _submit_ledger.bind(RunState.CONTINUE, snapshot.token)
 	match snapshot.phase:
@@ -194,6 +196,7 @@ func _present_ledger(snapshot: Dictionary) -> void:
 			_ledger.set_page(WATCH_ENTRY.reaction(snapshot), WATCH_ENTRY.action(GameText.ui("ledger.continue", "Continue"), advance))
 		RunState.Phase.RATIONS:
 			var rations := RATION_PAGE.new()
+			_ration_page = rations
 			var page := rations.build(_run, snapshot, _submit_ledger, _open_ration_help, _ration_draft)
 			_ration_draft.clear()
 			rations.map_requested.connect(_open_city_map.bind(snapshot.token))
@@ -327,8 +330,11 @@ func _apply_language_preference(_language: String) -> void:
 		_run.reload_language()
 		if _screen_scene == HOUSE and _screen != null:
 			_screen.present(_run.snapshot(), UserSettings.reduce_motion)
-		if _ledger != null and _run.snapshot().phase not in [RunState.Phase.CITY_MAP, RunState.Phase.NIGHT_RUN]:
-			_present_ledger(_run.snapshot())
+		var snapshot := _run.snapshot()
+		if _ledger != null and snapshot.phase not in [RunState.Phase.CITY_MAP, RunState.Phase.NIGHT_RUN]:
+			if snapshot.phase == RunState.Phase.RATIONS and is_instance_valid(_ration_page):
+				_ration_draft = _ration_page.selected_recipients()
+			_present_ledger(snapshot)
 	elif _screen != null and _screen.has_method("refresh_language"):
 		_screen.refresh_language()
 
@@ -568,6 +574,9 @@ func _pop_modal() -> void:
 
 
 func _go_back() -> void:
+	if not _modals.is_empty() and _modals.back().kind == &"city_map" \
+			and _modals.back().view.dismiss_traveler_menu():
+		return
 	if not _modals.is_empty() and _modals.back().kind in [&"city_map", &"night_run"]:
 		_open_pause()
 	elif not _modals.is_empty():

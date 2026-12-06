@@ -190,7 +190,7 @@ func _check_paper_text(view: Control, paper: Color) -> void:
 
 func _check_map_layout(map: Control) -> void:
 	var district: Rect2 = map._district.get_global_rect()
-	var traveler: Rect2 = map._person.get_global_rect()
+	var traveler: Rect2 = map._person_selector.get_global_rect()
 	check(not district.intersects(traveler), "Both map choices can be read independently")
 	check(is_equal_approx(district.position.x, traveler.position.x)
 		or is_equal_approx(district.position.y, traveler.position.y), "The district and traveler controls share an alignment edge")
@@ -248,10 +248,10 @@ func _run() -> void:
 	check(map.first_focus.has_focus(), "Keyboard opens on Stay inside")
 	await _shot("city-map")
 	_check_paper_text(map, map.PAPER)
-	for picker: OptionButton in [map._district, map._person]:
+	for picker: Control in [map._district, map._person_selector]:
 		check(map.get_global_rect().encloses(picker.get_global_rect()) and not map.reading.is_ancestor_of(picker),
 			"Both selectors stay outside the scrolling notes")
-		var popup := picker.get_popup()
+		var popup: PopupMenu = (map._district if picker == map._district else map._person).get_popup()
 		var surface: StyleBoxFlat = popup.get_theme_stylebox("panel")
 		var highlight: StyleBoxFlat = popup.get_theme_stylebox("hover")
 		check(_contrast(popup.get_theme_color("font_color"), surface.bg_color) >= 4.5
@@ -263,10 +263,27 @@ func _run() -> void:
 	check(map._district.has_focus(), "Tab reaches the visible district selector")
 	for i in map._district.item_count:
 		map._select_district(i)
-		check(map._lore.text.contains(map._districts[i].evidence_ids[0]), "Selected district has its cited note")
+		check(not map._lore.text.is_empty() and map._lore.text == map._districts[i].lore, "Selected district shows its historical note")
 	map._select_district(0)
-	map._person.select(2)
-	map._select_person(2)
+	map._person_selector.grab_focus()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await process_frame
+	await process_frame
+	_key(KEY_ESCAPE, true)
+	_key(KEY_ESCAPE, false)
+	check(not map._person_menu_overlay.visible and map._person_selector.has_focus() and app._modals.back().kind == &"city_map",
+		"Escape dismisses the traveller list and restores its focus without pausing")
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
+	await process_frame
+	await process_frame
+	for i in 2:
+		_key(KEY_TAB, true)
+		_key(KEY_TAB, false)
+	check(map._person_menu_buttons[2].has_focus(), "Tab stays in the list and reaches Nell")
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
 	await process_frame
 	await process_frame
 	_check_map_layout(map)
@@ -312,7 +329,8 @@ func _run() -> void:
 	ration = app._ledger.get_node("Book/Reading/PageMargin/Page").get_child(0)
 	check(ration._checks.CH02.button_pressed, "Draft ration choices survive the two-night trip")
 	app.watch_audio.stop_all()
-	await create_timer(0.2).timeout
+	unload_current_scene()
+	await create_timer(0.35).timeout
 	if failures == 0:
 		print("PASS scavenging content, five mazes, keyboard extraction, capture, dawn, reports and illness")
 	quit(failures)

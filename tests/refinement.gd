@@ -89,13 +89,12 @@ func _check_playtest_views() -> void:
 	intro.begin_requested.emit()
 	await process_frame
 	var house: Control = app._screen
-	_check((house.get_node("OpenLedger") as BaseButton).has_focus(), "Illustrated ledger launcher receives keyboard focus")
+	_check((house.get_node("Hotspots/Worktable") as BaseButton).has_focus(), "The tabletop ledger receives keyboard focus")
 	var art: Node = house.get_node("Room/Art")
 	_check((art.get_node("Background").get_child_count() > 0) == fallback, "Native room fallback")
 	var table := house.get_node("Hotspots/Worktable") as Button
 	table.grab_focus()
-	var table_note := house.get_node("WorktableNote") as Label
-	_check(table_note.visible and table_note.text == "Customers’ names used to fill this book.", "Keyboard worktable copy")
+	_check(table.accessibility_description == "Customers’ names used to fill this book.", "Accessible worktable description")
 	var hearth := art.get_node("HearthFlame") as AnimatedSprite2D
 	_check(hearth.visible and not hearth.is_playing(), "Static hearth with Reduce Motion")
 	app._apply_motion_preference(false)
@@ -127,6 +126,7 @@ func _check_playtest_views() -> void:
 	_check(_has_text(ledger, "Needed help during the watch"), "Recovered help marker on rations")
 	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · %d portions · 0 chosen" % run.snapshot().stock.IT01),
 		"Ration summary outside the scrolled account")
+	app._ration_page._checks.CH01.button_pressed = true
 
 	# Animated Settings stays centered and inside the viewport even after toggling Large text and SaveStatus.
 	settings.reduce_motion = false
@@ -151,8 +151,9 @@ func _check_playtest_views() -> void:
 	await process_frame
 	_check(settings.language == settings.LANGUAGE_SIMPLE and settings_view.get_node("%SimpleEnglish").button_pressed,
 		"Selecting Simple English updates settings")
-	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 12 meals · 0 chosen"),
-		"Live language switch updates the open ledger to Simple English")
+	var food: int = run.snapshot().stock.IT01
+	_check(_has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · %d meals · 1 chosen" % food) and app._ration_page._checks.CH01.button_pressed,
+		"Live language switch updates the open ledger and keeps the selected ration")
 	_check_book_bounds(ledger, "Simple English rations ledger")
 	var simple_run := RunState.start_new()
 	_check(simple_run.snapshot().turn.title == "Locked Inside"
@@ -161,7 +162,7 @@ func _check_playtest_views() -> void:
 	settings_view.get_node("%OldEnglish").pressed.emit()
 	await process_frame
 	_check(settings.language == settings.LANGUAGE_OLD
-		and _has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · 12 portions · 0 chosen"),
+		and _has_text(ledger.get_node("Book/Account/Header/PinnedSummary"), "Food · %d portions · 1 chosen" % food),
 		"Switching back restores Old English live")
 	app._pop_modal()
 	settings.reduce_motion = true

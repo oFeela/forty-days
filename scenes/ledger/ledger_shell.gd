@@ -14,6 +14,8 @@ const FOOTER_GAP := 12.0
 const STOCK := preload("res://scenes/shared/stock_view.gd")
 const PAPER_PATH := "res://assets/ui/ui07_ledger_open.png"
 
+@export var paper_scroll_theme: Theme
+
 var _transition: Tween
 var _closing := false
 var _previous_focus: Control
@@ -26,7 +28,6 @@ var _previous_focus: Control
 @onready var _people: VBoxContainer = $Book/Account/Scroll/Entries/People
 @onready var _account_context: VBoxContainer = $Book/Account/Scroll/Entries/Context
 @onready var _reading: ScrollContainer = $Book/Reading
-@onready var _reading_focus: Panel = $Book/ReadingFocus
 @onready var _page: VBoxContainer = $Book/Reading/PageMargin/Page
 @onready var _footer: HBoxContainer = $Book/Footer
 @onready var _return_button: Button = $Book/Account/Navigation/LookAround
@@ -34,6 +35,8 @@ var _previous_focus: Control
 
 
 func _ready() -> void:
+	for pane in [_account_scroll, _reading]:
+		pane.get_v_scroll_bar().theme = paper_scroll_theme
 	if ResourceLoader.exists(PAPER_PATH):
 		$Book/Paper.texture = load(PAPER_PATH) as Texture2D
 		$Book/PaperFallback.hide()
@@ -135,11 +138,6 @@ func _layout_right_page() -> void:
 		_footer.offset_bottom = PAGE_BOTTOM
 		_reading.offset_top = PAGE_TOP
 		_reading.offset_bottom = _footer.offset_top - FOOTER_GAP
-	if _reading_focus != null:
-		_reading_focus.offset_left = _reading.offset_left
-		_reading_focus.offset_top = _reading.offset_top
-		_reading_focus.offset_right = _reading.offset_right
-		_reading_focus.offset_bottom = _reading.offset_bottom
 
 
 func focus_reading_control(control: Control) -> void:

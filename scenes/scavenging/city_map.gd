@@ -235,8 +235,7 @@ func _build_person_menu() -> void:
 
 
 func _toggle_person_menu() -> void:
-	if _person_menu_overlay.visible:
-		_close_person_menu()
+	if dismiss_traveler_menu():
 		return
 	for i in _person_menu_buttons.size():
 		_person_menu_buttons[i].text = _person.get_item_text(i)
@@ -245,12 +244,14 @@ func _toggle_person_menu() -> void:
 	_person_menu.hide()
 	_person_menu_overlay.show()
 	await get_tree().process_frame
+	if not _person_menu_overlay.visible:
+		return
 	_position_person_menu()
 	_person_menu.show()
-	for i in _person_menu_buttons.size():
-		if not _person_menu_buttons[i].disabled:
-			_person_menu_buttons[i].grab_focus()
-			break
+	var available := _person_menu_buttons.filter(func(button: Button) -> bool: return not button.disabled)
+	if not available.is_empty():
+		focus_loop(available)
+		available.front().grab_focus()
 
 
 func _position_person_menu() -> void:
@@ -272,22 +273,21 @@ func _position_person_menu() -> void:
 func _choose_traveler(index: int) -> void:
 	_person.select(index)
 	_select_person(index)
-	_close_person_menu()
-	_person_selector.grab_focus()
+	dismiss_traveler_menu()
 
 
-func _close_person_menu() -> void:
+func dismiss_traveler_menu() -> bool:
+	if not _person_menu_overlay.visible:
+		return false
 	_person_menu_overlay.hide()
 	_person_selector.grab_focus()
+	return true
 
 
 func _person_menu_overlay_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if not _person_menu.get_global_rect().has_point(event.position):
-			_close_person_menu()
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		_close_person_menu()
-		_person_menu_overlay.accept_event()
+			dismiss_traveler_menu()
 
 
 func _departure(i: int) -> Dictionary:

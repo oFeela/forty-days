@@ -75,7 +75,10 @@ static func source_notes(notes: Dictionary, weekly_bill: Dictionary) -> Control:
 		page.add_child(ENTRY.label(section.label, &"LedgerSubheading"))
 		page.add_child(ENTRY.label(section.text))
 		if section.label == "Interpretation and uncertainty":
-			page.add_child(ENTRY.evidence_panel({"evidence_panel": weekly_bill}))
+			var evidence := ENTRY.evidence_panel({"evidence_panel": weekly_bill})
+			if evidence != null:
+				page.add_child(evidence)
+				page.add_child(ENTRY.label(weekly_bill.attribution, &"PaperCaption"))
 	return page
 
 

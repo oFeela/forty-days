@@ -22,6 +22,10 @@ var _clear_selection: Button
 var _confirmation: Button
 
 
+func selected_recipients() -> Array[String]:
+	return _picked.duplicate()
+
+
 func build(run: RunState, snapshot: Dictionary, submit: Callable, open_help: Callable, draft: Array[String] = []) -> Dictionary:
 	_picked.assign(draft)
 	_run = run
