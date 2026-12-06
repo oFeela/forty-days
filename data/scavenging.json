@@ -21,7 +21,7 @@
         "H07"
       ],
       "lore": "City orders made the watch responsible for bringing necessities to shut houses. A family without wages could ask for parish help.",
-      "notice": "In the orders, a watchman could run errands for a shut house. Who paid depended on what the household could afford. [H01]",
+      "notice": "In the orders, a watchman could run errands for a shut house. Who paid depended on what the household could afford.",
       "maze": [
         "#######################",
         "######..###...........#",
@@ -90,7 +90,7 @@
         "H13"
       ],
       "lore": "Defoe’s later account describes market money dropped into vinegar and shoppers handling the meat they meant to buy.",
-      "notice": "Defoe describes a buyer bringing small money to avoid taking change. His Journal appeared in 1722, looking back at the market of 1665. [H13]",
+      "notice": "Defoe describes a buyer bringing small money to avoid taking change. His Journal appeared in 1722, looking back at the market of 1665.",
       "maze": [
         "#######################",
         "#.............##.####.#",
@@ -162,7 +162,7 @@
         "H13"
       ],
       "lore": "London’s physicians printed advice on sweetening the air. Aromatic herbs and perfumes made sense to people who feared corrupted air.",
-      "notice": "In May 1665 the College of Physicians sent a short book of plague advice to the printer. It covered airing rooms as well as medicines. [H09]",
+      "notice": "In May 1665 the College of Physicians sent a short book of plague advice to the printer. It covered airing rooms as well as medicines.",
       "maze": [
         "#######################",
         "#.##..............###.#",
@@ -236,7 +236,7 @@
         "H14"
       ],
       "lore": "Searchers supplied causes of death for the parish returns. On the printed sheet, all that labour takes up a few columns.",
-      "notice": "The bill for 19–26 September lists 7,165 deaths under plague. The columns record the cause assigned at the time. [H04]",
+      "notice": "The bill for 19–26 September lists 7,165 deaths under plague. The columns record the cause assigned at the time.",
       "maze": [
         "#######################",
         "#.......##.####.......#",
@@ -309,7 +309,7 @@
         "H13"
       ],
       "lore": "Those who could afford to leave London often did. Those who stayed might find a whole row of familiar doors closed.",
-      "notice": "Pepys saw a city emptied unevenly. Flight depended on money, contacts and somewhere else to sleep. [H03, H06]",
+      "notice": "Pepys saw a city emptied unevenly. Flight depended on money, contacts and somewhere else to sleep.",
       "maze": [
         "#######################",
         "#.####.......##.......#",

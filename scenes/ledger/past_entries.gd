@@ -64,7 +64,6 @@ static func _show_record(content: VBoxContainer, record: Dictionary) -> void:
 	var evidence := ENTRY.evidence_panel(record)
 	if evidence != null:
 		content.add_child(evidence)
-	ENTRY.add_sources(content, record)
 
 
 static func _show_rations(content: VBoxContainer, record: Dictionary) -> void:
