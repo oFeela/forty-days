@@ -1,0 +1,61 @@
+name: Deploy Forty Days
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Install Godot 4.7.2 and the Web export template
+        working-directory: ${{ runner.temp }}
+        env:
+          RELEASE: https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+        run: |
+          curl --fail --silent --show-error --location --retry 3 "$RELEASE/Godot_v4.7.2-stable_linux.x86_64.zip" -o godot.zip
+          curl --fail --silent --show-error --location --retry 3 "$RELEASE/Godot_v4.7.2-stable_export_templates.tpz" -o templates.tpz
+          sha256sum --check <<'CHECKSUMS'
+          cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  godot.zip
+          f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  templates.tpz
+          CHECKSUMS
+          unzip -q godot.zip
+          install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
+          template_dir="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$template_dir"
+          unzip -q -j templates.tpz 'templates/web_nothreads_release.zip' -d "$template_dir"
+      - name: Build the web export
+        run: |
+          mkdir -p build/web
+          "$RUNNER_TEMP/godot" --headless --path . --import
+          "$RUNNER_TEMP/godot" --headless --path . --export-release "Web" build/web/index.html
+          for file in index.html index.js index.wasm index.pck; do
+            test -s "build/web/$file"
+          done
+          mkdir -p build/web/licenses
+          cp LICENSE build/web/licenses/Forty-Days.txt
+          cp assets/ui/fonts/OFL.md assets/ui/fonts/OFL-EB-Garamond.txt build/web/licenses/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+      - name: Publish on GitHub Pages
+        uses: actions/deploy-pages@v4
+        id: deployment
