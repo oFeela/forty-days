@@ -275,7 +275,7 @@
     "districts": {
       "bakers": {
         "lore": "City rules told guards to bring basic supplies to locked houses. Families without income could ask the local council for help.",
-        "notice": "Under city rules, guards could run errands for locked houses. Who paid depended on whether the family had money. [H01]",
+        "notice": "Under city rules, guards could run errands for locked houses. Who paid depended on whether the family had money.",
         "street_notes": [
           "A baker wrote an unpaid debt in chalk beside a closed shutter.",
           "The oven is cold. New tally marks appear on the baker’s debt board.",
@@ -284,7 +284,7 @@
       },
       "market": {
         "lore": "Daniel Defoe later wrote about shoppers dropping coins into vinegar and picking up their own meat to avoid contact.",
-        "notice": "Defoe wrote about a shopper bringing exact change so he wouldn’t touch coins from the seller. His book came out in 1722, looking back at 1665. [H13]",
+        "notice": "Defoe wrote about a shopper bringing exact change so he wouldn’t touch coins from the seller. His book came out in 1722, looking back at 1665.",
         "street_notes": [
           "By the public water pump, someone left a vinegar dish next to the market scales.",
           "Pike waits by the water pump while a shopper counts out exact change.",
@@ -293,7 +293,7 @@
       },
       "apothecary": {
         "lore": "London doctors published advice on scenting the air. Strong herbs and perfumes made sense to people who believed bad air caused plague.",
-        "notice": "In May 1665, the College of Physicians printed a short plague guide covering both airing out rooms and herbal remedies. [H09]",
+        "notice": "In May 1665, the College of Physicians printed a short plague guide covering both airing out rooms and herbal remedies.",
         "street_notes": [
           "A medicine jar sits in a shop window on Bucklersbury.",
           "A paper packet of herbs lies outside the medicine shop door.",
@@ -302,7 +302,7 @@
       },
       "church": {
         "lore": "Body inspectors reported causes of death for each neighbourhood. On the printed chart, all that loss fits into a few columns.",
-        "notice": "The report for 19–26 September lists 7,165 deaths from plague—the causes recorded by officials at the time. [H04]",
+        "notice": "The report for 19–26 September lists 7,165 deaths from plague—the causes recorded by officials at the time.",
         "street_notes": [
           "A local clerk folds a printed death report against the damp air.",
           "Freshly dug dirt sits beside the charity shelter wall.",
@@ -311,7 +311,7 @@
       },
       "tenements": {
         "lore": "People who had money often fled London. Those who stayed behind saw whole streets of familiar houses locked and empty.",
-        "notice": "Samuel Pepys saw London empty out unevenly. Leaving depended on having money, contacts, and somewhere else to stay. [H03, H06]",
+        "notice": "Samuel Pepys saw London empty out unevenly. Leaving depended on having money, contacts, and somewhere else to stay.",
         "street_notes": [
           "A strip of cloth hangs from an upstairs window.",
           "The wind bangs a loose shutter against the windowsill.",
@@ -364,28 +364,28 @@
         "title": "Your household",
         "rations": "You gave %d meals to Margaret, %d to Thomas, and %d to Nell.",
         "stayed": "Your family stayed inside for the entire quarantine.",
-        "orders": "London’s 1665 rules ordered guards to keep houses locked and fetch basic supplies. Public funds could pay when families couldn’t afford food, and guards were ordered to bring back anyone who broke quarantine. [H01]",
-        "question": "What made sneaking out at night feel worth the risk? Who paid the price of waiting for city help? [H01, H06, H07]",
+        "orders": "London’s 1665 rules ordered guards to keep houses locked and fetch basic supplies. Public funds could pay when families couldn’t afford food, and guards were ordered to bring back anyone who broke quarantine.",
+        "question": "What made sneaking out at night feel worth the risk? Who paid the price of waiting for city help?",
         "starting_stock": "Starting supplies",
         "first_request": "What you asked Pike to do",
-        "parish_connection": "City rules told guards to look after locked families’ needs. If a family couldn’t pay, local public funds could cover the cost. [H01]",
-        "baker_connection": "You asked Pike to keep your name with the baker. The baker is fictional, but real families depended heavily on personal contacts to find work. [H01, H07]",
-        "missing_voices": "What help did officials owe a family with no money? Whose story is left out of this game? [H01, H06, H07]"
+        "parish_connection": "City rules told guards to look after locked families’ needs. If a family couldn’t pay, local public funds could cover the cost.",
+        "baker_connection": "You asked Pike to keep your name with the baker. The baker is fictional, but real families depended heavily on personal contacts to find work.",
+        "missing_voices": "What help did officials owe a family with no money? Whose story is left out of this game?"
       },
       "sources": {
         "title": "Historical background",
         "sections": [
           {
             "label": "Evidence",
-            "text": "London’s 1665 city order required four weeks of quarantine after everyone recovered—shown here after twelve initial days locked in. If fever returned, the inspector had to decide again. A separate royal order in 1666 set a forty-day rule. [H01, H05]"
+            "text": "London’s 1665 city order required four weeks of quarantine after everyone recovered—shown here after twelve initial days locked in. If fever returned, the inspector had to decide again. A separate royal order in 1666 set a forty-day rule."
           },
           {
             "label": "Interpretation and uncertainty",
-            "text": "The 19–26 September report listed 7,165 deaths from plague and 101 from spotted fever. Those were the causes recorded at the time. Thomas’s later fever is fictional and unproven; the story cannot say where it came from. [H04, H09]"
+            "text": "The 19–26 September report listed 7,165 deaths from plague and 101 from spotted fever. Those were the causes recorded at the time. Thomas’s later fever is fictional and unproven; the story cannot say where it came from."
           },
           {
             "label": "Reconstruction",
-            "text": "The Ward family and their night routes are fictional. Lanterns, exposure, food, and fever herbs follow game rules. The street notices are based on the listed historical sources. Defoe wrote his Journal in 1722, looking back at 1665. [H01, H06, H07, H13]"
+            "text": "The Ward family and their night routes are fictional. Lanterns, exposure, food, and fever herbs follow game rules. The street notices draw on historical records. Defoe wrote his Journal in 1722, looking back at 1665."
           },
           {
             "label": "Glossary",
@@ -500,7 +500,7 @@
     "map.send": "Send %s for 2 nights",
     "map.no_traveller": "Nobody able to go",
     "map.no_one_fit": "No one is well enough to go out. Severe fever or 7–8 Tiredness keeps them indoors.",
-    "map.disclaimer": "The routes and risks are fictional. Bracketed codes link to the historical sources.",
+    "map.disclaimer": "The routes and risks are part of the game’s reconstruction.",
     "map.caches": "Supplies · %s",
     "map.district": "Area",
     "map.traveller": "Person",

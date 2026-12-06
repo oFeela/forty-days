@@ -36,7 +36,6 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 		for person_id: String in entry_event.weariness_deltas:
 			if entry_event.weariness_deltas[person_id] != 0:
 				page.add_child(label(weariness_change(person_id, entry_event.weariness_deltas[person_id]), &"PaperCaption"))
-		add_sources(page, entry_event)
 	if snapshot.people[1].illness_stage == RunState.MAX_ILLNESS and encounter.actions.any(func(a): return a.get("illness_delta", 0) < 0):
 		page.add_child(label(GameText.ui("ledger.thomas_critical_warn", "Thomas is critically ill. Choose an action that eases his fever. Leaving him without care can end his life."), &"LedgerSubheading"))
 	var cue: Dictionary = encounter.get("cue", {})
@@ -70,7 +69,6 @@ static func build(snapshot: Dictionary, run: RunState, submit: Callable,
 			page.add_child(label(preview.reason, &"PaperCaption"))
 		if first_choice == null and not button.disabled:
 			first_choice = button
-	add_sources(page, encounter)
 	return {"body": page, "first_choice": first_choice, "read_only": encounter.get("read_only", false)}
 
 
@@ -110,7 +108,6 @@ static func scavenging_report(record: Dictionary) -> Control:
 	if record.has("street_notice"):
 		page.add_child(label(GameText.ui("scav.street_notice", "Street notice"), &"LedgerSubheading"))
 		page.add_child(label(record.street_notice))
-	add_sources(page, record)
 	return page
 
 
@@ -151,7 +148,6 @@ static func reaction(snapshot: Dictionary) -> Control:
 	var evidence := evidence_panel(snapshot.encounter)
 	if evidence != null:
 		page.add_child(evidence)
-	add_sources(page, result)
 	return page
 
 
@@ -224,7 +220,6 @@ static func evidence_panel(encounter: Dictionary) -> Control:
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(value)
 		content.add_child(row)
-	content.add_child(label(evidence.attribution, &"PaperCaption"))
 	panel.add_child(content)
 	return panel
 
@@ -292,7 +287,3 @@ static func weariness_change(person_id: String, amount: int) -> String:
 	return "%s · %s %s" % [RunState.HOUSEHOLD[person_id], GameText.ui("ledger.weariness_word", "Weariness"), signed(amount)]
 
 
-static func add_sources(page: Control, record: Dictionary) -> void:
-	var ids: Array = record.get("evidence_ids", [])
-	if not ids.is_empty():
-		page.add_child(label("Sources: %s (see Sources and Credits)" % ", ".join(ids), &"PaperCaption"))

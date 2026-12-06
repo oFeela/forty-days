@@ -11,6 +11,10 @@ var _people: Array
 var _plan := PLAN.new()
 var _district := OptionButton.new()
 var _person := OptionButton.new()
+var _person_selector: Button
+var _person_menu_overlay: Control
+var _person_menu: PanelContainer
+var _person_menu_buttons: Array[Button] = []
 var _lore: Label
 var _observation: Label
 var _patrol: HBoxContainer
@@ -50,7 +54,11 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 	var traveler := VBoxContainer.new()
 	selectors.get_parent().add_child(traveler)
 	traveler.add_child(ENTRY.rule())
-	_add_picker(traveler, _person, GameText.ui("map.traveller", "Traveller"))
+	_person.theme_type_variation = &"PaperButton"
+	_person.visible = false
+	add_child(_person)
+	_person.get_popup().theme = preload("res://scenes/scavenging/paper_menu.tres")
+	_add_traveler_picker(traveler, GameText.ui("map.traveller", "Traveller"))
 	var selected := -1
 	for i in _people.size():
 		var p: Dictionary = _people[i]
@@ -68,6 +76,7 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 			selected = i
 	_person.select(selected)
 	_person.item_selected.connect(_select_person)
+	_build_person_menu()
 	_build_traveler_footer()
 	first_focus = ENTRY.action(GameText.ui("map.stay", "Stay inside"), func(): decision.emit(RunState.STAY, {}))
 	first_focus.size_flags_horizontal = SIZE_SHRINK_END
@@ -81,7 +90,7 @@ func configure(run: RunState, snapshot: Dictionary) -> void:
 	_send.add_theme_stylebox_override("normal", theme.get_stylebox("pressed", "PaperButton"))
 	footer.add_child(_send)
 	_select_district(0)
-	var order := [first_focus, _district, _person, reading]
+	var order := [first_focus, _district, _person_selector, reading]
 	if not _send.disabled:
 		order.append(_send)
 	focus_loop(order)
@@ -96,7 +105,7 @@ func _build_atlas(snapshot: Dictionary) -> void:
 	_plan.district_selected.connect(_select_district)
 	atlas.add_child(_plan)
 	atlas.add_child(ENTRY.label("“%s”" % snapshot.margin, &"CityObservation"))
-	atlas.add_child(ENTRY.label(GameText.ui("map.disclaimer", "The routes and risks are fictional. Bracketed references identify the historical sources."), &"PaperCaption"))
+	atlas.add_child(ENTRY.label(GameText.ui("map.disclaimer", "The routes and risks are part of the game's reconstruction."), &"PaperCaption"))
 
 
 func _rating_row(title: String) -> HBoxContainer:
@@ -171,9 +180,114 @@ func _add_picker(parent: VBoxContainer, picker: OptionButton, description: Strin
 	popup.theme = preload("res://scenes/scavenging/paper_menu.tres")
 	popup.about_to_popup.connect(func():
 		popup.theme.set_font_size(&"font_size", &"PopupMenu", picker.get_theme_font_size(&"font_size"))
+		popup.reset_size()
 		for i in popup.item_count:
 			popup.set_item_as_radio_checkable(i, false)
 	)
+
+
+func _add_traveler_picker(parent: VBoxContainer, description: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+	var label := ENTRY.label(description, &"SpeakerName")
+	label.custom_minimum_size.x = LABEL_WIDTH
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	_person_selector = ENTRY.action("", _toggle_person_menu)
+	_person_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_person_selector.custom_minimum_size.y = 43
+	_person_selector.theme_type_variation = &"PaperButton"
+	_person_selector.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_person_selector.accessibility_name = description
+	row.add_child(_person_selector)
+
+
+func _build_person_menu() -> void:
+	_person_menu_overlay = Control.new()
+	_person_menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_person_menu_overlay.z_index = 100
+	_person_menu_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_person_menu_overlay.gui_input.connect(_person_menu_overlay_input)
+	_person_menu_overlay.hide()
+	add_child(_person_menu_overlay)
+
+	_person_menu = PanelContainer.new()
+	_person_menu.add_theme_stylebox_override("panel", _person.get_popup().get_theme_stylebox("panel"))
+	_person_menu.mouse_filter = Control.MOUSE_FILTER_STOP
+	_person_menu_overlay.add_child(_person_menu)
+	var options := VBoxContainer.new()
+	options.add_theme_constant_override("separation", 2)
+	_person_menu.add_child(options)
+	for i in _person.item_count:
+		var option := ENTRY.action(_person.get_item_text(i), _choose_traveler.bind(i))
+		option.theme_type_variation = &"PaperButton"
+		option.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		option.custom_minimum_size.y = maxi(44, _person_selector.get_theme_font_size(&"font_size", &"PaperButton") + 20)
+		option.disabled = _person.is_item_disabled(i)
+		option.tooltip_text = _person.get_item_tooltip(i)
+		options.add_child(option)
+		_person_menu_buttons.append(option)
+	options.custom_minimum_size.y = _person_menu_buttons.size() * (maxi(44, _person_selector.get_theme_font_size(&"font_size", &"PaperButton") + 20) + 2)
+	_person_menu.custom_minimum_size.y = options.custom_minimum_size.y + 16
+
+
+func _toggle_person_menu() -> void:
+	if _person_menu_overlay.visible:
+		_close_person_menu()
+		return
+	for i in _person_menu_buttons.size():
+		_person_menu_buttons[i].text = _person.get_item_text(i)
+		_person_menu_buttons[i].disabled = _person.is_item_disabled(i)
+		_person_menu_buttons[i].tooltip_text = _person.get_item_tooltip(i)
+	_person_menu.hide()
+	_person_menu_overlay.show()
+	await get_tree().process_frame
+	_position_person_menu()
+	_person_menu.show()
+	for i in _person_menu_buttons.size():
+		if not _person_menu_buttons[i].disabled:
+			_person_menu_buttons[i].grab_focus()
+			break
+
+
+func _position_person_menu() -> void:
+	var bounds := get_viewport_rect()
+	var margin := 16.0
+	var available_size := bounds.size - Vector2(margin * 2.0, margin * 2.0)
+	var minimum_size := _person_menu.get_combined_minimum_size()
+	var width := minf(maxf(_person_selector.size.x, minimum_size.x), available_size.x)
+	_person_menu.size = Vector2(width, minf(minimum_size.y, available_size.y))
+	var anchor := _person_selector.get_global_rect()
+	var x := clampf(anchor.position.x, margin, maxf(margin, bounds.size.x - _person_menu.size.x - margin))
+	var above := anchor.position.y - _person_menu.size.y
+	var below := anchor.end.y
+	var y := above if above >= margin or below + _person_menu.size.y > bounds.size.y - margin else below
+	y = clampf(y, margin, maxf(margin, bounds.size.y - _person_menu.size.y - margin))
+	_person_menu.position = Vector2(x, y)
+
+
+func _choose_traveler(index: int) -> void:
+	_person.select(index)
+	_select_person(index)
+	_close_person_menu()
+	_person_selector.grab_focus()
+
+
+func _close_person_menu() -> void:
+	_person_menu_overlay.hide()
+	_person_selector.grab_focus()
+
+
+func _person_menu_overlay_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if not _person_menu.get_global_rect().has_point(event.position):
+			_close_person_menu()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		_close_person_menu()
+		_person_menu_overlay.accept_event()
 
 
 func _departure(i: int) -> Dictionary:
@@ -187,7 +301,7 @@ func _select_district(i: int) -> void:
 	var d: Dictionary = _districts[i]
 	reading.scroll_vertical = 0
 	_observation.text = d.street_notes[_period]
-	_lore.text = "%s [%s]" % [d.lore, ", ".join(d.evidence_ids)]
+	_lore.text = d.lore
 	_set_rating(_patrol, int(d.patrol))
 	_set_rating(_exposure, int(d.risk))
 	var goods: Array[String] = []
@@ -200,6 +314,9 @@ func _select_district(i: int) -> void:
 
 
 func _select_person(i: int) -> void:
+	if is_instance_valid(_person_selector):
+		var selected_text := _person.get_item_text(i) if i >= 0 else GameText.ui("map.no_traveller", "No traveller available")
+		_person_selector.text = "%s  ▾" % selected_text
 	_send.disabled = i < 0 or not _departure(i).ok
 	if _send.disabled:
 		_portrait.hide()

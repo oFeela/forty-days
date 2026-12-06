@@ -43,28 +43,28 @@
       "title": "Your household",
       "rations": "You served %d portions to Margaret, %d to Thomas and %d to Nell.",
       "stayed": "The household kept the door shut throughout the watch.",
-      "orders": "The 1665 City orders charged watchmen with keeping houses shut and attending to necessities. They provided for common expense where a household could not pay, and for bringing back people who had left an infected house. [H01]",
-      "question": "What made it worth risking two nights outside? Who bore the cost of waiting for parish help? [H01, H06, H07]",
+      "orders": "The 1665 City orders charged watchmen with keeping houses shut and attending to necessities. They provided for common expense where a household could not pay, and for bringing back people who had left an infected house.",
+      "question": "What made it worth risking two nights outside? Who bore the cost of waiting for parish help?",
       "starting_stock": "Starting supplies",
       "first_request": "What you asked Pike to do",
-      "parish_connection": "The City orders told watchmen to see to household needs. If a family could not pay, the parish could cover the cost. [H01]",
-      "baker_connection": "You asked Pike to keep your name before the baker. The baker here is fictional; a family’s contacts shaped what work it could find. [H01, H07]",
-      "missing_voices": "What help did the parish owe a family who could not pay? Whose story is missing here? [H01, H06, H07]"
+      "parish_connection": "The City orders told watchmen to see to household needs. If a family could not pay, the parish could cover the cost.",
+      "baker_connection": "You asked Pike to keep your name before the baker. The baker here is fictional; a family’s contacts shaped what work it could find.",
+      "missing_voices": "What help did the parish owe a family who could not pay? Whose story is missing here?"
     },
     "sources": {
       "title": "Where the story comes from",
       "sections": [
         {
           "label": "Evidence",
-          "text": "London’s 1665 City order called for four weeks after everyone was well. Here, that follows twelve days of initial closure. If fever returns, the examiner must decide again. A separate Crown order in 1666 set out a forty-day rule. [H01, H05]"
+          "text": "London’s 1665 City order called for four weeks after everyone was well. Here, that follows twelve days of initial closure. If fever returns, the examiner must decide again. A separate Crown order in 1666 set out a forty-day rule."
         },
         {
           "label": "Interpretation and uncertainty",
-          "text": "The 19–26 September bill listed 7,165 deaths as plague and 101 as spotted fever. Those were the causes recorded at the time. Thomas’s later fever is fictional and remains suspected; the story cannot say where it began. [H04, H09]"
+          "text": "The 19–26 September bill listed 7,165 deaths as plague and 101 as spotted fever. Those were the causes recorded at the time. Thomas’s later fever is fictional and remains suspected; the story cannot say where it began."
         },
         {
           "label": "Reconstruction",
-          "text": "The Wards and their routes are invented. Lanterns, exposure, food and remedies follow game rules. The street notices draw on the listed sources. Defoe wrote his Journal in 1722, looking back at 1665. [H01, H06, H07, H13]"
+          "text": "The Wards and their routes are invented. Lanterns, exposure, food and remedies follow game rules. The street notices draw on historical records. Defoe wrote his Journal in 1722, looking back at 1665."
         },
         {
           "label": "Glossary",
@@ -231,11 +231,11 @@
   "credits": [
     {
       "title": "Project",
-      "text": "Project contributors include oFeela, VllyVlly, karelhutajulu and g310v. Project copyright © 2026 Feela. Code is distributed under the MIT License."
+      "text": "Forty Days was made by oFeela, VllyVlly, karelhutajulu and g310v. © 2026 Feela. The code is released under the MIT License."
     },
     {
       "title": "Design reference",
-      "text": "60 Seconds! · Robot Gentleman. The game’s shelter and rationing loop served as a design reference.",
+      "text": "The shelter and rationing loop in 60 Seconds! by Robot Gentleman inspired part of this game’s design.",
       "urls": [
         "https://store.steampowered.com/app/368360/60_Seconds/",
         "https://robotgentleman.com/60seconds/"
@@ -243,22 +243,22 @@
     },
     {
       "title": "Historical reconstruction",
-      "text": "The Ward household, its dialogue, the supply trip and its odds, and the household’s outcomes are fictional. Historical orders, records and interpretations are credited in H01–H16."
+      "text": "The Ward family and their story are fictional. Their dialogue, scavenging trips, odds and outcomes were created for the game. Historical context comes from the sources listed above."
     },
     {
       "title": "Art and audio",
-      "text": "Original project visuals were made with ImageGen assistance, then adapted to the pixel grid. Turn lighting and the closed-door seam are authored overlays. The game audio uses synthesized Foley, ambience and music."
+      "text": "The game’s visuals were created with ImageGen assistance and adapted to a pixel grid. Turn lighting and the closed-door details were added in-engine. The sound uses synthesized effects, ambience and music."
     },
     {
       "title": "Third-party files",
-      "text": "source_sans_3_regular.ttf and source_sans_3_semibold.ttf · Adobe, © 2010–2022. EBGaramond[wght].ttf · The EB Garamond Project Authors, © 2017. Both families are distributed under the SIL Open Font License 1.1.",
+      "text": "Adobe Source Sans 3 (2010–2022) and EB Garamond (2017) font files are included under the SIL Open Font License 1.1.",
       "urls": [
         "https://openfontlicense.org/"
       ]
     },
     {
       "title": "Godot Engine",
-      "text": "Godot Engine contributors · MIT License. The repository’s original template icon (icon.svg) uses the Godot Engine logo by Andrea Calabró, © 2017, under Creative Commons Attribution 4.0 International.",
+      "text": "Godot Engine is distributed under the MIT License. The original template icon uses the Godot logo by Andrea Calabró (2017), licensed under Creative Commons Attribution 4.0 International.",
       "urls": [
         "https://godotengine.org/license/",
         "https://github.com/godotengine/godot/blob/master/misc/logo/LICENSE.txt",
